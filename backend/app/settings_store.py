@@ -100,7 +100,7 @@ DEFAULTS: dict = {
     },
     "shorts": {
         "target_seconds": [15, 45],
-        "max_seconds": 59,
+        "max_seconds": 50,          # owner rule 2026-11-29: aim 30-45s, hard cap 50s
         "animated_scenes": 0,          # AI image-to-video clips per Short (paid: fal.ai only)
         "times": ["11:00", "15:00", "19:00"],   # daily posting times; 3/day ≈ 90 posts/month fits Zapier's free 100
         "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],

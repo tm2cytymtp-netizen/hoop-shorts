@@ -39,6 +39,18 @@ another 50-point game, and keep the video 30–55 s). Then continue at step 5. N
 Pick the most timely topic that fits the format (search today's NBA news). Avoid repeating a player who led
 one of the last 3 videos unless the news demands it.
 
+### Retention rules (from the first week's analytics, 2026-11-29)
+90% of views come from the Shorts feed, so the first second decides everything.
+* **Famous face + high stakes in the first second.** Lead with a star most fans know instantly (Luka, LeBron,
+  Wemby, Shai, Giannis, Curry, Jokić...), on screen from frame one (hype_text `chart.players`). If the story is
+  about lesser-known players, frame it through a star ("Five guys are outscoring LeBron this year...").
+  Avoid low-stakes framings like "could be" / "what happens after".
+* **30–45 seconds.** QC fails anything over 50 s. Cut side stories before cutting the payoff.
+* **End on a pick-a-side question** naming the options ("Luka, Wemby or Cade?", "Over or under 19.2?"),
+  matching hype_text text and META description. It drives comments.
+* Prefer debate topics (GOAT-style, X vs Y, best ever at...) over lists of fringe names.
+* On big US holidays (Thanksgiving, Christmas), still post, but pick the most famous names available.
+
 ### Voice and humour (owner request, 2026-11-28)
 The owner loves the funny style. Add 2–4 bits of light hoops slang per video, e.g. "no cap", "cooking",
 "built different", "absolute menace", "different breed", "he's HIM", "ankles? gone", "that's video-game numbers".

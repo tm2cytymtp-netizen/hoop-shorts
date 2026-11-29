@@ -19,8 +19,8 @@ def _payoff_line():
     if gap == 0:
         return f"Which is exactly what Bam is averaging this season. So the kid's already his dad."
     if gap > 0:
-        return f"Bam's at {BAM_PPG} this season, so the kid is just {gap} points behind his dad. Before birth. Kid's already cooking."
-    return f"Bam's at {BAM_PPG} this season, so the kid is already {abs(gap)} points ahead of his dad. Before birth. Kid's already cooking."
+        return f"Bam's at {BAM_PPG} this season, so the kid is just {gap} points behind his dad. Before birth."
+    return f"Bam's at {BAM_PPG} this season, so the kid is already {abs(gap)} points ahead of his dad. Before birth."
 
 
 
@@ -63,24 +63,24 @@ SCRIPT = {
     "style_bible": {"art_direction": "", "characters": [], "locations": []},
     "scenes": [
         {"section": "hook", "sfx": "boom",
-         "narration": "Bam Adebayo and A'ja Wilson might be the most stacked gene pool in basketball, no cap. So what would their son average?",
+         "narration": "Bam and A'ja: the most stacked gene pool in basketball, no cap. What would their son average?",
          "visual": {"type": "hype_text", "camera": "none", "kicker": "Theoretical · just for fun",
                     "text": "WHAT WOULD BAM & A'JA'S SON AVERAGE?",
                     "chart": {"players": BOTH}},
          "claims": []},
         {"section": "build", "sfx": "whoosh",
-         "narration": "First, the parents. Bam averages 16.3 for his career. A'ja is at 22.1, the best career average in WNBA history. She's cooking Bam at home.",
+         "narration": "Bam: 16.3 a game for his career. A'ja: 22.1, the best in WNBA history. She's cooking him at home.",
          "visual": {"type": "head_to_head", "camera": "none", "chart": {
              "source_ids": ["P1", "P2"], "stat": "Career PPG", "title": "WHO SCORES MORE AT HOME?",
              "subtitle": "Career points per game"}},
          "claims": [c("Bam career 16.3 PPG; A'ja career 22.1 PPG, highest in WNBA history", "P1", "P2")]},
         {"section": "build", "sfx": "riser",
-         "narration": "But Bam did drop 83 in one game. Only Wilt has ever scored more. Absolute menace.",
+         "narration": "But Bam dropped 83 in one game. Only Wilt scored more. Absolute menace.",
          "visual": {"type": "stickman", "camera": "none", "kicker": "Mar 10, 2026", "text": "83 POINTS",
                     "chart": {"player": "Bam Adebayo", "action": "dunk", "team": "Miami"}},
          "claims": [c("Bam scored 83 on Mar 10, 2026, second only to Wilt Chamberlain's 100", "G1")]},
         {"section": "build", "sfx": "whoosh",
-         "narration": "And A'ja has five MVPs. Nobody in WNBA history has more. Different breed.",
+         "narration": "A'ja has five MVPs, the most in WNBA history. Different breed.",
          "visual": {"type": "stickman", "camera": "none", "kicker": "Most in WNBA history", "text": "5 MVPs",
                     "chart": {"player": "A'ja Wilson", "action": "celebrate", "team": "Las Vegas"}},
          "claims": [c("A'ja Wilson has a record five WNBA MVPs", "P2")]},
@@ -90,23 +90,23 @@ SCRIPT = {
                     "text": "PROJECTED HEIGHT: 6'9\"", "chart": {"players": BOTH}},
          "claims": [c("Bam 6-9, A'ja 6-4; mid-parental formula (81+76+5)/2 = 81 in = 6-9", "P1", "P2", "H1")]},
         {"section": "payoff", "sfx": "ding",
-         "narration": f"Now average the parents. {PROJ} points a game. " + _payoff_line(),
+         "narration": f"Average the parents: {PROJ}. " + _payoff_line(),
          "visual": {"type": "big_number", "camera": "punch", "chart": {
              "source_id": "J1", "season": "projection", "stat": "PPG", "title": "THE PROJECTION",
              "label": "points per game", "context": "(16.3 + 22.1) / 2 · very scientific"}},
          "claims": [c(f"(16.3 + 22.1) / 2 = {PROJ}; Bam's 2026-27 average is {BAM_PPG} PPG", "J1", "P1")]},
         {"section": "build", "sfx": "scratch",
-         "narration": "Pray for whoever has to guard him at recess. Ankles? Gone.",
+         "narration": "Pray for whoever guards him at recess. Ankles? Gone.",
          "visual": {"type": "stickman", "camera": "none", "kicker": "Recess, probably", "text": "ANKLES: GONE",
                     "chart": {"player": "Baby Bam", "no_photo": True, "action": "crossover", "team": "Miami"}},
          "claims": []},
         {"section": "question", "sfx": "pop",
-         "narration": "What's your projection? Drop it below.",
-         "visual": {"type": "hype_text", "camera": "none", "kicker": "Your call",
-                    "text": "WHAT'S YOUR PROJECTION?", "chart": {"players": BOTH}},
+         "narration": f"Over or under {PROJ}? Pick one.",
+         "visual": {"type": "hype_text", "camera": "none", "kicker": "Pick one",
+                    "text": f"OVER OR UNDER {PROJ}?", "chart": {"players": BOTH}},
          "claims": []},
     ],
-    "engagement_question": "What's your projection?", "trending_sound_fit": False,
+    "engagement_question": f"Over or under {PROJ}?", "trending_sound_fit": False,
 }
 
 FORMAT = "hypothetical"
@@ -115,7 +115,7 @@ META = {
     "title": "What Would Bam & A'ja's Son Average? 🧬🏀",
     "description": ("Just for fun: Bam Adebayo (16.3 career PPG, an 83-point game) + A'ja Wilson (record 5 MVPs, "
                     "22.1 career PPG, best in WNBA history). Very scientific projection inside. "
-                    "A hypothetical only, nothing has been announced. What's your projection? 👇\n\n"
+                    "A hypothetical only, nothing has been announced. Over or under 19.2? 👇\n\n"
                     f"Stats: Basketball-Reference, WNBA.com, AP, through {THRU}.\n\n"
                     "#NBA #WNBA #BamAdebayo #AjaWilson #Shorts"),
     "tags": ["Bam Adebayo", "A'ja Wilson", "Miami Heat", "Las Vegas Aces", "NBA", "WNBA", "NBA stats", "funny NBA"],

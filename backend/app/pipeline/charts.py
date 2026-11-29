@@ -648,14 +648,14 @@ def render_hype_text(spec: dict, duration: float, out: Path, fps: int = 30) -> P
             im = Image.alpha_composite(im, layer)
             d = ImageDraw.Draw(im)
             if spec.get("kicker"):
-                kk = ease(window(t / max(duration, 0.1), 0.0, 0.15))
+                kk = ease(min(1.0, t / 0.3))
                 kx = W / 2 - (1 - kk) * 200
                 kf = font("DejaVuSans-Bold.ttf", 40)
                 tw = d.textlength(spec["kicker"].upper(), font=kf)
                 d.rounded_rectangle([kx - tw / 2 - 30, y0 - 130, kx + tw / 2 + 30, y0 - 60], radius=35,
                                     fill=acc + (255,))
                 d.text((kx, y0 - 95), spec["kicker"].upper(), font=kf, anchor="mm", fill=(12, 12, 20))
-            bw = (W - 300) * ease(window(t / max(duration, 0.1), 0.08, 0.3))
+            bw = (W - 300) * ease(min(1.0, max(0.0, (t - 0.1) / 0.4)))
             by = y0 + len(lines) * lh + 40
             d.rounded_rectangle([W / 2 - bw / 2, by, W / 2 + bw / 2, by + 12], radius=6, fill=acc + (255,))
             if faces:
@@ -663,7 +663,7 @@ def render_hype_text(spec: dict, duration: float, out: Path, fps: int = 30) -> P
                 gap = 30
                 tot = n * fsz + (n - 1) * gap
                 for i, fc in enumerate(faces):
-                    kf = ease(window(t / max(duration, 0.1), 0.12 + 0.07 * i, 0.3 + 0.07 * i))
+                    kf = ease(min(1.0, max(0.0, (t - 0.05 - 0.07 * i) / 0.22)))   # faces in the first second
                     if kf <= 0:
                         continue
                     x = int(W / 2 - tot / 2 + i * (fsz + gap))

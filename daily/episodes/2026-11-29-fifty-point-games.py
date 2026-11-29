@@ -96,7 +96,7 @@ SCRIPT = {
     "style_bible": {"art_direction": "", "characters": [], "locations": []},
     "scenes": [
         {"section": "hook", "sfx": "boom",
-         "narration": "It's only November, and the NBA already has a 50-point problem. Seven of them, in one month.",
+         "narration": "It's only November, and the NBA already has a 50-point problem. Seven of them.",
          "visual": {"type": "hype_text", "camera": "none", "kicker": "It's only November",
                     "text": "THE NBA HAS A 50-POINT PROBLEM",
                     "chart": {"players": ["Luka Dončić", "Victor Wembanyama", "Cade Cunningham", "James Harden"]}},
@@ -108,44 +108,39 @@ SCRIPT = {
              "title": "50-POINT GAMES THIS SEASON", "subtitle": "2026–27 regular season", "note": f"Through {THRU}"}},
          "claims": [c("Seven 50-point games listed", "L1")]},
         {"section": "build", "sfx": "pop",
-         "narration": "Luka has the biggest, 53 in Portland, and he and Wemby have both done it twice.",
+         "narration": "Luka has the biggest, 53 in Portland. He and Wemby both did it twice. Video-game numbers.",
          "visual": {"type": "stickman", "camera": "none", "kicker": "Nov 6 · at Portland", "text": "53 POINTS",
                     "chart": {"player": "Luka Dončić", "action": "three"}},
          "claims": [c("Luka 53 at Portland Nov 6 is the highest; Luka and Wembanyama have two each", "L1")]},
         {"section": "build", "sfx": "whoosh",
-         "narration": f"Where it comes from: {round(LUKA_ZONES['3P'][0] * 100)} percent of his shots are threes. "
-                      f"But get him to the rim and he hits {round(LUKA_ZONES['0-3'][1] * 100)} percent.",
+         "narration": f"How? {round(LUKA_ZONES['3P'][0] * 100)} percent of his shots are threes. "
+                      f"At the rim? He's hitting {round(LUKA_ZONES['0-3'][1] * 100)} percent.",
          "visual": {"type": "shot_chart", "camera": "none", "chart": {
              "source_id": "Z1", "player": "Luka Dončić", "highlight": "3P", "title": "WHERE LUKA SHOOTS FROM"}},
          "claims": [c(f"Luka 2026-27: {round(LUKA_ZONES['3P'][0] * 100)}% of FGA are threes; "
                       f"{round(LUKA_ZONES['0-3'][1] * 100)}% FG at 0-3 ft", "Z1")]},
         {"section": "build", "sfx": "riser",
-         "narration": "Cade Cunningham scored 52 with 11 assists and zero turnovers, a first since the league started tracking them.",
+         "narration": "Cade dropped 52 with 11 assists and zero turnovers. A first since turnovers were tracked. Cold.",
          "visual": {"type": "big_number", "camera": "punch", "chart": {
              "source_id": "C1", "season": "Nov 12, 2026", "stat": "PTS", "title": "CADE CUNNINGHAM",
              "label": "points", "context": "11 assists · 0 turnovers · Nov 12"}},
          "claims": [c("Cunningham 52 pts, 11 ast, 0 TO on Nov 12; first 50/10/0-TO game since turnovers were tracked (1977-78)",
                       "C1", "N1")]},
         {"section": "build", "sfx": "pop",
-         "narration": "Wemby's 52 came with 24 rebounds and 8 blocks. The last player to go 50, 20 and 5 was Bob McAdoo in 1974.",
+         "narration": "Wemby went 52, 24 and 8 blocks. Last guy to go 50, 20 and 5? Bob McAdoo, 1974.",
          "visual": {"type": "stickman", "camera": "none", "kicker": "Nov 4 · vs Dallas", "text": "52 · 24 · 8",
                     "chart": {"player": "Victor Wembanyama", "action": "block"}},
          "claims": [c("Wembanyama 52 pts, 24 reb, 8 blk on Nov 4; only Bob McAdoo (1974) had 50/20/5 before", "W1", "N2")]},
         {"section": "build", "sfx": "whoosh",
-         "narration": "In the scoring race, Luka leads at 36.6, ahead of Shai at 32.1 and Wemby at 29.9.",
+         "narration": "And Luka leads the league at 36.6 a game. Shai is next at 32.1.",
          "visual": {"type": "all_time_rank", "camera": "none", "chart": {
              "source_id": "L2", "top": 5, "decimals": 1, "highlight": {"player": "Luka Dončić", "season": "Lakers · 16 games"},
              "title": "SCORING LEADERS", "subtitle": "Points per game · min. 15 games", "note": f"Through {THRU}"}},
          "claims": [c("PPG leaders (15+ games): Luka 36.6, SGA 32.1, Wembanyama 29.9, Giannis 28.2, Brunson 26.5", "L2")]},
-        {"section": "payoff", "sfx": "ding",
-         "narration": "And the Spurs and Lakers share the best record in the league at 15 and 3.",
-         "visual": {"type": "hype_text", "camera": "none", "kicker": "Best record", "text": "SPURS & LAKERS: 15–3",
-                    "chart": {"players": ["Victor Wembanyama", "Luka Dončić"]}},
-         "claims": [c("Spurs and Lakers both 15-3, best record", "S1")]},
         {"section": "question", "sfx": "pop",
-         "narration": "So who drops the next 50? Drop a name.",
-         "visual": {"type": "hype_text", "camera": "none", "kicker": "Your call", "text": "WHO DROPS THE NEXT 50?",
-                    "chart": {"players": ["Tyler Herro", "James Harden", "Cade Cunningham"]}},
+         "narration": "Luka, Wemby or Cade: who drops the next 50? Pick one.",
+         "visual": {"type": "hype_text", "camera": "none", "kicker": "Pick one", "text": "WHO DROPS THE NEXT 50?",
+                    "chart": {"players": ["Luka Dončić", "Victor Wembanyama", "Cade Cunningham"]}},
          "claims": []},
     ],
     "engagement_question": "Who drops the next 50?", "trending_sound_fit": False,
@@ -157,7 +152,7 @@ META = {
     "title": "7 Fifty-Point Games Already This Season 🔥",
     "description": ("A month into 2026-27, the NBA has already seen seven 50-point games: Luka Dončić (twice), "
                     "Victor Wembanyama (twice), Cade Cunningham, James Harden and Tyler Herro. Plus the scoring race, "
-                    "a bird's-eye shot chart of where Luka shoots from, and the league's best records. Who drops the next 50? 👇\n\n"
+                    "a bird's-eye shot chart of where Luka shoots from. Who drops the next 50? 👇\n\n"
                     f"Stats: Basketball-Reference, NBA.com, through {THRU}.\n\n#NBA #NBAStats #Wembanyama #Luka #Shorts"),
     "tags": ["NBA 50 point games", "Luka Doncic", "Victor Wembanyama", "Cade Cunningham", "James Harden",
              "Tyler Herro", "NBA scoring leaders", "NBA stats"],
