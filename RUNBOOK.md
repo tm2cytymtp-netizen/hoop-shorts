@@ -39,6 +39,12 @@ another 50-point game, and keep the video 30–55 s). Then continue at step 5. N
 Pick the most timely topic that fits the format (search today's NBA news). Avoid repeating a player who led
 one of the last 3 videos unless the news demands it.
 
+### Voice and humour (owner request, 2026-11-28)
+The owner loves the funny style. Add 2–4 bits of light hoops slang per video, e.g. "no cap", "cooking",
+"built different", "absolute menace", "different breed", "he's HIM", "ankles? gone", "that's video-game numbers".
+Put slang in the reactions around the numbers, never inside a claim or a number, and keep stats exactly as
+sourced. No profanity, slurs, or jokes about anyone's looks, family or personal life (Bam/A'ja-style joke math is fine).
+
 ### Photos and clips in every video (owner request, from 2026-11-29)
 Every video uses licensed media when Wikimedia Commons is reachable (the runner checks automatically,
 `HOOP_PHOTOS=auto`; it prints "licensed photos/clips: ON"):

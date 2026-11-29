@@ -19,8 +19,8 @@ def _payoff_line():
     if gap == 0:
         return f"Which is exactly what Bam is averaging this season. So the kid's already his dad."
     if gap > 0:
-        return f"Bam's at {BAM_PPG} this season, so the kid is just {gap} points behind his dad. Before birth."
-    return f"Bam's at {BAM_PPG} this season, so the kid is already {abs(gap)} points ahead of his dad. Before birth."
+        return f"Bam's at {BAM_PPG} this season, so the kid is just {gap} points behind his dad. Before birth. Kid's already cooking."
+    return f"Bam's at {BAM_PPG} this season, so the kid is already {abs(gap)} points ahead of his dad. Before birth. Kid's already cooking."
 
 
 
@@ -63,29 +63,29 @@ SCRIPT = {
     "style_bible": {"art_direction": "", "characters": [], "locations": []},
     "scenes": [
         {"section": "hook", "sfx": "boom",
-         "narration": "Bam Adebayo and A'ja Wilson might be the most stacked gene pool in basketball. So, just for fun, what would their son average?",
+         "narration": "Bam Adebayo and A'ja Wilson might be the most stacked gene pool in basketball, no cap. So what would their son average?",
          "visual": {"type": "hype_text", "camera": "none", "kicker": "Theoretical · just for fun",
                     "text": "WHAT WOULD BAM & A'JA'S SON AVERAGE?",
                     "chart": {"players": BOTH}},
          "claims": []},
         {"section": "build", "sfx": "whoosh",
-         "narration": "First, the parents. Bam averages 16.3 for his career. A'ja is at 22.1, the best career average in WNBA history. Sorry, Bam.",
+         "narration": "First, the parents. Bam averages 16.3 for his career. A'ja is at 22.1, the best career average in WNBA history. She's cooking Bam at home.",
          "visual": {"type": "head_to_head", "camera": "none", "chart": {
              "source_ids": ["P1", "P2"], "stat": "Career PPG", "title": "WHO SCORES MORE AT HOME?",
              "subtitle": "Career points per game"}},
          "claims": [c("Bam career 16.3 PPG; A'ja career 22.1 PPG, highest in WNBA history", "P1", "P2")]},
         {"section": "build", "sfx": "riser",
-         "narration": "But Bam did drop 83 in one game. Only Wilt has ever scored more.",
+         "narration": "But Bam did drop 83 in one game. Only Wilt has ever scored more. Absolute menace.",
          "visual": {"type": "stickman", "camera": "none", "kicker": "Mar 10, 2026", "text": "83 POINTS",
                     "chart": {"player": "Bam Adebayo", "action": "dunk", "team": "Miami"}},
          "claims": [c("Bam scored 83 on Mar 10, 2026, second only to Wilt Chamberlain's 100", "G1")]},
         {"section": "build", "sfx": "whoosh",
-         "narration": "And A'ja has five MVPs. Nobody in WNBA history has more.",
+         "narration": "And A'ja has five MVPs. Nobody in WNBA history has more. Different breed.",
          "visual": {"type": "stickman", "camera": "none", "kicker": "Most in WNBA history", "text": "5 MVPs",
                     "chart": {"player": "A'ja Wilson", "action": "celebrate", "team": "Las Vegas"}},
          "claims": [c("A'ja Wilson has a record five WNBA MVPs", "P2")]},
         {"section": "build", "sfx": "whoosh",
-         "narration": "Plug their heights into the doctors' growth formula, and their son lands around six-nine. Same as dad.",
+         "narration": "The doctors' height formula says he lands around six-nine. Built different.",
          "visual": {"type": "hype_text", "camera": "none", "kicker": "Real doctor math",
                     "text": "PROJECTED HEIGHT: 6'9\"", "chart": {"players": BOTH}},
          "claims": [c("Bam 6-9, A'ja 6-4; mid-parental formula (81+76+5)/2 = 81 in = 6-9", "P1", "P2", "H1")]},
@@ -96,7 +96,7 @@ SCRIPT = {
              "label": "points per game", "context": "(16.3 + 22.1) / 2 · very scientific"}},
          "claims": [c(f"(16.3 + 22.1) / 2 = {PROJ}; Bam's 2026-27 average is {BAM_PPG} PPG", "J1", "P1")]},
         {"section": "build", "sfx": "scratch",
-         "narration": "Pray for whoever has to guard him in middle school.",
+         "narration": "Pray for whoever has to guard him at recess. Ankles? Gone.",
          "visual": {"type": "stickman", "camera": "none", "kicker": "Recess, probably", "text": "ANKLES: GONE",
                     "chart": {"player": "Baby Bam", "no_photo": True, "action": "crossover", "team": "Miami"}},
          "claims": []},
