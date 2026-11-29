@@ -51,6 +51,12 @@ Every video uses licensed media when Wikimedia Commons is reachable (the runner 
 * After rendering, open 2–3 frames with photos and check each face is plausibly the named player. Look up the
   Commons file title in the run log. If a photo looks wrong (a different person, a logo or a crowd), set
   `HOOP_PHOTOS=off` for that video rather than risk the wrong face.
+* **Stickman moments (owner request):** every video gets 1–2 `stickman` scenes for its biggest moment:
+  a cartoon stick body in team colours with the player's licensed photo as a bobblehead, doing
+  `chart.action` = `shoot` (jumper + swish), `dunk` (run, slam, rim shake) or `celebrate` (confetti).
+  `text` pops on the payoff (e.g. "53 POINTS"), `kicker` gives the date/opponent. Sound cues (dribbles,
+  swish, rim clang, crowd) are added automatically and timed to the animation. Use `camera: "none"`.
+  It's an obvious cartoon (no realistic likeness), so it isn't "altered/synthetic" content for YouTube's label.
 * **No NBA game footage or highlight clips, ever**: broadcast footage is copyrighted (Content ID claims,
   strikes). The licensed Commons b-roll is the "clips" part.
 

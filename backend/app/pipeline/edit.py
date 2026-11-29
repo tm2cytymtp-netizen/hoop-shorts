@@ -177,7 +177,8 @@ def build_audio(db: Session, video: Video, T: float, starts: list[float], total:
         seg_len = (starts[i + 1] - starts[i]) if i + 1 < len(scenes) else total - starts[i]
         lead = LEAD_PAD + (T / 2 if i else 0)
         seg = d / f"seg_{i:03d}.wav"
-        media.run(["-i", sc.audio_path, "-af", f"adelay={int(lead * 1000)}:all=1,apad=whole_dur={seg_len:.4f},"
+        media.run(["-i", sc.audio_path, "-af", "afade=t=in:d=0.006,areverse,afade=t=in:d=0.012,areverse,"
+                   f"adelay={int(lead * 1000)}:all=1,apad=whole_dur={seg_len:.4f},"
                    f"atrim=0:{seg_len:.4f}", "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(seg)])
         segs.append(seg)
         off = starts[i] + lead
@@ -200,13 +201,18 @@ def build_audio(db: Session, video: Video, T: float, starts: list[float], total:
         music = library.pick_music(video.script.get("mood", "hype"), video.id)
     text_only = all((s.alignment or {}).get("silent") for s in scenes)
     music_db = vs.get("music_volume_db_textonly", -9) if text_only else vs["music_volume_db"]
-    inputs, fc, mixes = ["-i", str(narration)], ["[0:a]asplit=2[n][sc]"], ["[n]"]
+    # Voice polish: rumble cut, gentle de-ess, smooth compression, a touch of warmth + presence, safety limiter.
+    voice = ("highpass=f=75,deesser=i=0.35:m=0.5:f=0.5,"
+             "acompressor=threshold=-21dB:ratio=2.6:attack=8:release=160:knee=6:makeup=2,"
+             "equalizer=f=180:t=q:w=1.0:g=1.5,equalizer=f=3200:t=q:w=1.2:g=2,equalizer=f=9000:t=q:w=1.5:g=-1,"
+             "alimiter=limit=0.95:attack=3:release=60")
+    inputs, fc, mixes = ["-i", str(narration)], [f"[0:a]{voice},asplit=2[n][sc]"], ["[n]"]
     if music:
         inputs += ["-stream_loop", "-1", "-i", music["path"]]
         fc.append(f"[1:a]aresample=48000,aformat=channel_layouts=stereo,volume={music_db}dB,"
                   f"atrim=0:{total:.3f},afade=t=in:d={min(2, total * 0.1):.2f},"
                   f"afade=t=out:st={max(0, total - min(5, total * 0.15)):.3f}:d={min(5, total * 0.15):.2f}[m]")
-        fc.append("[m][sc]sidechaincompress=threshold=0.02:ratio=6:attack=30:release=600[md]")
+        fc.append("[m][sc]sidechaincompress=threshold=0.03:ratio=4:attack=80:release=900:knee=4[md]")
         mixes.append("[md]")
         db.add(Asset(video_id=video.id, kind="music", path=music["path"], source=library.describe(music),
                      license=music["license"], commercial_use=True, ai_generated=False,
@@ -222,7 +228,7 @@ def build_audio(db: Session, video: Video, T: float, starts: list[float], total:
         seg_len = (starts[i + 1] - starts[i]) if i + 1 < len(scenes) else total - starts[i]
         if s.get("oneshot"):      # hit on the cut
             inputs += ["-i", s["path"]]
-            fc.append(f"[{k}:a]aresample=48000,aformat=channel_layouts=stereo,volume=-7dB,"
+            fc.append(f"[{k}:a]aresample=48000,aformat=channel_layouts=stereo,highpass=f=35,volume=-9dB,"
                       f"adelay={int(starts[i] * 1000)}:all=1[s{k}]")
         else:                     # ambience bed for the scene
             inputs += ["-stream_loop", "-1", "-i", s["path"]]
@@ -232,6 +238,22 @@ def build_audio(db: Session, video: Video, T: float, starts: list[float], total:
         mixes.append(f"[s{k}]")
         db.add(Asset(video_id=video.id, kind="sfx", path=s["path"], source=library.describe(s), license=s["license"],
                      commercial_use=True, ai_generated=False))
+    # Timed cues from animated scenes (stickman: dribbles, swish, rim, crowd) — <clip>.sfx.json next to the clip.
+    import json as _json
+    for i, sc in enumerate(scenes):
+        side = Path(sc.motion_path).with_suffix(".sfx.json") if sc.motion_path else None
+        if not side or not side.exists():
+            continue
+        for ev in _json.loads(side.read_text()):
+            s = library.pick_sfx(ev["sfx"])
+            if not s:
+                continue
+            k = inputs.count("-i")
+            inputs += ["-i", s["path"]]
+            at = starts[i] + float(ev["t"])
+            fc.append(f"[{k}:a]aresample=48000,aformat=channel_layouts=stereo,highpass=f=35,"
+                      f"volume={-10 + float(ev.get('gain_db', 0)):.1f}dB,adelay={int(at * 1000)}:all=1[s{k}]")
+            mixes.append(f"[s{k}]")
     if len(mixes) == 1 and not music:
         fc = ["[0:a]anull[mix]"]
     else:

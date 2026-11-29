@@ -272,6 +272,8 @@ def _player_photos(db, video, bib: dict) -> dict:
         c = (sc.visual or {}).get("chart") or {}
         for p in c.get("players") or []:
             names.append(p["name"] if isinstance(p, dict) else p)
+        if c.get("player"):
+            names.append(c["player"])
         if c.get("broll"):
             brolls.append(c["broll"])
     for i, name in enumerate(dict.fromkeys(names)):
@@ -439,6 +441,12 @@ def _render_chart_inner(sc, bib, dur, out, fps, reveal_state, photos, charts, v,
                                   "source": _src_label(src), "photo": photos.get(who) if who else None,
                                   "team": (src.get("player_stats") or {}).get("team", "") if src else ""},
                                  dur, out, fps)
+    elif t == "stickman":
+        from . import stickman
+        nm = c.get("player", "")
+        stickman.render_stickman({"action": c.get("action", "shoot"), "player": nm,
+                                  "team": c.get("team") or _team_of(bib, nm), "photo": photos.get(nm),
+                                  "text": v.get("text", ""), "kicker": v.get("kicker", "")}, dur, out, fps)
     elif t == "hype_text":
         faces = []
         for p in c.get("players") or []:
