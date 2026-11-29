@@ -75,7 +75,8 @@ def render(ep) -> tuple[Path, dict]:
     init_db(); sfx.ensure_library(); sfx.ensure_beat()
     llm.structured = editor
     mode = os.environ.get("HOOP_PHOTOS", "auto")       # auto | on | off
-    use_media = mode == "on" or (mode == "auto" and commons.reachable())
+    cached = any((REPO / "assets" / "photos").glob("*.jpg"))
+    use_media = mode == "on" or (mode == "auto" and (commons.reachable() or cached))   # repo cache works offline
     print("licensed photos/clips:", "ON" if use_media else "OFF (Wikimedia not reachable — team badges)")
     if not use_media:
         commons.find_photo = lambda *a, **k: None

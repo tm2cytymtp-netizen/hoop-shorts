@@ -16,7 +16,7 @@ VISUAL = {
     "type": "object",
     "properties": {
         "type": {"type": "string", "enum": ["comeback_card", "slope", "season_bars", "line_compare", "big_number",
-                                            "leaderboard", "head_to_head", "tally", "hype_text", "all_time_rank", "stickman", "stat_card",
+                                            "leaderboard", "head_to_head", "tally", "hype_text", "all_time_rank", "stickman", "shot_chart", "stat_card",
                                             "scoreboard", "photo", "big_text", "ranking", "meme", "reaction",
                                             "illustration", "clip"],
                  "description": "DATA CHARTS (preferred for stats formats; numbers are filled in from the data, "
@@ -26,7 +26,7 @@ VISUAL = {
                                 "big_number=one verified number counting up; leaderboard=last night's top performers "
                                 "(recap); comeback_card=one player's BEFORE vs AFTER seasons (e.g. around an injury, "
                                 "a trade, a new coach) with player icon, event tag and +/- changes; slope=several "
-                                "players' before→after on one chart; head_to_head=2–5 players' career totals (or one season via chart.season) for ONE stat as racing bars with a crown on the leader (chart.stat, chart.source_ids; chart.loss_stat for W–L records like Finals); tally=final scorecard of several categories (chart.categories=[{label, stat, loss_stat?}]) counting categories won; all_time_rank=all-time leaderboard from an L# source with this season's entry highlighted (chart.source_id, chart.highlight={player, season}, chart.top); hype_text=kinetic headline card (text, kicker) on the animated background; stickman=cartoon stick body with the player's licensed photo as a bobblehead doing chart.action (shoot|dunk|celebrate) next to a hoop, with text popping on the payoff (use it for the video's biggest moment). OTHER: meme=top/bottom-text meme over an original AI image; reaction=caption box ('POV:', "
+                                "players' before→after on one chart; head_to_head=2–5 players' career totals (or one season via chart.season) for ONE stat as racing bars with a crown on the leader (chart.stat, chart.source_ids; chart.loss_stat for W–L records like Finals); tally=final scorecard of several categories (chart.categories=[{label, stat, loss_stat?}]) counting categories won; all_time_rank=all-time leaderboard from an L# source with this season's entry highlighted (chart.source_id, chart.highlight={player, season}, chart.top); hype_text=kinetic headline card (text, kicker) on the animated background; stickman=cartoon stick body with the player's licensed photo as a bobblehead doing chart.action (shoot|three|dunk|layup|block|crossover|celebrate; block/crossover add a faceless grey opponent) next to a hoop, with text popping on the payoff (use it for the video's biggest moment); shot_chart=bird's-eye half court with the player's shooting zones by distance coloured by FG% and labelled with share of attempts (chart.source_id = a Z# shooting source, chart.highlight = one of 0-3|3-10|10-16|16-3P|3P). OTHER: meme=top/bottom-text meme over an original AI image; reaction=caption box ('POV:', "
                                 "'When…') over an AI reaction image; big_text=punchline text card; illustration="
                                 "full-screen AI image; stat_card=animated comparison of real numbers; scoreboard="
                                 "a real final score from the data sources; ranking=big '#N' reveal; photo=a freely "
@@ -57,7 +57,7 @@ VISUAL = {
             "note": {"type": "string"},
             "players": {"type": "array", "items": {"type": "string"},
                         "description": "hype_text: player names whose licensed photos pop in under the headline"},
-            "action": {"type": "string", "enum": ["shoot", "dunk", "celebrate"], "description": "stickman move"},
+            "action": {"type": "string", "enum": ["shoot", "three", "dunk", "layup", "block", "crossover", "celebrate"], "description": "stickman move"},
             "player": {"type": "string", "description": "stickman: player name (licensed photo head)"},
             "broll": {"type": "string", "description": "hype_text: Wikimedia Commons search for licensed basketball "
                       "b-roll shown blurred behind the text (generic motion only, never a specific player/game)"},

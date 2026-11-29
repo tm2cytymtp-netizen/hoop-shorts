@@ -179,7 +179,40 @@ def tick(d=0.08):
     return np.sin(2 * np.pi * 2400 * t) * np.exp(-90 * t)
 
 
-SOUNDS = {f.__name__: f for f in (whoosh, boom, riser, ding, pop, bounce, rim, swish, crowd, scratch, airhorn, tick)}
+def squeak(d=0.22):
+    """Sneaker squeak: a fast chirping tone with rubbery noise."""
+    t = _t(d)
+    f = 2300 + 700 * np.sin(2 * np.pi * 9 * t) + 900 * t / d
+    tone = np.sin(2 * np.pi * np.cumsum(f) / SR) * (0.6 + 0.4 * np.sin(2 * np.pi * 47 * t))
+    env = np.minimum(1, t / 0.008) * np.exp(-9 * t)
+    return _reverb((tone + _bandpass(_noise(d), 2500, 6000) * 0.25) * env * 0.7, 0.3, 0.2)
+
+
+def thud(d=0.5):
+    """Sneakers landing on hardwood."""
+    t = _t(d)
+    f = 60 + 90 * np.exp(-30 * t)
+    body = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-11 * t)
+    knock = _bandpass(_noise(d), 300, 2200) * np.exp(-60 * t) * 0.5
+    return _reverb(body + knock, 0.45, 0.25)
+
+
+def ooh(d=1.8):
+    """Crowd 'ooooh': voices gliding down in pitch together."""
+    t = _t(d)
+    x = np.zeros(len(t))
+    for i in range(16):
+        f0 = RNG.uniform(220, 420)
+        f = f0 * (1.12 - 0.18 * np.clip(t / d, 0, 1)) * (1 + 0.004 * np.sin(2 * np.pi * RNG.uniform(4, 6) * t))
+        ph = 2 * np.pi * np.cumsum(f) / SR
+        v = np.sin(ph) + 0.4 * np.sin(2 * ph) + 0.2 * np.sin(3 * ph)
+        x += v * np.sin(np.pi * np.clip((t - RNG.uniform(0, 0.15)) / (d * RNG.uniform(0.8, 1.0)), 0, 1))
+    x = _bandpass(x + _bandpass(_noise(d, "pink"), 400, 3000) * 3, 150, 4000)
+    x = _reverb(x / (np.abs(x).max() + 1e-9), 0.9, 0.35)[:len(t)]
+    return np.stack([x * 0.9 + np.roll(x, 300) * 0.1, np.roll(x, 600) * 0.9 + x * 0.1], 1)
+
+
+SOUNDS = {f.__name__: f for f in (whoosh, boom, riser, ding, pop, bounce, rim, swish, crowd, scratch, airhorn, tick, squeak, thud, ooh)}
 
 
 def build(dest: Path) -> list[str]:

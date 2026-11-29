@@ -44,16 +44,18 @@ Every video uses licensed media when Wikimedia Commons is reachable (the runner 
 `HOOP_PHOTOS=auto`; it prints "licensed photos/clips: ON"):
 * Player photos appear automatically on `big_number` (when its source is a player), `all_time_rank` rows,
   `head_to_head`, `comeback_card`.
-* Every `hype_text` scene gets `chart.players` (2–4 names whose faces pop in) and `chart.broll` (a Commons
-  search like "basketball game", "basketball dunk", "basketball arena crowd"). The clip is blurred background
-  motion only. Never present it as a specific player or game.
+* Every `hype_text` scene gets `chart.players` (2–4 names whose faces pop in) over the animated background.
+  **No stock b-roll** (owner request, 2026-11-28: it looked awkward). Never set `chart.broll`.
 * The runner adds every photo/clip credit to the YouTube description (CC BY / BY-SA licences require it).
 * After rendering, open 2–3 frames with photos and check each face is plausibly the named player. Look up the
   Commons file title in the run log. If a photo looks wrong (a different person, a logo or a crowd), set
   `HOOP_PHOTOS=off` for that video rather than risk the wrong face.
 * **Stickman moments (owner request):** every video gets 1–2 `stickman` scenes for its biggest moment:
   a cartoon stick body in team colours with the player's licensed photo as a bobblehead, doing
-  `chart.action` = `shoot` (jumper + swish), `dunk` (run, slam, rim shake) or `celebrate` (confetti).
+  `chart.action` = `shoot` (jumper + swish), `three` (step-back three), `dunk` (drive, slam, hang on the rim),
+  `layup` (finger roll), `block` (swats a faceless grey shooter: "REJECTED"), `crossover` (grey defender falls:
+  "ANKLES: GONE") or `celebrate` (jump + flex, confetti). Match the move to the stat: scoring → shoot/three/dunk,
+  blocks → block, assists/handles → crossover, wins/awards → celebrate. Don't repeat the same move twice in a video.
   `text` pops on the payoff (e.g. "53 POINTS"), `kicker` gives the date/opponent. Sound cues (dribbles,
   swish, rim clang, crowd) are added automatically and timed to the animation. Use `camera: "none"`.
   It's an obvious cartoon (no realistic likeness), so it isn't "altered/synthetic" content for YouTube's label.

@@ -272,7 +272,7 @@ def _player_photos(db, video, bib: dict) -> dict:
         c = (sc.visual or {}).get("chart") or {}
         for p in c.get("players") or []:
             names.append(p["name"] if isinstance(p, dict) else p)
-        if c.get("player"):
+        if c.get("player") and not c.get("no_photo"):   # no_photo: invented figure (e.g. a joke "kid")
             names.append(c["player"])
         if c.get("broll"):
             brolls.append(c["broll"])
@@ -445,8 +445,20 @@ def _render_chart_inner(sc, bib, dur, out, fps, reveal_state, photos, charts, v,
         from . import stickman
         nm = c.get("player", "")
         stickman.render_stickman({"action": c.get("action", "shoot"), "player": nm,
-                                  "team": c.get("team") or _team_of(bib, nm), "photo": photos.get(nm),
+                                  "team": c.get("team") or _team_of(bib, nm),
+                                  "photo": None if c.get("no_photo") else photos.get(nm),
                                   "text": v.get("text", ""), "kicker": v.get("kicker", "")}, dur, out, fps)
+    elif t == "shot_chart":
+        from . import shotchart
+        src = bib.get(c.get("source_id", ""))
+        if not src or not src.get("shooting"):
+            raise ChartDataError(f"Scene {sc.idx}: shot_chart needs a Z# shooting-by-distance source")
+        sh = src["shooting"]
+        shotchart.render_shot_chart({"title": c.get("title") or f"WHERE {sh['player'].split()[0].upper()} SHOOTS FROM",
+                                     "subtitle": c.get("subtitle") or f"{sh['season']} · {sh['games']} games · FG% by distance",
+                                     "zones": sh["zones"],
+                                     "highlight": (c.get("highlight") or [None])[0] if isinstance(c.get("highlight"), list) else c.get("highlight"),
+                                     "source": _src_label(src)}, dur, out, fps)
     elif t == "hype_text":
         faces = []
         for p in c.get("players") or []:
