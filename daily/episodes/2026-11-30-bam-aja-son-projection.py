@@ -9,8 +9,8 @@ The couple have said kids are "in their future"; nothing is announced, and the d
 """
 from app.providers import wiki_stats
 
-THRU = "Nov 27, 2026"
-BAM_GP, BAM_PPG = 18, 19.4          # Basketball-Reference, fetched Nov 28
+THRU = "Nov 30, 2026"
+BAM_GP, BAM_PPG = 19, 19.4          # Basketball-Reference, fetched Dec 1
 PROJ = round((16.3 + 22.1) / 2, 1)  # 19.2
 
 

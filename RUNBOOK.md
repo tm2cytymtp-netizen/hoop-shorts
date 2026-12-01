@@ -39,6 +39,17 @@ another 50-point game, and keep the video 30–55 s). Then continue at step 5. N
 Pick the most timely topic that fits the format (search today's NBA news). Avoid repeating a player who led
 one of the last 3 videos unless the news demands it.
 
+### If you skip a day, leave a note (added 2026-12-01)
+The Nov 29 and Nov 30 runs skipped without saying why. If you skip, write `daily/logs/<YYYY-MM-DD>.md` with the
+exact step that failed and the error text, commit it and push it (do NOT touch feed.xml). The owner reads these.
+
+### Getting stats pages (added 2026-12-01)
+Fetching a page can be refused when its URL didn't come from the task prompt or a search result, and nobody is
+around to approve it. So: start from the Basketball-Reference URLs listed in the task prompt (league per-game,
+standings, leaders); for a player page, run a WebSearch first and fetch the URL it returns. If B-Ref is refused,
+NBA.com / ESPN / StatMuse pages from search results are acceptable primary-ish sources, cross-checked against one
+another. Only skip if no number can be verified two ways.
+
 ### Retention rules (from the first week's analytics, 2026-11-29)
 90% of views come from the Shorts feed, so the first second decides everything.
 * **Famous face + high stakes in the first second.** Lead with a star most fans know instantly (Luka, LeBron,
