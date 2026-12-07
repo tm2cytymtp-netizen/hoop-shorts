@@ -57,11 +57,10 @@ DEFAULTS: dict = {
             "warm_storyteller": "am_michael",  # deeper, warmer, most natural-sounding free male voice
             "casual_genz": "am_liam", "sports_analyst": "am_michael", "dramatic_documentary": "bm_george",
         },
-        "format_voice": {"career_stats": "sports_analyst", "recap": "energetic_commentator",
-                         "meme": "funny_meme_narrator", "comparison": "sports_analyst", "fact": "energetic_commentator",
-                         "storyline": "casual_genz", "ranking": "energetic_commentator",
-                         "hypothetical": "funny_meme_narrator", "news_reaction": "casual_genz"},
-        "speed": 1.08,
+        # owner request 2026-12-07: one clear, consistent voice for every video
+        "format_voice": {k: "sports_analyst" for k in ("career_stats", "recap", "meme", "comparison", "fact",
+                         "storyline", "ranking", "hypothetical", "news_reaction", "hof_build", "star_build")},
+        "speed": 1.0,                  # slower = clearer (was 1.08)
         "preset": "sports_analyst",
         "presets": {
             # ElevenLabs voice IDs: replace with voices from your ElevenLabs Voice Library.

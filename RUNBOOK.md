@@ -50,9 +50,17 @@ standings, leaders); for a player page, run a WebSearch first and fetch the URL 
 NBA.com / ESPN / StatMuse pages from search results are acceptable primary-ish sources, cross-checked against one
 another. Only skip if no number can be verified two ways.
 
-### Hall of Famer builds: EVERY OTHER DAY (owner request, 2026-12-07)
-On **Dec 8, 2026 and every second day after it** (Dec 8, 10, 12, 14, ...; i.e. days since 2026-12-08 is even),
-today's video is a "How to Build a Hall of Famer" episode instead of the usual format. Same time slot.
+### BUILD VIDEOS EVERY DAY (owner request, 2026-12-07: "these type of videos from now on")
+Every daily video is now a build video (blueprint mannequin, parts snap on, each tested). The old daily formats
+(head-to-head, ranking, etc.) are retired; their research rules still apply. Two alternating series:
+* **Dec 8, 2026 and every second day after (days since 2026-12-08 even): "How to Build a Hall of Famer"** (below).
+* **The days in between: "How to Build <current star>"** (format `star_build`): same template, but each part is
+  a skill backed by THIS SEASON's verified numbers (per-game page in the task prompt), e.g. "How to Build Wemby"
+  (block: BPG; three: 3P%; dunk; head = MVP-level PPG). Pick stars fans know instantly and rotate (Luka, Wemby,
+  Shai, Giannis, Jokić, Curry, LeBron, Edwards, Brunson, Cade, Flagg...); a star in the news this week goes first.
+  Don't repeat a player within 14 days.
+* If a huge milestone happens (e.g. a record broken last night), it's OK to frame it as a build of that player.
+
 * Prepared episodes live in `daily/episodes/hof/NN-name.py`. Post the lowest-numbered one whose slug is not yet
   in feed.xml (`python daily/runner.py daily/episodes/hof/NN-name.py`). Re-verify every number first.
 * If none is left, write the next one yourself by copying `hof/01-kobe-bryant.py` exactly: hook hype_text
