@@ -447,7 +447,8 @@ def _render_chart_inner(sc, bib, dur, out, fps, reveal_state, photos, charts, v,
         stickman.render_stickman({"action": c.get("action", "shoot"), "player": nm,
                                   "team": c.get("team") or _team_of(bib, nm),
                                   "photo": None if c.get("no_photo") else photos.get(nm),
-                                  "text": v.get("text", ""), "kicker": v.get("kicker", "")}, dur, out, fps)
+                                  "text": v.get("text", ""), "kicker": v.get("kicker", ""),
+                                  "build": c.get("build")}, dur, out, fps)
     elif t == "shot_chart":
         from . import shotchart
         src = bib.get(c.get("source_id", ""))

@@ -50,6 +50,20 @@ standings, leaders); for a player page, run a WebSearch first and fetch the URL 
 NBA.com / ESPN / StatMuse pages from search results are acceptable primary-ish sources, cross-checked against one
 another. Only skip if no number can be verified two ways.
 
+### Hall of Famer builds: EVERY OTHER DAY (owner request, 2026-12-07)
+On **Dec 8, 2026 and every second day after it** (Dec 8, 10, 12, 14, ...; i.e. days since 2026-12-08 is even),
+today's video is a "How to Build a Hall of Famer" episode instead of the usual format. Same time slot.
+* Prepared episodes live in `daily/episodes/hof/NN-name.py`. Post the lowest-numbered one whose slug is not yet
+  in feed.xml (`python daily/runner.py daily/episodes/hof/NN-name.py`). Re-verify every number first.
+* If none is left, write the next one yourself by copying `hof/01-kobe-bryant.py` exactly: hook hype_text
+  ("HOW TO BUILD <NAME>", face), then 4 build steps (`stickman` with `chart.build`: part order arms → torso → legs
+  → head, so the head/face is the final reveal), each with a signature skill + one verified career stat + a fitting
+  move (shooters: fadeaway/three; bigs: block/dunk; guards: crossover/layup; last step: celebrate), then
+  "WHO DO WE BUILD NEXT?". 30–40 s, slang in the reactions only.
+* Order: Kobe Bryant, Michael Jordan, Shaquille O'Neal, Allen Iverson, Dirk Nowitzki, Tim Duncan,
+  Hakeem Olajuwon, Magic Johnson, Larry Bird, Dwyane Wade, Kevin Garnett, Ray Allen. If comments on earlier
+  builds ask for someone (Hall of Famers only), move them up. Only inducted Hall of Famers.
+
 ### Retention rules (from the first week's analytics, 2026-11-29)
 90% of views come from the Shorts feed, so the first second decides everything.
 * **Famous face + high stakes in the first second.** Lead with a star most fans know instantly (Luka, LeBron,

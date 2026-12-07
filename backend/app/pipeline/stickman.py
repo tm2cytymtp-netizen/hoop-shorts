@@ -41,7 +41,7 @@ BALL_R = 34
 GRAV = 2600.0               # px / s^2
 SS = 2                      # supersampling of the actor layer
 Y0, Y1 = 150, 1310          # actor layer band
-ACTIONS = ("shoot", "three", "dunk", "layup", "block", "crossover", "celebrate")
+ACTIONS = ("shoot", "fadeaway", "three", "dunk", "layup", "block", "crossover", "celebrate")
 OUTLINE = (12, 14, 24)
 
 
@@ -316,13 +316,16 @@ def _period(pre, target=0.46):
     return pre / n
 
 
-def build(action, D):
+def build(action, D, min_pre=0.0):
     sc = Scene()
-    M = {"shoot": 2.7, "three": 2.9, "dunk": 3.2, "layup": 2.9, "block": 2.5, "crossover": 1.6,
+    M = {"shoot": 2.7, "fadeaway": 2.7, "three": 2.9, "dunk": 3.2, "layup": 2.9, "block": 2.5, "crossover": 1.6,
          "celebrate": 1.4}[action]
     pre, S = _timing(D, M)
     if action == "celebrate":
         pre = 0.15
+    if min_pre:
+        pre = max(pre, min_pre)
+        S = min(S, max(0.62, (D - pre - 0.6) / M))
     T = lambda u: pre + S * u           # noqa: E731
     pd = _period(pre)
     end = D + 1.0
@@ -333,8 +336,9 @@ def build(action, D):
 class _MOVES:
     # ---------------------------------------------------------- jumpers
     @staticmethod
-    def _jumper(sc, T, S, pre, pd, end, D, three=False):
+    def _jumper(sc, T, S, pre, pd, end, D, three=False, fade=False):
         h = sc.hero = Rig(1)
+        dl = -60 if fade else 12                         # in-air drift (fadeaway drifts back)
         x0 = 520 if three else 330
         xs = 352 if three else x0                        # where the shot goes up
         o = 0.12 if three else 0.0                       # extra lead-in for the step-back
@@ -342,7 +346,7 @@ class _MOVES:
         if three:
             h.kx += [(T(0.16), x0 + 28), (T(0.40), xs)]
             h.jumps.append((T(0.20), T(0.40), 34))
-        h.kx += [(T(0.50 + o), xs), (T(1.04 + o), xs + 12), (end, xs + 12)]
+        h.kx += [(T(0.50 + o), xs), (T(1.04 + o), xs + dl), (end, xs + dl)]
         h.ky += [(0, PY + 14), (T(0), PY + 14)]
         if three:
             h.ky += [(T(0.16), PY + 28), (T(0.40), PY + 30)]
@@ -355,7 +359,8 @@ class _MOVES:
         h.kl += [(0, 8), (T(0), 8)]
         if three:
             h.kl += [(T(0.16), 18), (T(0.30), 2)]
-        h.kl += [(T(0.38 + o), 13), (T(0.52 + o), 1), (T(1.04 + o), 3), (T(1.2 + o), 7), (T(1.8 + o), 2), (end, 2)]
+        h.kl += [(T(0.38 + o), 13), (T(0.52 + o), -14 if fade else 1), (T(1.04 + o), -8 if fade else 3), (T(1.2 + o), 7),
+                 (T(1.8 + o), 2), (end, 2)]
         h.finalize_body()
         # feet
         nf, ff = h.kfeet["n"], h.kfeet["f"]
@@ -370,10 +375,10 @@ class _MOVES:
             sc.cue(T(0.40), "thud", -9)
             sc.three_x = xs + 34 + 54
         nf += [(T(0.50 + o), (xs + 34, FY)), (T(0.62 + o), h.P(30, 212)), (T(0.95 + o), h.P(28, 214)),
-               (T(1.04 + o), (xs + 46, FY)), (end, (xs + 46, FY))]
+               (T(1.04 + o), (xs + dl + 34, FY)), (end, (xs + dl + 34, FY))]
         ff += [(T(0.50 + o), (xs - 26, FY)), (T(0.62 + o), h.P(-22, 220)), (T(0.95 + o), h.P(-20, 220)),
-               (T(1.06 + o), (xs - 14, FY)), (end, (xs - 14, FY))]
-        sc.dust += [(T(1.04 + o), xs + 16)]
+               (T(1.06 + o), (xs + dl - 26, FY)), (end, (xs + dl - 26, FY))]
+        sc.dust += [(T(1.04 + o), xs + dl + 4)]
         sc.cue(T(1.04 + o), "thud", -8)
         # ball
         segs = [(0, pd, 74, 6)]
@@ -420,6 +425,10 @@ class _MOVES:
     @staticmethod
     def shoot(sc, T, S, pre, pd, end, D):
         _MOVES._jumper(sc, T, S, pre, pd, end, D, three=False)
+
+    @staticmethod
+    def fadeaway(sc, T, S, pre, pd, end, D):
+        _MOVES._jumper(sc, T, S, pre, pd, end, D, fade=True)
 
     @staticmethod
     def three(sc, T, S, pre, pd, end, D):
@@ -808,24 +817,76 @@ def _shorts(d, J, look):
         _limb(d, [hip, mid], look["shorts"], 50 * SS)
 
 
-def _figure(layer, J, look, f, head, tilt, head_off):
+BLUE = (96, 196, 255)
+
+
+def _ghost(d, pts, w=5):
+    pts = [_S(p) for p in pts]
+    d.line(pts, fill=BLUE, width=w * SS, joint="curve")
+    for x, y in pts:
+        r = w * SS
+        d.ellipse([x - r, y - r, x + r, y + r], outline=BLUE, width=2 * SS)
+
+
+def _figure(layer, J, look, f, head, tilt, head_off, parts=None):
+    """parts (build mode): {"arms"|"legs"|"torso"|"head": ("solid"|"ghost", (dx, dy))}. Ghost parts are drawn as
+    blueprint wireframe; an offset slides a part in from off its socket."""
+    parts = parts or {}
+
+    def mode(p):
+        return parts.get(p, ("solid", (0, 0)))
+
+    def mv(p, pts):
+        dx, dy = mode(p)[1]
+        return [(x + dx, y + dy) for x, y in pts]
+
     d = ImageDraw.Draw(layer)
-    _limb(d, [J["sh"], J["fel"], J["fhand"]], look["far"], 19 * SS)
-    _limb(d, [J["hip"], J["fknee"], J["ffoot"]], look["far"], 21 * SS)
-    _shoe(d, J["fknee"], J["ffoot"], f, look["shoe"])
-    _limb(d, [J["hip"], J["nknee"], J["nfoot"]], look["near"], 22 * SS)
-    _shoe(d, J["nknee"], J["nfoot"], f, look["shoe"])
-    _shorts(d, J, look)
-    _torso(d, J, look, f)
-    _limb(d, [J["sh"], J["nel"], J["nhand"]], look["near"], 20 * SS)
-    for s in ("f", "n"):
-        x, y = _S(J[s + "hand"])
-        r = 14 * SS
-        d.ellipse([x - r, y - r, x + r, y + r], fill=look["near" if s == "n" else "far"], outline=OUTLINE, width=6)
+    arms = {s: mv("arms", [J["sh"], J[s + "el"], J[s + "hand"]]) for s in "fn"}
+    legs = {s: mv("legs", [J["hip"], J[s + "knee"], J[s + "foot"]]) for s in "fn"}
+    if mode("arms")[0] == "ghost":
+        _ghost(d, arms["f"])
+    else:
+        _limb(d, arms["f"], look["far"], 19 * SS)
+    for s, col, w in (("f", "far", 21), ("n", "near", 22)):
+        if mode("legs")[0] == "ghost":
+            _ghost(d, legs[s])
+        else:
+            _limb(d, legs[s], look[col], w * SS)
+            _shoe(d, legs[s][1], legs[s][2], f, look["shoe"])
+    if mode("torso")[0] == "ghost":
+        (hx, hy), (sx, sy) = J["hip"], J["sh"]
+        ux, uy = J["up"]
+        px, py = -uy, ux
+        poly = [(sx + px * 44, sy + py * 44), (sx - px * 44, sy - py * 44), (hx - px * 36, hy - py * 36),
+                (hx + px * 36, hy + py * 36)]
+        d.polygon([_S(q) for q in poly], outline=BLUE, width=4 * SS)
+    else:
+        dx, dy = mode("torso")[1]
+        JT = dict(J)
+        for k in ("hip", "sh", "neck", "fknee", "nknee"):
+            JT[k] = (J[k][0] + dx, J[k][1] + dy)
+        if mode("legs")[0] != "ghost":
+            _shorts(d, JT, look)
+        _torso(d, JT, look, f)
+    if mode("arms")[0] == "ghost":
+        _ghost(d, arms["n"])
+    else:
+        _limb(d, arms["n"], look["near"], 20 * SS)
+        for s in ("f", "n"):
+            x, y = _S(arms[s][2])
+            r = 14 * SS
+            d.ellipse([x - r, y - r, x + r, y + r], fill=look["near" if s == "n" else "far"], outline=OUTLINE, width=6)
     ux, uy = J["up"]
     c = (J["neck"][0] + ux * HEAD * 0.44 + head_off[0], J["neck"][1] + uy * HEAD * 0.44 + head_off[1])
+    if mode("head")[0] == "ghost":
+        cx, cy = _S(c)
+        r = HEAD * SS / 2
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=BLUE, width=5 * SS)
+        d.text((cx, cy), "?", font=font("Anton-Regular.ttf", 90 * SS), anchor="mm", fill=BLUE)
+        return
+    dx, dy = mode("head")[1]
     rot = head.rotate(tilt, resample=Image.BICUBIC)
-    cx, cy = _S(c)
+    cx, cy = _S((c[0] + dx, c[1] + dy))
     layer.alpha_composite(rot, (int(cx - rot.width / 2), int(cy - rot.height / 2)))
 
 
@@ -904,6 +965,65 @@ class _Bobble:
         return max(-20.0, min(20.0, -self.o[0] * 0.7)), (self.o[0] * 0.5, self.o[1] * 0.5)
 
 
+FLY_T, SNAP_T = 0.2, 1.05
+FLY_FROM = {"arms": (-760, -260), "legs": (0, 620), "torso": (760, -80), "head": (0, -900)}
+PARTS = ("legs", "torso", "arms", "head")
+
+
+def _build_parts(bspec, t):
+    if not bspec:
+        return None
+    done = set(bspec.get("installed", []))
+    out = {}
+    for p in PARTS:
+        if p == bspec["part"]:
+            if t < FLY_T:
+                out[p] = ("ghost", (0, 0))
+            elif t < SNAP_T:
+                k = (t - FLY_T) / (SNAP_T - FLY_T)
+                k = k * k * k                                   # accelerate into the socket
+                fx, fy = FLY_FROM[p]
+                out[p] = ("solid", (fx * (1 - k), fy * (1 - k)))
+            else:
+                b = max(0.0, 1 - (t - SNAP_T) / 0.25)           # tiny settle bounce
+                out[p] = ("solid", (0, -10 * b * math.sin((t - SNAP_T) * 40)))
+        else:
+            out[p] = ("solid", (0, 0)) if p in done else ("ghost", (0, 0))
+    return out
+
+
+def _blueprint_grid():
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    for x in range(0, W, 60):
+        d.line([(x, 0), (x, H)], fill=(96, 196, 255, 34 if x % 240 else 60), width=2)
+    for y in range(0, H, 60):
+        d.line([(0, y), (W, y)], fill=(96, 196, 255, 34 if y % 240 else 60), width=2)
+    return im
+
+
+def _build_ui(d, b, t, tp):
+    """Step pill, part name sliding in, stat line on the snap, TEST PASSED stamp on the payoff."""
+    k = ease(min(1.0, t / 0.35))
+    pill = f"STEP {b['step']} / {b['total']}" if b.get("step") else "BUILD COMPLETE"
+    pf = font("DejaVuSans-Bold.ttf", 38)
+    tw = d.textlength(pill, font=pf)
+    d.rounded_rectangle([W / 2 - tw / 2 - 28, 128, W / 2 + tw / 2 + 28, 192], radius=32, fill=BLUE)
+    d.text((W / 2, 160), pill, font=pf, anchor="mm", fill=(8, 16, 30))
+    x = W / 2 - 400 * (1 - k)
+    d.text((x, 262), b["label"].upper(), font=font("Anton-Regular.ttf", 104), anchor="mm", fill=TEXT,
+           stroke_width=5, stroke_fill=(0, 0, 0))
+    if t >= SNAP_T:
+        ks = ease(min(1.0, (t - SNAP_T) / 0.25))
+        sf = font("DejaVuSans-Bold.ttf", int(30 + 14 * ks))
+        d.text((W / 2, 352), b["stat"], font=sf, anchor="mm", fill=GOLD, stroke_width=3, stroke_fill=(0, 0, 0))
+    if t >= tp and b.get("step"):
+        ks = ease(min(1.0, (t - tp) / 0.2))
+        sz = int(80 - 26 * ks)
+        d.text((150, 440), "TEST PASSED", font=font("Anton-Regular.ttf", sz), anchor="lm",
+               fill=(90, 230, 130), stroke_width=4, stroke_fill=(0, 0, 0))
+
+
 def render_stickman(spec: dict, duration: float, out: Path, fps: int = 30) -> Path:
     """spec: action (see ACTIONS), player, team, photo, text (payoff caption), kicker (small label at the top)."""
     action = spec.get("action", "shoot")
@@ -911,7 +1031,8 @@ def render_stickman(spec: dict, duration: float, out: Path, fps: int = 30) -> Pa
         action = "shoot"
     team = team_colors(spec.get("team", ""))
     nframes = max(2, int(duration * fps))
-    sc = build(action, duration)
+    bspec = spec.get("build")
+    sc = build(action, duration, min_pre=1.35 if bspec else 0.0)
     for r in (sc.hero, sc.opp):
         if r is not None and not hasattr(r, "feet"):
             r.finalize_limbs()
@@ -943,6 +1064,17 @@ def render_stickman(spec: dict, duration: float, out: Path, fps: int = 30) -> Pa
                  (tp, (sc.focus[0], sc.focus[1], 1.10)), (tp + 0.4, (sc.focus[0], sc.focus[1] + 40, 1.075)),
                  (duration + 1, ((sc.focus[0] + W / 2) / 2, sc.focus[1] + 60, 1.07))], "cr")
     trail = []
+    grid = _blueprint_grid() if bspec else None
+    if bspec:
+        snap_xy = {"arms": (0, -120), "legs": (0, 120), "torso": (0, -60), "head": (0, -250)}[bspec["part"]]
+        hp = sc.hero.pelvis(SNAP_T)
+        sc.rings.append((SNAP_T, (hp[0] + snap_xy[0], hp[1] + snap_xy[1])))
+        sc.cue(FLY_T, "whoosh", -6)
+        sc.cue(SNAP_T, "pop", 0)
+        sc.cue(SNAP_T, "thud", -6)
+        sc.cue(SNAP_T + 0.12, "ding", -8)
+        if bspec.get("part") == "head":
+            sc.cue(SNAP_T + 0.1, "crowd", -4)
     pipe = FramePipe(out, W, H, fps)
     try:
         for fi in range(nframes):
@@ -1000,7 +1132,7 @@ def render_stickman(spec: dict, duration: float, out: Path, fps: int = 30) -> Pa
                     d.line([_S((x1 - (150 + i * 20) * sc.hero.f, yy)), _S((x1, yy))], fill=(96, 101, 118, 255),
                            width=4 * SS)
             tilt, off = bob.step(JH["neck"])
-            _figure(layer, JH, look, sc.hero.f, head, tilt, off)
+            _figure(layer, JH, look, sc.hero.f, head, tilt, off, parts=_build_parts(bspec, t))
             d = ImageDraw.Draw(layer, "RGBA")
             if not behind and not in_net:
                 draw_ball()
@@ -1045,6 +1177,8 @@ def render_stickman(spec: dict, duration: float, out: Path, fps: int = 30) -> Pa
                 trail = [ball] if ball else []
             small = layer.resize((W, Y1 - Y0), Image.LANCZOS)
             frame = _bgf(base, fi).convert("RGBA")
+            if bspec:
+                frame.alpha_composite(grid)
             frame.alpha_composite(small, (0, Y0))
             # camera: gentle push-in, punch on the payoff, shake on impacts
             cx, cy, z = cam(t)
@@ -1062,7 +1196,9 @@ def render_stickman(spec: dict, duration: float, out: Path, fps: int = 30) -> Pa
                 tw = d.textlength(spec["kicker"].upper(), font=kf)
                 d.rounded_rectangle([W / 2 - tw / 2 - 30, 130, W / 2 + tw / 2 + 30, 198], radius=34, fill=GOLD)
                 d.text((W / 2, 164), spec["kicker"].upper(), font=kf, anchor="mm", fill=(12, 12, 20))
-            if spec.get("text") and t >= tp:
+            if bspec:
+                _build_ui(d, bspec, t, tp)
+            if spec.get("text") and t >= tp and not bspec:
                 k = min(1.0, (t - tp) / 0.18)
                 sz = int(160 + (112 - 160) * ease(k))
                 d.text((W / 2, 280), spec["text"].upper(), font=font("Anton-Regular.ttf", sz), anchor="mm",

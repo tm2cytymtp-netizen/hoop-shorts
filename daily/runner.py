@@ -113,7 +113,7 @@ def render(ep) -> tuple[Path, dict]:
     from app.models import Asset
     credits = [a.source for a in db.query(Asset).filter(Asset.video_id == v.id, Asset.kind.in_(["photo", "clip"]))]
     print("media used:", len(credits))
-    out = sorted((WORK / "data/videos").glob("*/final.mp4"))[-1]
+    out = max((WORK / "data/videos").glob("*/final.mp4"), key=lambda p: p.stat().st_mtime)   # newest render
     return out, {"duration": v.duration_s, "credits": list(dict.fromkeys(credits))}
 
 
