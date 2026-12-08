@@ -87,7 +87,7 @@ def synthesize(text: str, dest: Path, voice: str, speed: float = 1.0) -> dict:
     # 1) trim leading/trailing silence; 2) shorten Kokoro's long internal pauses (commas/sentences) to a
     #    natural breath so it sounds like someone talking, not a TTS reading punctuation.
     trim = ("silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.02,"
-            "silenceremove=stop_periods=-1:stop_duration=0.2:stop_threshold=-42dB:stop_silence=0.16,"
+            "silenceremove=stop_periods=-1:stop_duration=0.55:stop_threshold=-42dB:stop_silence=0.38,"
             "areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.04,areverse")
     media.run(["-i", str(wav), "-af", trim, "-c:a", "libmp3lame", "-b:a", "192k", str(dest)])
     wav.unlink(missing_ok=True)

@@ -775,13 +775,19 @@ def _S(p):
     return (p[0] * SS, (p[1] - Y0) * SS)
 
 
-def _limb(d, pts, col, w):
+def _limb(d, pts, col, w, shade=True):
     pts = [_S(p) for p in pts]
     for c, ww in ((OUTLINE, w + 8), (col, w)):
         d.line(pts, fill=c, width=ww, joint="curve")
         for x, y in pts:
             r = ww / 2
             d.ellipse([x - r, y - r, x + r, y + r], fill=c)
+    if shade and w > 12:                     # rounded "tube" look: a soft highlight along the lit side
+        hi = tuple(int(v + (255 - v) * 0.55) for v in col[:3])
+        lo = tuple(int(v * 0.72) for v in col[:3])
+        off = w * 0.22
+        d.line([(x + off, y + off) for x, y in pts], fill=lo, width=max(2, int(w * 0.3)), joint="curve")
+        d.line([(x - off, y - off) for x, y in pts], fill=hi, width=max(2, int(w * 0.22)), joint="curve")
 
 
 def _shoe(d, knee, foot, f, col):
@@ -878,11 +884,10 @@ def _figure(layer, J, look, f, head, tilt, head_off, parts=None):
             d.ellipse([x - r, y - r, x + r, y + r], fill=look["near" if s == "n" else "far"], outline=OUTLINE, width=6)
     ux, uy = J["up"]
     c = (J["neck"][0] + ux * HEAD * 0.44 + head_off[0], J["neck"][1] + uy * HEAD * 0.44 + head_off[1])
-    if mode("head")[0] == "ghost":
+    if mode("head")[0] == "ghost":           # blueprint hologram of the player's real face
+        holo = _hologram(head)
         cx, cy = _S(c)
-        r = HEAD * SS / 2
-        d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=BLUE, width=5 * SS)
-        d.text((cx, cy), "?", font=font("Anton-Regular.ttf", 90 * SS), anchor="mm", fill=BLUE)
+        layer.alpha_composite(holo, (int(cx - holo.width / 2), int(cy - holo.height / 2)))
         return
     dx, dy = mode("head")[1]
     rot = head.rotate(tilt, resample=Image.BICUBIC)
@@ -1024,6 +1029,80 @@ def _build_ui(d, b, t, tp):
                fill=(90, 230, 130), stroke_width=4, stroke_fill=(0, 0, 0))
 
 
+_HOLO = {}
+
+
+def _hologram(head):
+    """Blue-tinted, scan-lined, see-through copy of the face disc (the part not yet 'installed')."""
+    key = id(head)
+    if key not in _HOLO:
+        from PIL import ImageOps
+        g = ImageOps.grayscale(head.convert("RGB"))
+        tint = ImageOps.colorize(g, black=(4, 22, 48), white=(150, 225, 255)).convert("RGBA")
+        a = head.getchannel("A").point(lambda v: int(v * 0.78))
+        tint.putalpha(a)
+        d = ImageDraw.Draw(tint)
+        for y in range(0, tint.height, 6 * SS // 2 + 2):
+            d.line([(0, y), (tint.width, y)], fill=(4, 22, 48, 90), width=2)
+        _HOLO[key] = tint
+    return _HOLO[key]
+
+
+def _arena():
+    """Static arena backdrop for the actor band: spotlight cones and a dim crowd behind the court."""
+    import random as _r
+    rnd = _r.Random(11)
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    for cx in (220, 540, 860):                                   # spotlight cones from the roof
+        for i in range(14):
+            a = int(10 - i * 0.6)
+            if a <= 0:
+                break
+            spread = 60 + i * 26
+            d.polygon([(cx - 18, Y0), (cx + 18, Y0), (cx + spread, G), (cx - spread, G)], fill=(255, 236, 200, a))
+    for row in range(5):                                         # crowd silhouettes
+        y = 1020 + row * 44
+        for x in range(-20, W + 20, 26):
+            xx = x + rnd.randint(-6, 6) + (13 if row % 2 else 0)
+            r = rnd.randint(11, 15)
+            v = 26 + row * 5 + rnd.randint(-6, 6)
+            d.ellipse([xx - r, y - r, xx + r, y + r], fill=(v, v + 2, v + 10, 255))
+            d.rectangle([xx - r - 2, y + r - 4, xx + r + 2, y + 44], fill=(v, v + 2, v + 10, 255))
+    grad = Image.new("L", (1, H), 0)                             # crowd fades into the dark above
+    for y in range(H):
+        grad.putpixel((0, y), 0 if y < 990 else min(150, int((y - 990) * 1.4)))
+    a = im.getchannel("A")
+    from PIL import ImageChops
+    crowd_mask = grad.resize((W, H))
+    base = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    base.alpha_composite(im)
+    alpha = ImageChops.multiply(a, crowd_mask.point(lambda v: 255 if v == 0 else v))
+    base.putalpha(alpha)
+    return base
+
+
+def _floor(frame):
+    """Glossy hardwood: warm planks below the floor line plus a faint mirror reflection of the action."""
+    band = 1310 - G
+    ref = frame.crop((0, G - band, W, G)).transpose(Image.FLIP_TOP_BOTTOM)
+    wood = Image.new("RGBA", (W, band), (92, 60, 36, 255))
+    d = ImageDraw.Draw(wood)
+    for i in range(-30, 31):                                      # planks converging to a vanishing point
+        x0 = W / 2 + i * 34
+        x1 = W / 2 + i * 70
+        d.line([(x0, 0), (x1, band)], fill=(78, 50, 30, 255), width=2)
+    d.line([(0, 0), (W, 0)], fill=(232, 214, 186, 255), width=3)
+    ref.putalpha(70)
+    wood.alpha_composite(ref)
+    shade = Image.new("RGBA", (W, band), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(shade)
+    for y in range(band):
+        sd.line([(0, y), (W, y)], fill=(6, 8, 14, int(40 + 200 * y / band)))
+    wood.alpha_composite(shade)
+    frame.alpha_composite(wood, (0, G))
+
+
 def render_stickman(spec: dict, duration: float, out: Path, fps: int = 30) -> Path:
     """spec: action (see ACTIONS), player, team, photo, text (payoff caption), kicker (small label at the top)."""
     action = spec.get("action", "shoot")
@@ -1065,6 +1144,7 @@ def render_stickman(spec: dict, duration: float, out: Path, fps: int = 30) -> Pa
                  (duration + 1, ((sc.focus[0] + W / 2) / 2, sc.focus[1] + 60, 1.07))], "cr")
     trail = []
     grid = _blueprint_grid() if bspec else None
+    arena = _arena()
     if bspec:
         snap_xy = {"arms": (0, -120), "legs": (0, 120), "torso": (0, -60), "head": (0, -250)}[bspec["part"]]
         hp = sc.hero.pelvis(SNAP_T)
@@ -1082,8 +1162,6 @@ def render_stickman(spec: dict, duration: float, out: Path, fps: int = 30) -> Pa
             layer = Image.new("RGBA", (W * SS, (Y1 - Y0) * SS), (0, 0, 0, 0))
             d = ImageDraw.Draw(layer, "RGBA")
             # floor
-            d.rectangle([0, (G - Y0) * SS, W * SS, (Y1 - Y0) * SS], fill=(0, 0, 0, 70))
-            d.line([(0, (G - Y0) * SS), (W * SS, (G - Y0) * SS)], fill=(62, 66, 82, 255), width=3 * SS)
             if sc.three_x:
                 d.line([_S((sc.three_x - 16, G + 34)), _S((sc.three_x + 10, G - 2))], fill=(205, 208, 218, 255),
                        width=5 * SS)
@@ -1177,9 +1255,11 @@ def render_stickman(spec: dict, duration: float, out: Path, fps: int = 30) -> Pa
                 trail = [ball] if ball else []
             small = layer.resize((W, Y1 - Y0), Image.LANCZOS)
             frame = _bgf(base, fi).convert("RGBA")
+            frame.alpha_composite(arena)
             if bspec:
                 frame.alpha_composite(grid)
             frame.alpha_composite(small, (0, Y0))
+            _floor(frame)
             # camera: gentle push-in, punch on the payoff, shake on impacts
             cx, cy, z = cam(t)
             cw, ch = W / z, H / z

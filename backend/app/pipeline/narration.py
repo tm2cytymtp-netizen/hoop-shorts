@@ -29,7 +29,8 @@ def _display_words(text: str, duration: float) -> list[dict]:
 
 
 def _groups(scenes) -> list[list]:
-    """Consecutive narrated scenes that form one sentence are recorded as ONE take (natural intonation)."""
+    """All consecutive narrated scenes are recorded as ONE take, so the voice flows like a single read instead of
+    restarting every sentence. Silent scenes break the take."""
     groups, cur = [], []
     for sc in scenes:
         if not sc.narration.strip():
@@ -39,12 +40,30 @@ def _groups(scenes) -> list[list]:
             groups.append([sc])
             continue
         cur.append(sc)
-        if sc.narration.rstrip().endswith((".", "!", "?", "…")):
-            groups.append(cur)
-            cur = []
     if cur:
         groups.append(cur)
     return groups
+
+
+def _pauses(path) -> list[tuple[float, float]]:
+    """Silences in a take (start, end), for cutting between scenes exactly at a breath."""
+    import re
+    import subprocess
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(path), "-af", "silencedetect=n=-36dB:d=0.09", "-f", "null",
+                        "-"], capture_output=True, text=True)
+    st = [float(x) for x in re.findall(r"silence_start: ([0-9.]+)", r.stderr)]
+    en = [float(x) for x in re.findall(r"silence_end: ([0-9.]+)", r.stderr)]
+    return list(zip(st, en))
+
+
+def _snap(t: float, pauses, lo: float, hi: float) -> float:
+    """Move an estimated scene boundary to the middle of the nearest real pause (within +-0.9 s)."""
+    best = None
+    for a, b in pauses:
+        m = (a + b) / 2
+        if lo < m < hi and abs(m - t) < 0.9 and (best is None or abs(m - t) < abs(best - t)):
+            best = m
+    return round(best if best is not None else t, 3)
 
 
 def run(db: Session, video: Video) -> None:
@@ -78,6 +97,18 @@ def run(db: Session, video: Video) -> None:
             wi += len(sc.narration.split())
             bounds.append(round((words[wi - 1]["end"] + words[wi]["start"]) / 2, 3))
         bounds.append(dur)
+        if len(g) > 1:                       # snap estimated cuts to the real breaths in the audio
+            ps = _pauses(take)
+            for j in range(1, len(bounds) - 1):
+                bounds[j] = _snap(bounds[j], ps, bounds[j - 1] + 0.3, dur - 0.3)
+            # re-time words inside each scene so captions stay locked to the snapped cuts
+            wi = 0
+            for j, sc in enumerate(g):
+                n = len(sc.narration.split())
+                seg = _display_words(sc.narration, bounds[j + 1] - bounds[j])
+                for k, w in enumerate(seg):
+                    words[wi + k] = {**w, "start": w["start"] + bounds[j], "end": w["end"] + bounds[j]}
+                wi += n
         wi = 0
         for j, sc in enumerate(g):
             a, b = bounds[j], bounds[j + 1]

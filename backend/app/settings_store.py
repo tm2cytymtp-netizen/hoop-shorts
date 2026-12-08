@@ -55,7 +55,8 @@ DEFAULTS: dict = {
             "energetic_commentator": "am_puck", "funny_meme_narrator": "am_eric",
             "debate_host": "am_fenrir",     # original fiery hot-take host (not a real person)
             "warm_storyteller": "am_michael",  # deeper, warmer, most natural-sounding free male voice
-            "casual_genz": "am_liam", "sports_analyst": "am_michael", "dramatic_documentary": "bm_george",
+            "casual_genz": "am_liam", "sports_analyst": "am_puck",   # owner picked Puck 2026-12-07
+            "dramatic_documentary": "bm_george",
         },
         # owner request 2026-12-07: one clear, consistent voice for every video
         "format_voice": {k: "sports_analyst" for k in ("career_stats", "recap", "meme", "comparison", "fact",
