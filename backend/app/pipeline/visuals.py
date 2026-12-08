@@ -444,11 +444,18 @@ def _render_chart_inner(sc, bib, dur, out, fps, reveal_state, photos, charts, v,
     elif t == "stickman":
         from . import stickman
         nm = c.get("player", "")
-        stickman.render_stickman({"action": c.get("action", "shoot"), "player": nm,
-                                  "team": c.get("team") or _team_of(bib, nm),
-                                  "photo": None if c.get("no_photo") else photos.get(nm),
-                                  "text": v.get("text", ""), "kicker": v.get("kicker", ""),
-                                  "build": c.get("build")}, dur, out, fps)
+        sspec = {"action": c.get("action", "shoot"), "player": nm,
+                 "team": c.get("team") or _team_of(bib, nm),
+                 "photo": None if c.get("no_photo") else photos.get(nm),
+                 "text": v.get("text", ""), "kicker": v.get("kicker", ""), "build": c.get("build")}
+        # 3D first (owner request 2026-12-07); 2D is the safety net so a day is never lost
+        try:
+            from . import stickman3d
+            stickman3d.render_stickman3d(sspec, dur, out, fps)
+            print(f"Scene {sc.idx}: 3D render", flush=True)
+        except Exception as e:                                   # noqa: BLE001
+            print(f"Scene {sc.idx}: 3D unavailable ({str(e)[:300]}); using 2D", flush=True)
+            stickman.render_stickman(sspec, dur, out, fps)
     elif t == "shot_chart":
         from . import shotchart
         src = bib.get(c.get("source_id", ""))

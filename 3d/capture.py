@@ -1,6 +1,7 @@
 """Render the three.js scene frame by frame in headless Chrome (software WebGL) and pipe frames to ffmpeg.
 usage: python capture.py out.mp4 DURATION [--frames t1,t2,...] [--captions captions.json]"""
 import functools
+import os
 import http.server
 import json
 import subprocess
@@ -10,12 +11,22 @@ import time
 
 from playwright.sync_api import sync_playwright
 
-ROOT = "/home/claude/hoop3d"
+ROOT = os.path.dirname(os.path.abspath(__file__))
 PORT = 8765
 
 
+JOB = None
+
+
+class Handler(http.server.SimpleHTTPRequestHandler):
+    def translate_path(self, path):
+        if JOB and path.split("?")[0].startswith("/job/"):
+            return os.path.join(JOB, path.split("?")[0][len("/job/"):])
+        return super().translate_path(path)
+
+
 def serve():
-    h = functools.partial(http.server.SimpleHTTPRequestHandler, directory=ROOT)
+    h = functools.partial(Handler, directory=ROOT)
     h.log_message = lambda *a, **k: None
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), h)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -37,6 +48,10 @@ def main():
         stills = [float(x) for x in sys.argv[sys.argv.index("--frames") + 1].split(",")]
     if "--captions" in sys.argv:
         caps = json.load(open(sys.argv[sys.argv.index("--captions") + 1]))
+    global JOB, PORT
+    if "--job" in sys.argv:
+        JOB = sys.argv[sys.argv.index("--job") + 1]
+    PORT = 8800 + os.getpid() % 150
     srv = serve()
     fps = 30
     with sync_playwright() as p:
@@ -47,8 +62,8 @@ def main():
         logs = []
         pg.on("console", lambda m: logs.append(m.text))
         pg.on("pageerror", lambda e: logs.append("PAGEERROR " + str(e)))
-        pg.goto(f"http://127.0.0.1:{PORT}/" + (sys.argv[sys.argv.index("--page") + 1] if "--page" in sys.argv else "index.html"))
-        pg.wait_for_function("window.renderAt !== undefined", timeout=60000)
+        pg.goto(f"http://127.0.0.1:{PORT}/" + (sys.argv[sys.argv.index("--page") + 1] if "--page" in sys.argv else "index.html") + "?job=job")
+        pg.wait_for_function("window.renderAt !== undefined", timeout=120000)
         pg.evaluate("window.ready")
         pg.wait_for_timeout(300)
         pg.wait_for_timeout(400)

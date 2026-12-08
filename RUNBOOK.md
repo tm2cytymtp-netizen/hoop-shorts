@@ -84,6 +84,12 @@ Every daily video is now a build video (blueprint mannequin, parts snap on, each
 * Prefer debate topics (GOAT-style, X vs Y, best ever at...) over lists of fringe names.
 * On big US holidays (Thanksgiving, Christmas), still post, but pick the most famous names available.
 
+### 3D (owner request, 2026-12-07: "replace all the 2d ones with 3d")
+Every `stickman` scene now renders in 3D (backend/app/pipeline/stickman3d.py + 3d/): rigged body, build-step
+dissolve, real court/hoop, same stats/labels. It needs Chrome (/usr/bin/google-chrome) and installs three.js +
+Playwright itself; ~3 min per scene, so a full video takes ~15 min: start rendering early. If 3D fails the scene
+falls back to 2D automatically (the log says "using 2D"); that is fine, post anyway.
+
 ### Voice and humour (owner request, 2026-11-28)
 The owner loves the funny style. Add 2–4 bits of light hoops slang per video, e.g. "no cap", "cooking",
 "built different", "absolute menace", "different breed", "he's HIM", "ankles? gone", "that's video-game numbers".

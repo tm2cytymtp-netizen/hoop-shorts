@@ -1,0 +1,332 @@
+
+// ================================================================ data-driven 3D stickman (any move from stickman.py)
+const JOB = new URLSearchParams(location.search).get('job') || 'job';
+const D = await (await fetch(`${JOB}/data.json`)).json();
+const C = D.consts;
+const KX = 0.0075, KY = 0.0039, KA = 0.0032, KL = 0.0041;
+const Xw = (x) => HOOP.x + (x - C.RIM[0]) * KX;            // 2D px -> metres
+const Yw = (y) => (C.G - y) * KY;
+const V = (x, y) => new THREE.Vector2(x, y);
+const smooth = (k) => { k = Math.min(1, Math.max(0, k)); return k * k * (3 - 2 * k); };
+const hexColor = (h) => new THREE.Color(h);
+addFloor(D.team[0]);
+hoop.visible = D.hoop !== false;
+
+// ---------------------------------------------------------------- build shader (per-part blueprint / solid / dissolve)
+const PART = { arms: 0, thighs: 1, shins: 2, torso: 3, head: 4 };
+function boneGroup(name) {
+  const n = name.replace('mixamorig', '');
+  if (/Neck|Head|Eye/.test(n)) return PART.head;
+  if (/Arm|Hand/.test(n)) return PART.arms;
+  if (/UpLeg/.test(n)) return PART.thighs;
+  if (/Leg|Foot|Toe/.test(n)) return PART.shins;
+  return PART.torso;
+}
+function uniformsFor(colors) {
+  return { uSolid: { value: [1, 1, 1, 1, 1] }, uReveal: { value: 1 }, uRevealPart: { value: -1 },
+           uColors: { value: colors.map((c) => new THREE.Color(c)) }, uTime: { value: 0 } };
+}
+function patch(mat, ghost, U) {
+  mat.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, U);
+    sh.vertexShader = 'attribute float partId;\nvarying float vPart;\nvarying vec3 vW;\n' + sh.vertexShader.replace(
+      '#include <skinning_vertex>', '#include <skinning_vertex>\n vPart = partId;\n vW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    const head = `varying float vPart; varying vec3 vW; uniform float uSolid[5]; uniform float uReveal; uniform float uRevealPart;
+      uniform vec3 uColors[5]; uniform float uTime;
+      float hsh(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+      float solidness(){ int i = int(vPart + 0.5); float s = uSolid[i];
+        if (abs(vPart - uRevealPart) < 0.5) { float n = hsh(floor(vW * 40.0)); s = step(n, uReveal); } return s; }\n`;
+    sh.fragmentShader = head + sh.fragmentShader;
+    if (ghost) {
+      sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>',
+        `#include <dithering_fragment>\n if (solidness() > 0.5) discard;
+         float scan = 0.65 + 0.35 * step(0.5, fract(vW.y * 40.0 - uTime * 2.0));
+         gl_FragColor = vec4(0.38, 0.77, 1.0, 0.55 * scan);`);
+    } else {
+      sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>',
+        `#include <color_fragment>\n if (solidness() < 0.5) discard;
+         int pi = int(vPart + 0.5); diffuseColor.rgb = uColors[pi];
+         if (abs(vPart - uRevealPart) < 0.5 && uReveal < 1.0) {
+           float n = hsh(floor(vW * 40.0)); float edge = smoothstep(0.0, 0.08, uReveal - n);
+           diffuseColor.rgb = mix(vec3(1.0, 0.85, 0.3) * 3.0, diffuseColor.rgb, edge); }`);
+    }
+  };
+  mat.needsUpdate = true;
+  return mat;
+}
+
+// ---------------------------------------------------------------- rigs
+const loaderT = new THREE.TextureLoader();
+function discMesh(tex, size) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
+  m.renderOrder = 2; scene.add(m); return m;
+}
+function greyDiscTex() {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+  g.fillStyle = '#60646f'; g.beginPath(); g.arc(128, 128, 112, 0, Math.PI * 2); g.fill();
+  g.lineWidth = 10; g.strokeStyle = '#3c3f4b'; g.stroke();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+async function makeRig(colors, ghostable) {
+  const g = await new GLTFLoader().loadAsync('models/Xbot.glb');
+  const model = g.scene;
+  const U = uniformsFor(colors);
+  const meshes = []; model.traverse((o) => { if (o.isSkinnedMesh) meshes.push(o); });
+  for (const m of meshes) {
+    const geo = m.geometry, si = geo.attributes.skinIndex, sw = geo.attributes.skinWeight, bones = m.skeleton.bones;
+    const part = new Float32Array(si.count);
+    for (let v = 0; v < si.count; v++) {
+      let best = 0, bw = -1;
+      for (let k = 0; k < 4; k++) { const w = sw.getComponent(v, k); if (w > bw) { bw = w; best = si.getComponent(v, k); } }
+      part[v] = boneGroup(bones[best].name);
+    }
+    geo.setAttribute('partId', new THREE.BufferAttribute(part, 1));
+    const isJoint = /Joint/.test(m.name);
+    m.material = patch(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: isJoint ? 0.3 : 0.45, metalness: isJoint ? 0.5 : 0.08 }), false, U);
+    m.castShadow = true; m.frustumCulled = false;
+    if (ghostable) {
+      const gh = new THREE.SkinnedMesh(geo, patch(new THREE.MeshBasicMaterial({ wireframe: true, transparent: true, depthWrite: false }), true, U));
+      gh.bind(m.skeleton, m.bindMatrix); gh.frustumCulled = false; m.parent.add(gh);
+    }
+  }
+  scene.add(model);
+  const B = {}; model.traverse((o) => { if (o.isBone) B[o.name.replace('mixamorig', '')] = o; });
+  B.Head.scale.setScalar(0.001);
+  model.rotation.y = Math.PI / 2; model.updateMatrixWorld(true);
+  const wp = (b) => b.getWorldPosition(new THREE.Vector3());
+  const len = (a, b) => wp(B[a]).distanceTo(wp(B[b]));
+  const rest = {}; for (const k in B) rest[k] = B[k].quaternion.clone();
+  return { model, B, U, wp, rest, hips0: wp(B.Hips).sub(model.position), restHips: B.Hips.position.clone(),
+           L: { th: len('RightUpLeg', 'RightLeg'), sh: len('RightLeg', 'RightFoot'), ua: len('RightArm', 'RightForeArm'), fa: len('RightForeArm', 'RightHand') },
+           ankleY: wp(B.RightFoot).y, bob: V(0, 0), bobV: V(0, 0), hist: [] };
+}
+function aim(bone, child, target) {
+  bone.updateMatrixWorld(true);
+  const bp = bone.getWorldPosition(new THREE.Vector3()), cp = child.getWorldPosition(new THREE.Vector3());
+  const q = new THREE.Quaternion().setFromUnitVectors(cp.sub(bp).normalize(), target.clone().sub(bp).normalize());
+  const wq = bone.getWorldQuaternion(new THREE.Quaternion());
+  const pq = bone.parent.getWorldQuaternion(new THREE.Quaternion());
+  bone.quaternion.copy(pq.invert().multiply(q.multiply(wq)));
+  bone.updateMatrixWorld(true);
+}
+function ik3(a, t, l1, l2, pole) {
+  const at = t.clone().sub(a), d = Math.min(l1 + l2 - 1e-3, Math.max(1e-3, at.length()));
+  const dir = at.clone().normalize();
+  const pv = pole.clone().sub(a); pv.sub(dir.clone().multiplyScalar(pv.dot(dir))).normalize();
+  const A = Math.acos(Math.min(1, Math.max(-1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d))));
+  return a.clone().add(dir.multiplyScalar(Math.cos(A) * l1)).add(pv.multiplyScalar(Math.sin(A) * l1));
+}
+function limb(R, up, mid, end, target, pole, l1, l2) { const a = R.wp(up); aim(up, mid, ik3(a, target, l1, l2, pole)); aim(mid, end, target); }
+const Z = new THREE.Vector3(0, 0, 1);
+
+// pose one rig from a 2D frame record {p, lean, f, sh, hn, hf, fn, ff}
+function poseRig(R, fr) {
+  const { B, model, wp } = R, f = fr.f;
+  for (const k in R.rest) B[k].quaternion.copy(R.rest[k]);
+  B.Hips.position.copy(R.restHips);
+  model.rotation.y = f > 0 ? Math.PI / 2 : -Math.PI / 2;
+  model.position.set(0, 0, 0); model.updateMatrixWorld(true);
+  const h0 = wp(B.Hips);
+  const px = Xw(fr.p[0]), py = h0.y - 0.09 + (C.PY - fr.p[1]) * KY;
+  model.position.set(px - h0.x, py - h0.y, -h0.z);
+  model.updateMatrixWorld(true);
+  const lean = THREE.MathUtils.degToRad(fr.lean) * -f;
+  for (const [name, share] of [['Spine', 0.3], ['Spine1', 0.35], ['Spine2', 0.35]]) {
+    const b = B[name]; b.updateMatrixWorld(true);
+    const wq = b.getWorldQuaternion(new THREE.Quaternion());
+    const rot = new THREE.Quaternion().setFromAxisAngle(Z, lean * share);
+    const pq = b.parent.getWorldQuaternion(new THREE.Quaternion());
+    b.quaternion.copy(pq.invert().multiply(rot.multiply(wq))); b.updateMatrixWorld(true);
+  }
+  const near = f > 0 ? 'Right' : 'Left', far = f > 0 ? 'Left' : 'Right';
+  const pel3 = wp(B.Hips);
+  // feet: planted -> world x (no sliding); airborne -> relative to the pelvis
+  for (const [side, ft2, z] of [[near, fr.fn, 0.11], [far, fr.ff, -0.11]]) {
+    const air = smooth((C.FY - ft2[1] - 2) / 30);
+    const xw = Xw(ft2[0]), xr = pel3.x + (ft2[0] - fr.p[0]) * KL;
+    const y = Math.max(0.06, (C.FY - ft2[1]) * KL + 0.06);
+    const tgt = new THREE.Vector3(xw + (xr - xw) * air, y - 0.06 + R.ankleY, z);
+    const hip = wp(B[side + 'UpLeg']);
+    limb(R, B[side + 'UpLeg'], B[side + 'Leg'], B[side + 'Foot'], tgt, hip.clone().add(new THREE.Vector3(f * 1.0, -0.4, z * 0.5)), R.L.th, R.L.sh);
+    const fb = B[side + 'Foot'];
+    const fq = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, f > 0 ? Math.PI / 2 : -Math.PI / 2, 0))
+      .multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), 0.9 + air * 0.6));
+    fb.quaternion.copy(fb.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(fq));
+  }
+  // hands: shoulder-relative 2D offsets, scaled to the 3D arm
+  const out = {};
+  for (const [side, h2, hz, key] of [[near, fr.hn, 0.2, 'n'], [far, fr.hf, -0.14, 'f']]) {
+    const sp = wp(B[side + 'Arm']);
+    const tgt = new THREE.Vector3(sp.x + (h2[0] - fr.sh[0]) * KA, sp.y - (h2[1] - fr.sh[1]) * KA, hz);
+    const sg = key === 'n' ? 1 : -1;
+    limb(R, B[side + 'Arm'], B[side + 'ForeArm'], B[side + 'Hand'], tgt, sp.clone().add(new THREE.Vector3(-f * 0.5, -0.7, sg * 0.45)), R.L.ua, R.L.fa);
+    out[key] = wp(B[side + 'Hand']);
+  }
+  model.updateMatrixWorld(true);
+  // bobblehead
+  const neck = wp(B.Neck), up = wp(B.Head).sub(neck).normalize();
+  R.hist.push(V(neck.x, neck.y)); if (R.hist.length > 3) R.hist.shift();
+  if (R.hist.length === 3) {
+    const acc = R.hist[2].clone().sub(R.hist[1].clone().multiplyScalar(2)).add(R.hist[0]);
+    R.bobV.multiplyScalar(0.82).sub(R.bob.clone().multiplyScalar(0.2)).sub(acc.multiplyScalar(30));
+    R.bob.add(R.bobV.clone().multiplyScalar(0.033)); R.bob.clampLength(0, 0.1);
+  }
+  out.headPos = neck.clone().add(up.multiplyScalar(0.3)).add(new THREE.Vector3(R.bob.x, R.bob.y, 0.05));
+  out.sh = wp(B[near + 'Arm']);
+  return out;
+}
+
+const hero = await makeRig([0xeef0f6, hexColor(D.team[1]), 0xeef0f6, hexColor(D.team[0]), 0xeef0f6], true);
+const opp = D.frames[0].o ? await makeRig([0x9aa0ad, 0x50545f, 0x9aa0ad, 0x464a57, 0x9aa0ad], false) : null;
+const faceTex = await loaderT.loadAsync(`${JOB}/face_disc.png`), holoTex = await loaderT.loadAsync(`${JOB}/face_holo.png`);
+faceTex.colorSpace = holoTex.colorSpace = THREE.SRGBColorSpace;
+const heroHead = discMesh(faceTex, 0.72);
+const oppHead = opp ? discMesh(greyDiscTex(), 0.6) : null;
+
+// ball, sparks, rings, confetti
+const ballTex = (() => {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 256; const g = c.getContext('2d');
+  g.fillStyle = '#e2701f'; g.fillRect(0, 0, 512, 256);
+  g.strokeStyle = '#2a1206'; g.lineWidth = 7;
+  g.beginPath(); g.moveTo(0, 128); g.lineTo(512, 128); g.stroke();
+  for (const x of [128, 384]) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 256); g.stroke(); }
+  g.beginPath(); g.ellipse(256, 128, 90, 128, 0, 0, Math.PI * 2); g.stroke();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+})();
+const ball = new THREE.Mesh(new THREE.SphereGeometry(0.12, 32, 24), new THREE.MeshStandardMaterial({ map: ballTex, roughness: 0.65 }));
+ball.castShadow = true; ball.visible = !!D.frames[0].b; scene.add(ball);
+const SPARKN = 60, sparkGeo = new THREE.BufferGeometry();
+sparkGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(SPARKN * 3), 3));
+const sparks = new THREE.Points(sparkGeo, new THREE.PointsMaterial({ color: 0xffd75a, size: 0.05, transparent: true }));
+scene.add(sparks);
+const sparkVel = Array.from({ length: SPARKN }, (_, i) => new THREE.Vector3(Math.cos(i * 2.4) * (1 + (i * 0.618 % 1) * 2), 1 + (i % 7) * 0.4, Math.sin(i * 2.4) * (1 + (i * 0.618 % 1) * 2)));
+const ringMesh = new THREE.Mesh(new THREE.RingGeometry(0.2, 0.26, 48), new THREE.MeshBasicMaterial({ color: 0xffd75a, transparent: true, side: THREE.DoubleSide }));
+scene.add(ringMesh);
+const CONF = 160, confGeo = new THREE.BufferGeometry();
+confGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(CONF * 3), 3));
+confGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(CONF * 3), 3));
+{ const col = confGeo.attributes.color, pal = [new THREE.Color(0xffd75a), hexColor(D.team[0]), hexColor(D.team[1]), new THREE.Color(0xffffff)];
+  for (let i = 0; i < CONF; i++) { const c = pal[i % 4]; col.setXYZ(i, c.r, c.g, c.b); } }
+const confetti = new THREE.Points(confGeo, new THREE.PointsMaterial({ size: 0.07, vertexColors: true }));
+confetti.visible = !!D.confetti; scene.add(confetti);
+
+// ---------------------------------------------------------------- camera + UI
+const ui = { pill: document.getElementById('pill'), title: document.getElementById('title'), stat: document.getElementById('stat'),
+  pass: document.getElementById('pass'), cap: document.getElementById('cap') };
+const Bd = D.build;
+if (Bd) {
+  ui.pill.textContent = Bd.step ? `STEP ${Bd.step} / ${Bd.total}` : 'BUILD COMPLETE';
+  ui.title.textContent = (Bd.label || '').toUpperCase(); ui.stat.textContent = Bd.stat || '';
+  ui.pass.textContent = 'TEST PASSED';
+} else {
+  ui.pill.style.display = D.kicker ? 'block' : 'none'; ui.pill.textContent = (D.kicker || '').toUpperCase();
+  ui.pill.style.background = '#f5c542';
+  ui.title.textContent = ''; ui.stat.textContent = ''; ui.pass.textContent = '';
+  ui.title.style.color = '#f5c542'; ui.title.style.top = '220px';
+}
+const focus3 = new THREE.Vector3(Xw(D.focus[0]), Math.max(1.2, Yw(D.focus[1])), 0);
+const PAY = D.payoff;
+let heroCenterS = null, lastBall = null;
+
+window.renderAt = (t) => {
+  const fi = Math.min(D.frames.length - 1, Math.round(t * D.fps)), fr = D.frames[fi];
+  // build state
+  const U = hero.U; U.uTime.value = t;
+  if (Bd) {
+    const idx = { arms: [0], legs: [1, 2], torso: [3], head: [4] };
+    const s = [0, 0, 0, 0, 0];
+    for (const p of Bd.installed || []) for (const i of idx[p] || []) s[i] = 1;
+    const cur = idx[Bd.part] || [];
+    if (t >= C.SNAP_T) for (const i of cur) s[i] = 1;
+    U.uSolid.value = s;
+    // dissolve-in for the part being installed (legs = thighs then shins share the same reveal)
+    U.uRevealPart.value = cur.length === 1 ? cur[0] : -1;
+    if (cur.length > 1 && t > C.FLY_T && t < C.SNAP_T) { for (const i of cur) s[i] = t > C.FLY_T + (C.SNAP_T - C.FLY_T) * (i === 1 ? 0.3 : 0.7) ? 1 : 0; }
+    U.uReveal.value = Math.min(1, Math.max(0, (t - C.FLY_T) / (C.SNAP_T - C.FLY_T)));
+    const headSolid = s[4] === 1;
+    heroHead.material.map = headSolid ? faceTex : holoTex; heroHead.material.needsUpdate = true;
+  }
+  const H = poseRig(hero, fr.h);
+  const O = opp && fr.o ? poseRig(opp, fr.o) : null;
+  // ball: held -> stick to the 3D hand; loose -> world mapping
+  if (fr.b) {
+    const bw = new THREE.Vector3(Xw(fr.b[0]), Math.max(0.12, Yw(fr.b[1])), fr.bb ? -0.05 : 0.12);
+    let best = null, bd = 1e9;
+    for (const [rig2, frm] of [[H, fr.h], [O, fr.o]]) {
+      if (!rig2) continue;
+      for (const k of ['n', 'f']) {
+        const h2 = k === 'n' ? frm.hn : frm.hf, d = Math.hypot(fr.b[0] - h2[0], fr.b[1] - h2[1]);
+        if (d < bd) { bd = d; best = rig2[k].clone().add(new THREE.Vector3((fr.b[0] - h2[0]) * KA, -(fr.b[1] - h2[1]) * KA, 0)); }
+      }
+    }
+    const w = best ? 1 - smooth((bd - 45) / 45) : 0;
+    ball.position.copy(best ? bw.clone().lerp(best, w) : bw);
+    ball.rotation.z = -t * 7;
+    lastBall = ball.position.clone();
+  }
+  heroHead.position.copy(H.headPos);
+  if (oppHead) oppHead.position.copy(O.headPos);
+  // camera: 3/4 front during the build, swinging toward the action at the payoff, then back
+  const hc = new THREE.Vector3(H.headPos.x, Math.max(1.35, H.headPos.y - 0.55), 0);
+  if (O) { hc.x = (H.headPos.x + O.headPos.x) / 2; hc.y = Math.max(1.35, (H.headPos.y + O.headPos.y) / 2 - 0.55); }
+  heroCenterS = heroCenterS ? heroCenterS.lerp(hc, 0.12) : hc;
+  const wPay = smooth((t - (PAY - 0.9)) / 0.9) * (1 - smooth((t - PAY - 0.7) / 0.9));
+  const target = heroCenterS.clone().lerp(focus3, wPay * (O ? 0.4 : 0.85));
+  let th, r;
+  if (O) {                       // two players: look down the line from behind the shooter
+    th = -1.05 + 0.25 * Math.sin(t * 0.35); r = 5.6 - 0.5 * Math.exp(-Math.pow((t - PAY) / 0.4, 2));
+  } else {
+    th = -0.35 - 0.55 * smooth(t / Math.max(1, PAY)) + 0.35 * smooth((t - PAY - 0.5) / 1.5);
+    r = 5.0 - 0.5 * Math.exp(-Math.pow((t - PAY) / 0.4, 2));
+  }
+  if (Bd) r -= 0.6 * Math.exp(-Math.pow((t - C.SNAP_T) / 0.45, 2));
+  const facingBack = 0;
+  let shake = D.shake != null && t > D.shake && t < D.shake + 0.3 ? 0.05 * (1 - (t - D.shake) / 0.3) : 0;
+  if (Bd && t > C.SNAP_T && t < C.SNAP_T + 0.25) shake = Math.max(shake, 0.04 * (1 - (t - C.SNAP_T) / 0.25));
+  camera.position.set(target.x + Math.sin(th + facingBack) * r + Math.sin(t * 90) * shake,
+                      target.y + 0.25 + Math.cos(t * 70) * shake, Math.cos(th + facingBack) * r);
+  camera.lookAt(target);
+  heroHead.quaternion.copy(camera.quaternion); heroHead.rotateZ(-hero.bob.x * 2.2);
+  if (oppHead) { oppHead.quaternion.copy(camera.quaternion); }
+  // sparks on the snap
+  const s = t - C.SNAP_T, pos = sparkGeo.attributes.position, sh3 = H.sh.clone().add(new THREE.Vector3(0, -0.1, 0.25));
+  sparks.visible = !!Bd && s > 0 && s < 0.6;
+  for (let i = 0; i < SPARKN; i++) { const v = sparkVel[i]; pos.setXYZ(i, sh3.x + v.x * s * 0.8, sh3.y + v.y * s - 4.9 * s * s, sh3.z + v.z * s * 0.8); }
+  pos.needsUpdate = true; sparks.material.opacity = Math.max(0, 1 - s / 0.6);
+  // impact rings (2D ring list + the build snap)
+  ringMesh.visible = false;
+  const rings = D.rings.slice(); if (Bd) rings.push([C.SNAP_T, null]);
+  for (const [te, p] of rings) {
+    const k = (t - te) / 0.35;
+    if (k >= 0 && k <= 1) {
+      ringMesh.visible = true;
+      ringMesh.position.copy(p ? new THREE.Vector3(Xw(p[0]), Yw(p[1]), 0) : sh3);
+      ringMesh.scale.setScalar(1 + k * 9); ringMesh.material.opacity = 1 - k;
+    }
+  }
+  ringMesh.quaternion.copy(camera.quaternion);
+  let wig = 0; for (const [te, st] of D.rim_hits) if (t >= te) wig += st * Math.exp(-(t - te) * 4.5);
+  updateNet(Math.min(1, wig));
+  if (confetti.visible) {
+    const cp = confGeo.attributes.position;
+    for (let i = 0; i < CONF; i++) {
+      const x0 = hc.x + ((i * 37) % 100 - 50) / 25, z0 = ((i * 53) % 100 - 50) / 30, y0 = 4.5 + (i % 17) * 0.15;
+      cp.setXYZ(i, x0 + Math.sin(t * 2 + i) * 0.2, Math.max(0.02, y0 - t * 1.4 - (i % 5) * 0.2), z0);
+    }
+    cp.needsUpdate = true;
+  }
+  // overlay text
+  if (Bd) {
+    ui.title.style.transform = `translateX(${-400 * (1 - smooth(t / 0.35))}px)`;
+    ui.stat.style.opacity = t > C.SNAP_T ? Math.min(1, (t - C.SNAP_T) / 0.2) : 0;
+    ui.stat.style.fontSize = `${30 + 14 * smooth((t - C.SNAP_T) / 0.25)}px`;
+    ui.pass.style.opacity = t >= PAY && Bd.step ? 1 : 0;
+    ui.pass.style.fontSize = `${80 - 22 * smooth((t - PAY) / 0.2)}px`;
+  } else if (D.text) {
+    ui.title.textContent = t >= PAY ? D.text.toUpperCase() : '';
+    ui.title.style.fontSize = `${160 - 48 * smooth((t - PAY) / 0.18)}px`;
+  }
+  ui.cap.innerHTML = '';
+  renderer.render(scene, camera);
+};
+window.ready = Promise.resolve(true);
