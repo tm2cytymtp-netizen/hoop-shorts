@@ -167,3 +167,19 @@ def render_stickman3d(spec: dict, duration: float, out: Path, fps: int = 30) -> 
     Path(out).with_suffix(".sfx.json").write_text(json.dumps(sorted(data["events"], key=lambda e: e["t"])))
     shutil.rmtree(job, ignore_errors=True)
     return Path(out)
+
+
+def render_ant3d(spec: dict, duration: float, out: Path, fps: int = 30) -> Path:
+    """'Can <team> beat a dying ant?' comedy beats (intro | play | final), fully scripted in 3d/ant.html."""
+    ensure_three()
+    if not available():
+        raise RuntimeError("3D renderer unavailable (Chrome or three.js missing)")
+    from urllib.parse import urlencode
+    q = urlencode({"beat": spec.get("beat", "intro"), "dur": f"{duration:.3f}", "rec": spec.get("record", "")})
+    ev = Path(out).with_suffix(".sfx.json")
+    cmd = [sys.executable, str(D3 / "capture.py"), str(out), str(duration), "--page", "ant.html", "--query", q,
+           "--events", str(ev)]
+    r = subprocess.run(cmd, capture_output=True, text=True, timeout=1800)
+    if r.returncode != 0 or not Path(out).exists() or Path(out).stat().st_size < 10000:
+        raise RuntimeError("3D ant render failed: " + (r.stderr or r.stdout)[-800:])
+    return Path(out)

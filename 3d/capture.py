@@ -62,8 +62,8 @@ def main():
         logs = []
         pg.on("console", lambda m: logs.append(m.text))
         pg.on("pageerror", lambda e: logs.append("PAGEERROR " + str(e)))
-        pg.goto(f"http://127.0.0.1:{PORT}/" + (sys.argv[sys.argv.index("--page") + 1] if "--page" in sys.argv else "index.html") + "?job=job")
-        pg.wait_for_function("window.renderAt !== undefined", timeout=120000)
+        pg.goto(f"http://127.0.0.1:{PORT}/" + (sys.argv[sys.argv.index("--page") + 1] if "--page" in sys.argv else "index.html") + "?job=job" + ("&" + sys.argv[sys.argv.index("--query") + 1] if "--query" in sys.argv else ""))
+        pg.wait_for_function("typeof window.renderAt === 'function'", timeout=180000)
         pg.evaluate("window.ready")
         pg.wait_for_timeout(300)
         pg.wait_for_timeout(400)
@@ -85,6 +85,9 @@ def main():
             ff.stdin.write(pg.screenshot(type="jpeg", quality=93))
         ff.stdin.close()
         ff.wait()
+        if "--events" in sys.argv:
+            ev = pg.evaluate("window.events || []")
+            open(sys.argv[sys.argv.index("--events") + 1], "w").write(json.dumps(ev))
         print(f"{n} frames in {time.time() - t0:.0f}s")
         print("\n".join(logs[-10:]))
         br.close()

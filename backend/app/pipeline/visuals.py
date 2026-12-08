@@ -456,6 +456,9 @@ def _render_chart_inner(sc, bib, dur, out, fps, reveal_state, photos, charts, v,
         except Exception as e:                                   # noqa: BLE001
             print(f"Scene {sc.idx}: 3D unavailable ({str(e)[:300]}); using 2D", flush=True)
             stickman.render_stickman(sspec, dur, out, fps)
+    elif t == "ant3d":
+        from . import stickman3d
+        stickman3d.render_ant3d({"beat": c.get("beat", "intro"), "record": c.get("record", "")}, dur, out, fps)
     elif t == "shot_chart":
         from . import shotchart
         src = bib.get(c.get("source_id", ""))
