@@ -86,8 +86,54 @@ def export(spec: dict, duration: float, fps: int = 30) -> dict:
         "team": ["#%02x%02x%02x" % tuple(team[0]), "#%02x%02x%02x" % tuple(team[1])],
         "build": bspec, "text": spec.get("text", ""), "kicker": spec.get("kicker", ""),
         "consts": {"G": S.G, "FY": S.FY, "PY": S.PY, "RIM": list(S.RIM), "FLY_T": S.FLY_T, "SNAP_T": S.SNAP_T},
-        "events": [e for e in sc.events if e["t"] < duration - 0.05],
+        "events": _sync_events(sc.events, frames, fps, duration),
     }
+
+
+def _sync_events(events: list, frames: list, fps: int, duration: float) -> list:
+    """Re-derive contact sounds from the motion that is actually rendered: a bounce on every frame the ball
+    meets the floor, a swish/rim exactly when the ball drops through the rim, a thud when a foot lands."""
+    keep = [e for e in events if e["sfx"] not in ("bounce", "thud") and e["t"] < duration - 0.05]
+    out = []
+    floor = S.G - S.BALL_R
+    by = [f["b"][1] if "b" in f else None for f in frames]
+    bx = [f["b"][0] if "b" in f else None for f in frames]
+    for i in range(1, len(frames) - 1):
+        if by[i] is None or by[i - 1] is None or by[i + 1] is None:
+            continue
+        if by[i] >= floor - 28 and by[i] >= by[i - 1] and by[i] > by[i + 1]:          # lowest point = floor hit
+            speed = abs(by[i] - by[i - 1]) * fps
+            out.append({"t": round(i / fps, 3), "sfx": "bounce", "gain_db": round(-3 - 9 * (1 - min(1, speed / 900)), 1)})
+    rim_t = None
+    for i in range(1, len(frames)):
+        if by[i] is None or by[i - 1] is None:
+            continue
+        if by[i - 1] < S.RIM[1] <= by[i] and abs(bx[i] - S.RIM[0]) < 70:
+            rim_t = round(i / fps, 3)
+            break
+    for e in keep:                                      # snap swish / rim / boom to the real rim crossing
+        if rim_t is not None and e["sfx"] in ("swish", "rim", "boom") and abs(e["t"] - rim_t) < 0.35:
+            e = {**e, "t": rim_t}
+        out.append(e)
+    for key in ("h", "o"):                              # footsteps from the rendered feet
+        for foot in ("fn", "ff"):
+            air = False
+            for i, f in enumerate(frames):
+                if key not in f:
+                    break
+                y = f[key][foot][1]
+                if y < S.FY - 14:
+                    air = True
+                elif air and y >= S.FY - 2:
+                    air = False
+                    out.append({"t": round(i / fps, 3), "sfx": "thud", "gain_db": -9 if key == "h" else -12})
+    out.sort(key=lambda e: e["t"])
+    dedup = []
+    for e in out:                                       # two feet landing together = one thud
+        if dedup and dedup[-1]["sfx"] == e["sfx"] and e["t"] - dedup[-1]["t"] < 0.06:
+            continue
+        dedup.append(e)
+    return dedup
 
 
 def render_stickman3d(spec: dict, duration: float, out: Path, fps: int = 30) -> Path:

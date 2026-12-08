@@ -67,9 +67,17 @@ function greyDiscTex() {
   g.lineWidth = 10; g.strokeStyle = '#3c3f4b'; g.stroke();
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
+const HAS_YBOT = (await fetch('models/Ybot.fbx', { method: 'HEAD' })).ok;
+async function loadBody() {
+  if (HAS_YBOT) {                                     // Mixamo Y Bot (male), FBX in centimetres
+    const { FBXLoader } = await import('three/addons/loaders/FBXLoader.js');
+    const f = await new FBXLoader().loadAsync('models/Ybot.fbx');
+    const g = new THREE.Group(); f.scale.setScalar(0.01); g.add(f); return g;
+  }
+  return (await new GLTFLoader().loadAsync('models/Xbot.glb')).scene;
+}
 async function makeRig(colors, ghostable) {
-  const g = await new GLTFLoader().loadAsync('models/Xbot.glb');
-  const model = g.scene;
+  const model = await loadBody();
   const U = uniformsFor(colors);
   const meshes = []; model.traverse((o) => { if (o.isSkinnedMesh) meshes.push(o); });
   for (const m of meshes) {
@@ -210,6 +218,27 @@ confGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(CONF * 
 const confetti = new THREE.Points(confGeo, new THREE.PointsMaterial({ size: 0.07, vertexColors: true }));
 confetti.visible = !!D.confetti; scene.add(confetti);
 
+
+// ---------------------------------------------------------------- extra effects: ball trail, dust, crowd flashes
+const TRAIL = 6, trail = [];
+for (let i = 0; i < TRAIL; i++) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(0.12 * (0.55 + 0.07 * i), 16, 12),
+    new THREE.MeshBasicMaterial({ color: 0xffb070, transparent: true, opacity: 0, depthWrite: false }));
+  scene.add(m); trail.push(m);
+}
+const ballHist = [];
+const dustTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(235,225,210,0.9)'); gr.addColorStop(1, 'rgba(235,225,210,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+const DUSTN = 14, dustSprites = [];
+for (let i = 0; i < DUSTN * 4; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, transparent: true, depthWrite: false })); sp.visible = false; scene.add(sp); dustSprites.push(sp); }
+const FLASHN = 40, flashGeo = new THREE.BufferGeometry();
+flashGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(FLASHN * 3), 3));
+const flashes = new THREE.Points(flashGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.22, transparent: true, depthWrite: false }));
+scene.add(flashes);
+{ const fp = flashGeo.attributes.position; for (let i = 0; i < FLASHN; i++) fp.setXYZ(i, -7 + (i * 7.3) % 18, 1.2 + (i * 1.7) % 3.0, -8.6 - (i % 6) * 0.7); }
+const keyBase = key.intensity;
+
 // ---------------------------------------------------------------- camera + UI
 const ui = { pill: document.getElementById('pill'), title: document.getElementById('title'), stat: document.getElementById('stat'),
   pass: document.getElementById('pass'), cap: document.getElementById('cap') };
@@ -315,6 +344,36 @@ window.renderAt = (t) => {
     }
     cp.needsUpdate = true;
   }
+
+  // ball trail when the ball is flying fast
+  if (fr.b) {
+    ballHist.push(ball.position.clone()); if (ballHist.length > TRAIL + 1) ballHist.shift();
+    const v = ballHist.length > 1 ? ballHist[ballHist.length - 1].distanceTo(ballHist[ballHist.length - 2]) * D.fps : 0;
+    for (let i = 0; i < TRAIL; i++) {
+      const p = ballHist[ballHist.length - 2 - i];
+      trail[TRAIL - 1 - i].visible = !!p && v > 4.5;
+      if (p) { trail[TRAIL - 1 - i].position.copy(p); trail[TRAIL - 1 - i].material.opacity = 0.22 * (1 - i / TRAIL); }
+    }
+  }
+  // dust kicks on landings
+  let di = 0;
+  for (const [te, xpx] of D.dust || []) {
+    const k = (t - te) / 0.55;
+    for (let j = 0; j < 4; j++) {
+      const sp = dustSprites[di++]; if (!sp) break;
+      sp.visible = k >= 0 && k <= 1;
+      if (sp.visible) {
+        const dir = j < 2 ? -1 : 1, spread = (0.25 + 0.6 * smooth(k)) * (1 + (j % 2) * 0.4);
+        sp.position.set(Xw(xpx) + dir * spread, 0.08 + 0.12 * k, (j % 2 ? 0.25 : -0.2));
+        sp.scale.setScalar(0.25 + 0.5 * k); sp.material.opacity = 0.7 * (1 - k);
+      }
+    }
+  }
+  // crowd camera flashes + a light pulse on the payoff
+  const pk = t - PAY;
+  flashes.visible = pk > 0 && pk < 1.4;
+  flashes.material.opacity = flashes.visible ? (Math.sin(t * 47) > 0.2 ? 1 : 0.15) * (1 - pk / 1.4) : 0;
+  key.intensity = keyBase * (1 + 0.6 * Math.exp(-Math.pow(pk / 0.25, 2)));
   // overlay text
   if (Bd) {
     ui.title.style.transform = `translateX(${-400 * (1 - smooth(t / 0.35))}px)`;
