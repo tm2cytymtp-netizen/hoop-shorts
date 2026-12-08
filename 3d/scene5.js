@@ -234,7 +234,7 @@ async function makeRig(colors, ghostable) {
     }
   }
   scene.add(model);
-  const B = {}; model.traverse((o) => { if (o.isBone) B[o.name.replace('mixamorig', '')] = o; });
+  const B = {}; model.traverse((o) => { if (o.isBone && !(o.parent && o.parent.name === o.name)) B[o.name.replace('mixamorig', '')] = o; });  // skip Y Bot's zero-offset twin bones
   B.Head.scale.setScalar(0.001);
   model.rotation.y = Math.PI / 2; model.updateMatrixWorld(true);
   const wp = (b) => b.getWorldPosition(new THREE.Vector3());
@@ -436,13 +436,13 @@ window.renderAt = (t) => {
   if (O) { hc.x = (H.headPos.x + O.headPos.x) / 2; hc.y = Math.max(1.35, (H.headPos.y + O.headPos.y) / 2 - 0.55); }
   heroCenterS = heroCenterS ? heroCenterS.lerp(hc, 0.12) : hc;
   const wPay = smooth((t - (PAY - 0.9)) / 0.9) * (1 - smooth((t - PAY - 0.7) / 0.9));
-  const target = heroCenterS.clone().lerp(focus3, wPay * (O ? 0.4 : 0.85));
+  const target = heroCenterS.clone().lerp(focus3, wPay * (O ? 0.4 : 0.5));   // keep the player AND the rim in frame
   let th, r;
   if (O) {                       // two players: look down the line from behind the shooter
     th = -1.05 + 0.25 * Math.sin(t * 0.35); r = 5.6 - 0.5 * Math.exp(-Math.pow((t - PAY) / 0.4, 2));
   } else {
     th = -0.35 - 0.55 * smooth(t / Math.max(1, PAY)) + 0.35 * smooth((t - PAY - 0.5) / 1.5);
-    r = 5.0 - 0.5 * Math.exp(-Math.pow((t - PAY) / 0.4, 2));
+    r = 5.0 + 1.3 * wPay - 0.5 * Math.exp(-Math.pow((t - PAY) / 0.4, 2));
   }
   if (Bd) r -= 0.6 * Math.exp(-Math.pow((t - C.SNAP_T) / 0.45, 2));
   const facingBack = 0;

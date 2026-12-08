@@ -98,7 +98,8 @@ async function makeRig(colors, ghostable) {
     }
   }
   scene.add(model);
-  const B = {}; model.traverse((o) => { if (o.isBone) B[o.name.replace('mixamorig', '')] = o; });
+  // Y Bot FBX nests a zero-offset twin under each bone; drive the real chain, not the twin
+  const B = {}; model.traverse((o) => { if (o.isBone && !(o.parent && o.parent.name === o.name)) B[o.name.replace('mixamorig', '')] = o; });
   B.Head.scale.setScalar(0.001);
   model.rotation.y = Math.PI / 2; model.updateMatrixWorld(true);
   const wp = (b) => b.getWorldPosition(new THREE.Vector3());
