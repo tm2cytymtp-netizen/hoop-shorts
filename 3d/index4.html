@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: Anton; src: url(Anton-Regular.ttf); }
+  @font-face { font-family: DVB; src: url(DejaVuSans-Bold.ttf); }
+  html, body { margin: 0; padding: 0; width: 1080px; height: 1920px; overflow: hidden; background: #05070d; }
+  canvas { display: block; }
+  #ui { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; pointer-events: none; }
+  .pill { position: absolute; left: 50%; top: 128px; transform: translateX(-50%); background: #60c4ff; color: #08101e;
+          font: 38px DVB; padding: 12px 30px; border-radius: 40px; letter-spacing: 1px; }
+  #title { position: absolute; left: 0; width: 1080px; top: 200px; text-align: center; font: 112px Anton; color: #f4f6fb;
+           -webkit-text-stroke: 5px #000; paint-order: stroke fill; letter-spacing: 1px; }
+  #stat { position: absolute; left: 0; width: 1080px; top: 336px; text-align: center; font: 44px DVB; color: #f5c542;
+          -webkit-text-stroke: 3px #000; paint-order: stroke fill; opacity: 0; }
+  #pass { position: absolute; left: 70px; top: 420px; font: 60px Anton; color: #5ae682; -webkit-text-stroke: 4px #000;
+          paint-order: stroke fill; opacity: 0; }
+  #cap { position: absolute; left: 0; width: 1080px; top: 1400px; text-align: center; font: 74px Anton; color: #fff;
+         -webkit-text-stroke: 6px #000; paint-order: stroke fill; }
+  #cap b { color: #f5c542; font-weight: normal; }
+</style>
+</head>
+<body>
+<div id="ui">
+  <div class="pill" id="pill">STEP 1 / 4</div>
+  <div id="title">THE FADEAWAY</div>
+  <div id="stat">33,643 career points</div>
+  <div id="pass">TEST PASSED ✓</div>
+  <div id="cap"></div>
+</div>
+<script type="importmap">{"imports": {"three": "./node_modules/three/build/three.module.js", "three/addons/": "./node_modules/three/examples/jsm/"}}</script>
+<script type="module" src="scene4.js"></script>
+</body>
+</html>
