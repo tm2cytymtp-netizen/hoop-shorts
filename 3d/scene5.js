@@ -158,12 +158,15 @@ function boneGroup(name) {
   if (/Leg|Foot|Toe/.test(n)) return PART.shins;
   return PART.torso;
 }
-function uniformsFor(colors, cloth = null) {
-  // cloth = athlete uniform colours: [skin, jersey, shorts, shoes, socks, trim]
-  const cl = cloth || [0x5a3a28, 0xffffff, 0xffffff, 0xf2f2f2, 0xf5f5f5, 0xcccccc];
+function uniformsFor(colors, cloth = null, number = null) {
+  // cloth = athlete uniform colours: [skin, jersey, shorts, shoe upper, socks, trim, sole, accent]
+  const cl = cloth || [0x5a3a28, 0xffffff, 0xffffff, 0x2b2e36, 0xf5f5f5, 0xcccccc, 0xf4f4f4, 0x888888];
+  const m = ATHLETE_META || { cx: 0, num_y: 1.88, front_z: 0.22, back_z: -0.12, num_h: 0.255 };
   return { uSolid: { value: [1, 1, 1, 1, 1] }, uReveal: { value: 1 }, uRevealPart: { value: -1 },
            uColors: { value: colors.map((c) => new THREE.Color(c)) }, uTime: { value: 0 },
-           uCloth: { value: cl.map((c) => new THREE.Color(c)) } };
+           uCloth: { value: cl.map((c) => new THREE.Color(c)) },
+           uNum: { value: number || BLANK_TEX }, uNumOn: { value: number ? 1 : 0 },
+           uDecal: { value: new THREE.Vector4(m.cx, m.num_y, m.front_z, m.back_z) }, uNumH: { value: m.num_h } };
 }
 // cel-shading ramp for the stylized ("realistic cartoony") athlete look
 const TOON_RAMP = (() => { const t = new THREE.DataTexture(new Uint8Array([78, 78, 78, 255, 138, 138, 138, 255, 192, 192, 192, 255, 230, 230, 230, 255]), 4, 1);
@@ -171,15 +174,29 @@ const TOON_RAMP = (() => { const t = new THREE.DataTexture(new Uint8Array([78, 7
 function patch(mat, ghost, U, cloth = false, outline = false) {
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U);
-    sh.vertexShader = 'attribute float partId;\nvarying float vPart;\nvarying vec3 vW;\n' + (cloth ? 'attribute vec4 cloth;\nvarying float vCls;\n' : '') + sh.vertexShader.replace(
-      '#include <skinning_vertex>', '#include <skinning_vertex>\n vPart = partId;\n vW = (modelMatrix * vec4(transformed, 1.0)).xyz;' + (cloth ? '\n vCls = cloth.r * 8.0;' : '')
+    sh.vertexShader = 'attribute float partId;\nvarying float vPart;\nvarying vec3 vW;\n' + (cloth ? 'attribute vec4 cloth;\nvarying float vCls;\nvarying vec3 vBind;\nvarying vec3 vBindN;\n' : '') + sh.vertexShader.replace(
+      '#include <skinning_vertex>', '#include <skinning_vertex>\n vPart = partId;\n vW = (modelMatrix * vec4(transformed, 1.0)).xyz;' + (cloth ? '\n vCls = cloth.r * 8.0; vBind = position; vBindN = normal;' : '')
       + (outline ? '\n transformed += normalize(objectNormal) * 0.012;' : ''));   // inverted-hull outline, ~1 cm
     const head = `varying float vPart; varying vec3 vW; uniform float uSolid[5]; uniform float uReveal; uniform float uRevealPart;
       uniform vec3 uColors[5]; uniform float uTime;
       float hsh(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
       float solidness(){ int i = int(vPart + 0.5); float s = uSolid[i];
         if (abs(vPart - uRevealPart) < 0.5) { float n = hsh(floor(vW * 40.0)); s = step(n, uReveal); } return s; }\n`;
-    sh.fragmentShader = (cloth ? 'varying float vCls; uniform vec3 uCloth[6];\n' : '') + head + sh.fragmentShader;
+    sh.fragmentShader = (cloth ? `varying float vCls; varying vec3 vBind; varying vec3 vBindN; uniform vec3 uCloth[8];
+      uniform sampler2D uNum; uniform float uNumOn; uniform vec4 uDecal; uniform float uNumH;
+      vec3 uniformColor() {
+        int ci = int(vCls + 0.5); vec3 c = uCloth[ci];
+        if (ci == 1 && abs(vBindN.x) > 0.93 && vBind.y < uDecal.y) c = uCloth[5];       // jersey side panels
+        if (ci == 2 && vBindN.x * (vBind.x - uDecal.x) > 0.0 && abs(vBindN.x) > 0.9) c = uCloth[5];   // shorts outer side stripes
+        if (ci == 1 && uNumOn > 0.5 && abs(vBindN.z) > 0.25) {                           // numbers front + back
+          float side = vBindN.z > 0.0 ? 1.0 : -1.0;
+          float h = side > 0.0 ? uNumH : uNumH * 1.25;
+          float cy = side > 0.0 ? uDecal.y : uDecal.y + uNumH * 0.12;
+          vec2 q = vec2((vBind.x - uDecal.x) * side, vBind.y - cy) / h + 0.5;
+          if (q.x > 0.0 && q.x < 1.0 && q.y > 0.0 && q.y < 1.0) { vec4 t = texture2D(uNum, q); c = mix(c, t.rgb, t.a); }
+        }
+        return c;
+      }\n` : '') + head + sh.fragmentShader;
     if (ghost) {
       sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>',
         `#include <dithering_fragment>\n if (solidness() > 0.5) discard;
@@ -188,7 +205,7 @@ function patch(mat, ghost, U, cloth = false, outline = false) {
     } else {
       sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>',
         `#include <color_fragment>\n if (solidness() < 0.5) discard;
-         int pi = int(vPart + 0.5); diffuseColor.rgb = uColors[pi];${cloth ? ' diffuseColor.rgb = uCloth[int(vCls + 0.5)];' : ''}${outline ? ' diffuseColor.rgb = vec3(0.06, 0.065, 0.08);' : ''}
+         int pi = int(vPart + 0.5); diffuseColor.rgb = uColors[pi];${cloth ? ' diffuseColor.rgb = uniformColor();' : ''}${outline ? ' diffuseColor.rgb = vec3(0.06, 0.065, 0.08);' : ''}
          if (abs(vPart - uRevealPart) < 0.5 && uReveal < 1.0) {
            float n = hsh(floor(vW * 40.0)); float edge = smoothstep(0.0, 0.08, uReveal - n);
            diffuseColor.rgb = mix(vec3(1.0, 0.85, 0.3) * 3.0, diffuseColor.rgb, edge); }`);
@@ -212,6 +229,17 @@ function greyDiscTex() {
 }
 const HAS_YBOT = (await fetch('models/Ybot.fbx', { method: 'HEAD' })).ok;
 const HAS_ATHLETE = (await fetch('models/athlete.glb', { method: 'HEAD' })).ok;   // MPFB/MakeHuman body (3d/tools/make_body.py)
+// jersey number anchor (bind-space glTF coords) written by make_body.py
+const ATHLETE_META = HAS_ATHLETE ? await fetch('models/athlete.json').then((r) => r.ok ? r.json() : null).catch(() => null) : null;
+function numberTexture(num, fill, stroke) {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = `900 ${String(num).length > 1 ? 150 : 190}px "Arial Black", "DejaVu Sans", Impact, sans-serif`;
+  g.lineJoin = 'round'; g.lineWidth = 26; g.strokeStyle = stroke; g.strokeText(String(num), 128, 136);
+  g.fillStyle = fill; g.fillText(String(num), 128, 136);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const BLANK_TEX = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1); BLANK_TEX.needsUpdate = true;
 async function loadBody(kind) {
   if (kind === 'athlete' && HAS_ATHLETE) {             // realistic athlete in a uniform, metres, Mixamo bone names
     const g = (await new GLTFLoader().loadAsync('models/athlete.glb')).scene; g.userData.athlete = true; return g;
@@ -261,10 +289,10 @@ function fitBody(model, B, wp, body) {
   return out;
 }
 
-async function makeRig(colors, ghostable, body = null, kind = null, cloth = null) {
+async function makeRig(colors, ghostable, body = null, kind = null, cloth = null, number = null) {
   let R_fit = null;
   const model = await loadBody(kind);
-  const U = uniformsFor(colors, cloth);
+  const U = uniformsFor(colors, cloth, number);
   const isAthlete = !!model.userData.athlete;
   const meshes = []; model.traverse((o) => { if (o.isSkinnedMesh) meshes.push(o); });
   for (const m of meshes) {
@@ -301,7 +329,9 @@ async function makeRig(colors, ghostable, body = null, kind = null, cloth = null
   const rest = {}; for (const k in B) rest[k] = B[k].quaternion.clone();
   return { model, B, U, wp, rest, hips0: wp(B.Hips).sub(model.position), restHips: B.Hips.position.clone(),
            L: { th: len('RightUpLeg', 'RightLeg'), sh: len('RightLeg', 'RightFoot'), ua: len('RightArm', 'RightForeArm'), fa: len('RightForeArm', 'RightHand') },
-           ankleY: wp(B.RightFoot).y, bob: V(0, 0), bobV: V(0, 0), hist: [], fit: R_fit };
+           ankleY: wp(B.RightFoot).y, bob: V(0, 0), bobV: V(0, 0), hist: [], fit: R_fit, isAthlete,
+           // rest foot vector (ankle -> ball), used to aim athlete feet: horizontal length + drop
+           foot: (() => { const d = wp(B.RightToeBase).sub(wp(B.RightFoot)); return { h: Math.hypot(d.x, d.z), vy: d.y }; })() };
 }
 function aim(bone, child, target) {
   bone.updateMatrixWorld(true);
@@ -352,6 +382,12 @@ function poseRig(R, fr) {
     const hip = wp(B[side + 'UpLeg']);
     limb(R, B[side + 'UpLeg'], B[side + 'Leg'], B[side + 'Foot'], tgt, hip.clone().add(new THREE.Vector3(f * 1.0, -0.4, z * 0.5)), R.L.th, R.L.sh);
     const fb = B[side + 'Foot'];
+    if (R.isAthlete) {                          // aim the foot: flat when planted, toes dip when airborne
+      const a = air * 0.55, fp = wp(fb);
+      const dir = new THREE.Vector3(f * R.foot.h * Math.cos(a), R.foot.vy - R.foot.h * Math.sin(a), 0);
+      aim(fb, B[side + 'ToeBase'], fp.add(dir));
+      continue;
+    }
     const fq = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, f > 0 ? Math.PI / 2 : -Math.PI / 2, 0))
       .multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), 0.9 + air * 0.6));
     fb.quaternion.copy(fb.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(fq));
@@ -380,12 +416,13 @@ function poseRig(R, fr) {
 }
 
 const hero = await makeRig([0xeef0f6, hexColor(D.team[1]), 0xeef0f6, hexColor(D.team[0]), 0xeef0f6], true, D.body, D.model,
-  [hexColor(D.skin || '#5a3a28'), hexColor(D.team[0]), hexColor(D.team[0]), 0xf0f0f0, 0xf6f6f6, hexColor(D.team[1])]);
+  [hexColor(D.skin || '#5a3a28'), hexColor(D.team[0]), hexColor(D.team[0]), hexColor(D.team[1]), 0xf6f6f6, hexColor(D.team[1]), 0xf4f4f4, hexColor(D.team[0])],
+  D.number != null && D.number !== '' ? numberTexture(D.number, '#ffffff', D.team[1]) : null);
 window.__bodyFit = hero.fit;
 // defender: same realistic athlete body when the hero uses it (generic, faceless, neutral away uniform, 6'6" build)
 const opp = D.frames[0].o ? (D.model === 'athlete'
   ? await makeRig([0x9aa0ad, 0x50545f, 0x9aa0ad, 0x464a57, 0x9aa0ad], false, { height_m: 1.98, wingspan_m: 2.08, weight_kg: 95 }, 'athlete',
-      [0x7a4b33, 0xe8eaef, 0xe8eaef, 0x2b2e36, 0xe8eaef, 0x50545f])
+      [0x7a4b33, 0xe8eaef, 0xe8eaef, 0x2b2e36, 0xf4f4f4, 0x50545f, 0xf4f4f4, 0x50545f])
   : await makeRig([0x9aa0ad, 0x50545f, 0x9aa0ad, 0x464a57, 0x9aa0ad], false)) : null;
 const faceTex = await loaderT.loadAsync(`${JOB}/face_disc.png`), holoTex = await loaderT.loadAsync(`${JOB}/face_holo.png`);
 faceTex.colorSpace = holoTex.colorSpace = THREE.SRGBColorSpace;

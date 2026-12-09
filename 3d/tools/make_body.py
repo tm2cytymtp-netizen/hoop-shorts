@@ -14,8 +14,8 @@ from mathutils import Vector
 
 ap = argparse.ArgumentParser()
 ap.add_argument("out")
-ap.add_argument("--muscle", type=float, default=0.8)
-ap.add_argument("--weight", type=float, default=0.42)
+ap.add_argument("--muscle", type=float, default=1.0)
+ap.add_argument("--weight", type=float, default=0.5)
 ap.add_argument("--height", type=float, default=1.0)
 ap.add_argument("--proportions", type=float, default=1.0)
 ap.add_argument("--skin", default="african", choices=["african", "asian", "caucasian", "mixed"])
@@ -39,6 +39,22 @@ vals = dict(gender=1.0, age=0.5, muscle=a.muscle, weight=a.weight, height=a.heig
 for k, v in vals.items():
     HOP.set_value(k, v, entity_reference=h)
 TS.reapply_macro_details(h)
+# more masculine + muscular athletic build (owner request 2026-12-09): V-taper, chest, lats, shoulders, arms, legs
+import os as _os
+_tdir = _os.path.join(_os.path.dirname(sys.modules["bl_ext.user_default.mpfb"].__file__), "data", "targets")
+MUSCLE_TARGETS = {
+    "torso/torso-vshape-incr": 0.8, "torso/torso-muscle-dorsi-incr": 0.7, "torso/torso-muscle-pectoral-incr": 0.55,
+    "torso/torso-scale-horiz-incr": 0.15,
+    **{f"arms/{sd}-upperarm-muscle-incr": 0.75 for sd in "lr"}, **{f"arms/{sd}-upperarm-shoulder-muscle-incr": 0.85 for sd in "lr"},
+    **{f"arms/{sd}-lowerarm-muscle-incr": 0.6 for sd in "lr"},
+    **{f"legs/{sd}-upperleg-muscle-incr": 0.55 for sd in "lr"}, **{f"legs/{sd}-lowerleg-muscle-incr": 0.5 for sd in "lr"},
+}
+for t, w in MUSCLE_TARGETS.items():
+    fp = _os.path.join(_tdir, t + ".target.gz")
+    if _os.path.exists(fp):
+        TS.load_target(h, fp, weight=w)
+    else:
+        print("missing target", t)
 HS.add_builtin_rig(h, "mixamo")
 root = ES.create_character_copy(h, name_suffix="_export")
 bm = OS.find_object_of_type_amongst_nearest_relatives(root, "Basemesh")
@@ -62,7 +78,8 @@ for o in list(bpy.data.objects):             # keep only the export copy
 # loose NBA-style shorts, V-neck jersey with trim. Build tuned from licensed photos of the twins
 # (lean, long-limbed, broad shoulders): body TYPE only, never the face.
 # =====================================================================================================
-import bmesh
+import bmesh, math, json
+JER_TREE = None
 from collections import Counter
 from mathutils.bvhtree import BVHTree
 
@@ -107,7 +124,7 @@ nip_g = {bm.vertex_groups[n].index for n in ("nipple", "nippleTip") if n in bm.v
 nip = {v.index for v in mesh.vertices if any(e.group in nip_g and e.weight > 0.01 for e in v.groups)}
 gen_g = {bm.vertex_groups[n].index for n in ("genitals",) if n in bm.vertex_groups}
 gen = {v.index for v in mesh.vertices if any(e.group in gen_g and e.weight > 0.01 for e in v.groups)}
-for _ in range(1):
+for _ in range(3):
     nip |= {j for i in list(nip) for j in nb[i]}
 CUT = nip | gen          # modelled details we cut out of garments (and the collision surface) and patch flat
 print("detail vertices cut:", len(nip), len(gen))
@@ -127,7 +144,7 @@ waist = bz["Spine"].z + 0.03 * u
 knee = bz["LeftLeg"].z
 hem = knee + 0.02 * u                          # NBA shorts end around the knee
 ankle = bz["LeftFoot"].z
-holes = [Vector((a_.x - (a_.x - cx) * 0.06, a_.y, a_.z - 0.085 * u)) for a_ in arms]
+holes = [Vector((a_.x + (a_.x - cx) * 0.05, a_.y, a_.z - 0.115 * u)) for a_ in arms]   # lower + outward: straps cover the shoulder
 ARMS = ("Arm", "ForeArm", "Hand")
 
 
@@ -137,14 +154,14 @@ def jersey_v(i):
         return False
     if not (waist - 0.06 * u <= p.z <= neck.z + 0.02 * u) or abs(p.x - cx) > arm_x * 1.02:
         return False
-    if min((p - h_).length for h_ in holes) < 0.115 * u:                       # big armholes
+    if min((p - h_).length for h_ in holes) < 0.105 * u:                       # armholes
         return False
-    vb = neck.z - 0.17 * u                                                       # V-neck bottom (front)
-    if p.y < neck.y and p.z > vb and abs(p.x - cx) < 0.03 * u + 0.55 * (p.z - vb):
+    vb = neck.z - 0.14 * u                                                       # V-neck bottom (front)
+    if p.y < neck.y and p.z > vb and abs(p.x - cx) < 0.025 * u + 0.45 * (p.z - vb):
         return False
     if p.y >= neck.y and p.z > neck.z - 0.04 * u and abs(p.x - cx) < 0.085 * u:  # back neckline
         return False
-    if b.endswith("Arm") and abs(p.x - cx) > arm_x * 0.8:
+    if b.endswith("Arm") and abs(p.x - cx) > arm_x * 0.97:
         return False
     return True
 
@@ -250,8 +267,31 @@ def proc_jersey(ob, me, gnb, bnd, bnb, cls):
     inner = [i for i in range(len(me.vertices)) if i not in bnd]
     relax(me, list(bnd), bnb, 25)                  # smooth the neckline/armhole/hem curves
     relax(me, inner, gnb, 60)                      # fabric hangs flat (no chest/ab detail)
-    for v in me.vertices: v.co += v.normal * 0.01 * u
-    push_out(me, 0.011 * u)
+    # baggy: below the chest the jersey hangs straight down instead of following the waist in
+    chest_z = bz["Spine2"].z
+    cy = sum(v.co.y for v in me.vertices) / len(me.vertices)
+    NB = 48; rmax = [0.0] * NB
+    def _bin(v):
+        return int((math.atan2(v.co.y - cy, v.co.x - cx) + math.pi) / (2 * math.pi) * NB) % NB
+    for v in me.vertices:
+        if abs(v.co.z - chest_z) < 0.05 * u:
+            k = _bin(v); rmax[k] = max(rmax[k], math.hypot(v.co.x - cx, v.co.y - cy))
+    for k in range(NB):                            # fill empty bins from neighbours
+        if rmax[k] == 0: rmax[k] = max(rmax[(k - 1) % NB], rmax[(k + 1) % NB])
+    for v in me.vertices:
+        if v.co.z < chest_z:
+            k = _bin(v); r = math.hypot(v.co.x - cx, v.co.y - cy)
+            tgt = (rmax[k] * 0.5 + rmax[(k - 1) % NB] * 0.25 + rmax[(k + 1) % NB] * 0.25) * 0.99
+            t = min(1.0, (chest_z - v.co.z) / (0.12 * u))
+            if r > 1e-6 and r < tgt:
+                f = (r + (tgt - r) * t) / r
+                v.co.x = cx + (v.co.x - cx) * f; v.co.y = cy + (v.co.y - cy) * f
+    relax(me, inner, gnb, 20)
+    me.update()
+    for v in me.vertices: v.co += v.normal * 0.016 * u
+    push_out(me, 0.016 * u)
+    global JER_TREE
+    JER_TREE = BVHTree.FromPolygons([v.co.to_tuple() for v in me.vertices], [tuple(f.vertices) for f in me.polygons])
     hemz = waist - 0.02 * u
     for i in {b for b in bnd if me.vertices[b].co.z > hemz + 0.05 * u}:
         cls[i] = 5                                 # contrasting trim on neckline + armholes
@@ -274,6 +314,16 @@ def proc_shorts(ob, me, gnb, bnd, bnb, cls):
     relax(me, list(bnd), bnb, 20)                  # smooth waistband + hem curves
     relax(me, list(range(len(me.vertices))), gnb, 6)
     push_out(me, 0.02 * u)
+    if JER_TREE:                                   # waistband sits over the tucked jersey hem
+        me.update()
+        for v in me.vertices:
+            if v.co.z > bz["Hips"].z - 0.06 * u:
+                loc, nrm, _, _ = JER_TREE.find_nearest(v.co)
+                if loc is not None:
+                    d = (v.co - loc).dot(nrm)
+                    if d < 0.01 * u: v.co += nrm * (0.01 * u - d)
+        relax(me, list(bnd), bnb, 12)              # re-smooth the waistband after pushing it out
+        relax(me, list(range(len(me.vertices))), gnb, 3)
     lo = min(v.co.z for v in me.vertices)
     for i in ring_from({b for b in bnd if me.vertices[b].co.z < lo + 0.06 * u}, gnb, 1):
         cls[i] = 5                                 # hem stripe
@@ -300,7 +350,126 @@ def proc_shoes(ob, me, gnb, bnd, bnb, cls):
 
 jer, jk = garment("Jersey", jersey_v, 1, proc_jersey)
 sho, sk = garment("Shorts", shorts_v, 2, proc_shorts)
-shoes, fk = garment("Shoes", shoe_v, 3, proc_shoes)
+def make_sneaker(S):
+    """Anatomical basketball sneaker, lofted from the foot's own outline (narrow heel, arch, wide forefoot,
+    rounded toe box), with a cupsole, toe spring and a padded collar above the ankle. A separate RIGID piece:
+    skinned 100% to the Foot bone so it moves with the foot without bending or warping."""
+    foot, toe = bz[S + "Foot"], bz[S + "ToeBase"]
+    fwd = Vector((toe.x - foot.x, toe.y - foot.y, 0)).normalized()
+    lat = Vector((-fwd.y, fwd.x, 0))
+    O = Vector((foot.x, foot.y, z0))
+    ids = [i for i in range(len(P)) if dom[i].startswith(S) and ("Foot" in dom[i] or "Toe" in dom[i] or
+           ("Leg" in dom[i] and "Up" not in dom[i] and P[i].z < foot.z + 0.02 * u))]
+    A = [(P[i] - O).dot(fwd) for i in ids]; Lt = [(P[i] - O).dot(lat) for i in ids]; Z = [P[i].z for i in ids]
+    heel, tip = min(A) - 0.012 * u, max(A) + 0.02 * u
+    N, M = 30, 24
+    sole_t, wall = 0.03 * u, 0.011 * u
+    ankle_a = 0.0                                  # ankle joint sits over a = 0
+    collar = foot.z + 0.105 * u                    # mid-top basketball collar above the ankle bone
+    rows = []
+    for k in range(N + 1):
+        a = heel + (tip - heel) * k / N
+        win = [(Lt[n], Z[n]) for n in range(len(ids)) if abs(A[n] - a) < (tip - heel) / N * 1.5]
+        rows.append((a, win))
+    lo, hi, top = [], [], []
+    for k, (a, win) in enumerate(rows):
+        if win:
+            lo.append(min(w[0] for w in win) - wall); hi.append(max(w[0] for w in win) + wall)
+            top.append(max(w[1] for w in win if w[1] < collar) + 0.014 * u if any(w[1] < collar for w in win) else collar)
+        else:
+            lo.append(None); hi.append(None); top.append(None)
+    def fill(arr):
+        last = next(x for x in arr if x is not None)
+        out = []
+        for x in arr:
+            last = x if x is not None else last; out.append(last)
+        return out
+    lo, hi, top = fill(lo), fill(hi), fill(top)
+    def smooth(arr, it=4):
+        for _ in range(it):
+            arr = [arr[0]] + [(arr[i - 1] + 2 * arr[i] + arr[i + 1]) / 4 for i in range(1, len(arr) - 1)] + [arr[-1]]
+        return arr
+    lo, hi, top = smooth(lo), smooth(hi), smooth(top)
+    for k, (a, _) in enumerate(rows):
+        t = k / N
+        if a < ankle_a + 0.11 * u:                 # heel counter + collar, then the tongue sloping down the instep
+            top[k] = max(top[k], collar - 0.45 * max(0.0, a - (ankle_a + 0.01 * u)))
+        top[k] = max(top[k], z0 + 0.065 * u)       # toe box height
+        if t > 0.9:                                # round the toe tip
+            f = math.sqrt(max(0.0, 1 - ((t - 0.9) / 0.1) ** 2))
+            c_ = (lo[k] + hi[k]) / 2; hw = (hi[k] - lo[k]) / 2 * (0.35 + 0.65 * f)
+            lo[k], hi[k] = c_ - hw, c_ + hw
+            top[k] = z0 + (top[k] - z0) * (0.55 + 0.45 * f)
+        if t < 0.12:                               # round the heel
+            f = math.sqrt(max(0.0, 1 - ((0.12 - t) / 0.12) ** 2))
+            c_ = (lo[k] + hi[k]) / 2; hw = (hi[k] - lo[k]) / 2 * (0.55 + 0.45 * f)
+            lo[k], hi[k] = c_ - hw, c_ + hw
+    me = bpy.data.meshes.new("Shoe" + S); ob = bpy.data.objects.new("Shoe" + S, me)
+    bpy.context.scene.collection.objects.link(ob)
+    b4 = bmesh.new()
+    grid = []
+    for k, (a, _) in enumerate(rows):
+        t = k / N
+        spring = 0.014 * u * max(0.0, (t - 0.78) / 0.22) ** 2
+        cl, hw, ht = (lo[k] + hi[k]) / 2, (hi[k] - lo[k]) / 2, top[k] - z0
+        ring = []
+        for m in range(M):
+            th = 2 * math.pi * m / M
+            cx_, sz = math.cos(th), math.sin(th)
+            x = math.copysign(abs(cx_) ** 0.55, cx_)        # rounded-rectangle (superellipse) section
+            zz = math.copysign(abs(sz) ** 0.55, sz)
+            zz = max(zz, -0.95)
+            zn = (zz + 0.95) / 1.95                          # 0 = sole bottom, 1 = top
+            bulge = 1.0 + 0.06 * math.sin(zn * math.pi)      # sidewall bulges slightly
+            q = O + fwd * a + lat * (cl + x * hw * (1.04 if zn < 0.2 else bulge))
+            q.z = z0 + spring * (1 - zn) + zn * ht
+            ring.append(b4.verts.new(q))
+        grid.append(ring)
+    faces_top = []
+    for k in range(N):
+        for m in range(M):
+            f = b4.faces.new((grid[k][m], grid[k][(m + 1) % M], grid[k + 1][(m + 1) % M], grid[k + 1][m]))
+            a_mid = rows[k][0]
+            zs_ = [vv.co.z for vv in f.verts]
+            if a_mid < ankle_a + 0.02 * u and min(zs_) > collar - 0.025 * u:
+                faces_top.append(f)                          # ankle opening
+    for ring, end in ((grid[0], True), (grid[-1], False)):
+        c = b4.verts.new(sum((v.co for v in ring), Vector()) / len(ring))
+        for m in range(M):
+            a_, b_ = ring[m], ring[(m + 1) % M]
+            b4.faces.new((c, b_, a_) if end else (c, a_, b_))
+    bmesh.ops.delete(b4, geom=faces_top, context="FACES_ONLY")
+    bmesh.ops.recalc_face_normals(b4, faces=b4.faces)
+    b4.to_mesh(me); b4.free()
+    for poly in me.polygons: poly.use_smooth = True
+    cls = []
+    for v in me.vertices:
+        a_ = (v.co - O).dot(fwd)
+        if v.co.z < z0 + sole_t:
+            c = 6                                    # cupsole
+        elif v.co.z < z0 + sole_t + 0.006 * u:
+            c = 7                                    # mudguard stripe
+        elif a_ < ankle_a + 0.05 * u and v.co.z > collar - 0.03 * u:
+            c = 5                                    # padded collar
+        elif a_ > (tip - heel) * 0.62 + heel and v.co.z > z0 + sole_t + 0.03 * u:
+            c = 3                                    # toe box
+        else:
+            c = 3
+        cls.append(c)
+    col = me.color_attributes.new(name="Col", type="FLOAT_COLOR", domain="POINT")
+    for i, c in enumerate(cls): col.data[i].color = (c / 8.0, 0, 0, 1)
+    me.color_attributes.active_color = col
+    gF = ob.vertex_groups.new(name="mixamorig:" + S + "Foot")
+    gF.add([v.index for v in me.vertices], 1.0, "REPLACE")   # rigid: moves with the foot, never bends
+    ob.parent = root
+    md = ob.modifiers.new("Armature", "ARMATURE"); md.object = root
+    print("sneaker", S, "verts", len(me.vertices), "length", round((tip - heel) / u, 3), "m",
+          "width", round(max(hi[k] - lo[k] for k in range(N + 1)) / u, 3), "m")
+    return ob
+
+
+shoeL, shoeR = make_sneaker("Left"), make_sneaker("Right")
+fk = {f.index for f in mesh.polygons if all(shoe_v(v) for v in f.vertices)}   # feet under the shoes
 
 # ---- delete body skin hidden under the garments (shrunk by one ring so edges stay covered) ----
 def interior(faces):
@@ -314,7 +483,7 @@ def interior(faces):
     return {f for f in faces if not (set(fv[f]) & edge)}
 
 
-hide = interior(jk) | interior(sk) | interior(fk)
+hide = interior(jk) | interior(sk) | fk
 b3 = bmesh.new(); b3.from_mesh(mesh); b3.faces.ensure_lookup_table()
 bmesh.ops.delete(b3, geom=[b3.faces[i] for i in hide], context="FACES")
 b3.to_mesh(mesh); b3.free()
@@ -336,9 +505,17 @@ try:
 except Exception as e:
     print("normals:", e)
 
-objs = [bm, jer, sho, shoes]
+objs = [bm, jer, sho, shoeL, shoeR]
+# ---- decal anchor points for the renderer (jersey numbers), in glTF coordinates (x, y-up, z-forward) ----
+jw = [jer.matrix_world @ v.co for v in jer.data.vertices]
+num_z = bz["Spine2"].z - 0.035 * u
+band = [q for q in jw if abs(q.x - cx) < 0.04 * u and abs(q.z - num_z) < 0.04 * u]
+meta = {"cx": cx, "num_y": num_z, "front_z": -min(q.y for q in band), "back_z": -max(q.y for q in band),
+        "num_h": 0.2 * u, "u": u, "z0": z0, "height": H}
+json.dump(meta, open(a.out.replace(".glb", ".json"), "w"), indent=1)
+print("decal meta", {k: round(v, 3) for k, v in meta.items()})
 if a.preview:
-    pal = {0: (0.075, 0.035, 0.02), 1: (0.8, 0.02, 0.04), 2: (0.8, 0.02, 0.04), 3: (0.9, 0.9, 0.9), 4: (0.9, 0.9, 0.9), 5: (0.02, 0.02, 0.02)}
+    pal = {0: (0.075, 0.035, 0.02), 1: (0.8, 0.02, 0.04), 2: (0.8, 0.02, 0.04), 3: (0.02, 0.02, 0.025), 4: (0.9, 0.9, 0.9), 5: (0.9, 0.9, 0.9), 6: (0.92, 0.92, 0.92), 7: (0.8, 0.02, 0.04)}
     mat = bpy.data.materials.new("prev"); mat.use_nodes = True
     nt = mat.node_tree; bsdf = nt.nodes["Principled BSDF"]; at = nt.nodes.new("ShaderNodeAttribute"); at.attribute_name = "Prev"
     nt.links.new(at.outputs["Color"], bsdf.inputs["Base Color"]); bsdf.inputs["Roughness"].default_value = 0.6
