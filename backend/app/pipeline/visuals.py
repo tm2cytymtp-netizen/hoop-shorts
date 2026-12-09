@@ -447,7 +447,8 @@ def _render_chart_inner(sc, bib, dur, out, fps, reveal_state, photos, charts, v,
         sspec = {"action": c.get("action", "shoot"), "player": nm,
                  "team": c.get("team") or _team_of(bib, nm),
                  "photo": None if c.get("no_photo") else photos.get(nm),
-                 "text": v.get("text", ""), "kicker": v.get("kicker", ""), "build": c.get("build")}
+                 "text": v.get("text", ""), "kicker": v.get("kicker", ""), "build": c.get("build"),
+                 "body": c.get("body"), "dynamic": c.get("dynamic")}
         # 3D first (owner request 2026-12-07); 2D is the safety net so a day is never lost
         try:
             from . import stickman3d

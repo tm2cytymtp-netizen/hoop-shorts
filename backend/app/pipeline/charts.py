@@ -548,6 +548,12 @@ def render_head_to_head(spec: dict, players: list[dict], duration: float, out: P
     return out
 
 
+def _short_name(name: str, all_names: list[str]) -> str:
+    """Last name, or the first name when two players share a last name (e.g. the Thompson twins)."""
+    last = name.split()[-1]
+    return name.split()[0] if sum(n.split()[-1] == last for n in all_names) > 1 else last
+
+
 def render_tally(spec: dict, players: list[dict], cats: list[dict], duration: float, out: Path, fps: int = 30) -> Path:
     """Category scoreboard: players as columns, categories as rows revealed one by one; the leader's cell is
     gold, and the bottom row counts categories won (ties count for everyone tied).
@@ -570,7 +576,7 @@ def render_tally(spec: dict, players: list[dict], cats: list[dict], duration: fl
             _header(d, spec.get("title", "THE SCORECARD"), spec.get("subtitle", ""))
             for i, p in enumerate(players):
                 im.paste(icons[i], (int(cx[i] - 65), 345), icons[i])
-                d.text((cx[i], 500), p["name"].split()[-1].upper(), font=font("Anton-Regular.ttf", 38),
+                d.text((cx[i], 500), _short_name(p["name"], [q["name"] for q in players]).upper(), font=font("Anton-Regular.ttf", 38),
                        anchor="mm", fill=TEXT)
             shown = [0] * n
             for r, (c, win) in enumerate(rows):

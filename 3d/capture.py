@@ -71,7 +71,7 @@ def main():
             for t in stills:
                 pg.evaluate("([t, c]) => window.renderAt(t, c)", [t, caption_at(caps, t)])
                 pg.screenshot(path=f"{out}_{t:.2f}.png")
-            print("\n".join(logs[-10:]))
+            print("\n".join([l for l in logs if "GL Driver" not in l][-10:]))
             br.close()
             return
         ff = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-y", "-f", "image2pipe", "-framerate", str(fps), "-c:v", "mjpeg",
@@ -89,7 +89,7 @@ def main():
             ev = pg.evaluate("window.events || []")
             open(sys.argv[sys.argv.index("--events") + 1], "w").write(json.dumps(ev))
         print(f"{n} frames in {time.time() - t0:.0f}s")
-        print("\n".join(logs[-10:]))
+        print("\n".join([l for l in logs if "GL Driver" not in l][-10:]))
         br.close()
     srv.shutdown()
 

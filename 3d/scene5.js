@@ -212,7 +212,40 @@ async function loadBody() {
   }
   return (await new GLTFLoader().loadAsync('models/Xbot.glb')).scene;
 }
-async function makeRig(colors, ghostable) {
+// ---------------------------------------------------------------- real-body proportions (combine measurements)
+// Scales the rigged body to the player's measured height, then lengthens/shortens both arms so the T-pose
+// fingertip-to-fingertip span equals the measured wingspan, and widens the torso/limbs a little with weight.
+function fitBody(model, B, wp, body) {
+  model.updateMatrixWorld(true);
+  const top = B.HeadTop_End || B.Head;
+  const foot = Math.min(wp(B.LeftToe_End || B.LeftToeBase || B.LeftFoot).y, wp(B.RightToe_End || B.RightToeBase || B.RightFoot).y);
+  const tip = (s) => B[s + 'HandMiddle4'] || B[s + 'HandMiddle3'] || B[s + 'Hand'];
+  const h0 = wp(top).y - Math.min(0, foot) + 0.012;            // + scalp above the head-top joint
+  const w0 = wp(tip('Left')).distanceTo(wp(tip('Right')));
+  const s = body.height_m / h0;
+  model.scale.multiplyScalar(s); model.updateMatrixWorld(true);
+  if (body.weight_kg) {                                          // girth vs. the mannequin's build (BMI ~23.5)
+    const g = Math.min(1.18, Math.max(0.9, Math.sqrt((body.weight_kg / (body.height_m ** 2)) / 23.5)));
+    for (const n of ['Spine', 'LeftUpLeg', 'RightUpLeg']) if (B[n]) B[n].scale.set(g, 1, g);
+    for (const n of ['Neck', 'LeftShoulder', 'RightShoulder', 'LeftLeg', 'RightLeg']) if (B[n]) B[n].scale.set(1 / g, 1, 1 / g);
+    model.updateMatrixWorld(true);
+  }
+  let k = 1;
+  if (body.wingspan_m) {
+    const span = wp(tip('Left')).distanceTo(wp(tip('Right')));
+    const arm = wp(B.RightArm).distanceTo(wp(tip('Right')));
+    k = (arm + (body.wingspan_m - span) / 2) / arm;
+    for (const side of ['Left', 'Right']) B[side + 'Arm'].scale.setScalar(k);
+    model.updateMatrixWorld(true);
+  }
+  const out = { scale: s, armK: k, h0, w0, span: wp(tip('Left')).distanceTo(wp(tip('Right'))),
+                height: wp(top).y + 0.012 - Math.min(0, foot) * s };
+  console.log('BODYFIT ' + JSON.stringify(out));
+  return out;
+}
+
+async function makeRig(colors, ghostable, body = null) {
+  let R_fit = null;
   const model = await loadBody();
   const U = uniformsFor(colors);
   const meshes = []; model.traverse((o) => { if (o.isSkinnedMesh) meshes.push(o); });
@@ -235,14 +268,15 @@ async function makeRig(colors, ghostable) {
   }
   scene.add(model);
   const B = {}; model.traverse((o) => { if (o.isBone && !(o.parent && o.parent.name === o.name)) B[o.name.replace('mixamorig', '')] = o; });  // skip Y Bot's zero-offset twin bones
+  const wp = (b) => b.getWorldPosition(new THREE.Vector3());
+  if (body && body.height_m) R_fit = fitBody(model, B, wp, body);
   B.Head.scale.setScalar(0.001);
   model.rotation.y = Math.PI / 2; model.updateMatrixWorld(true);
-  const wp = (b) => b.getWorldPosition(new THREE.Vector3());
   const len = (a, b) => wp(B[a]).distanceTo(wp(B[b]));
   const rest = {}; for (const k in B) rest[k] = B[k].quaternion.clone();
   return { model, B, U, wp, rest, hips0: wp(B.Hips).sub(model.position), restHips: B.Hips.position.clone(),
            L: { th: len('RightUpLeg', 'RightLeg'), sh: len('RightLeg', 'RightFoot'), ua: len('RightArm', 'RightForeArm'), fa: len('RightForeArm', 'RightHand') },
-           ankleY: wp(B.RightFoot).y, bob: V(0, 0), bobV: V(0, 0), hist: [] };
+           ankleY: wp(B.RightFoot).y, bob: V(0, 0), bobV: V(0, 0), hist: [], fit: R_fit };
 }
 function aim(bone, child, target) {
   bone.updateMatrixWorld(true);
@@ -320,7 +354,8 @@ function poseRig(R, fr) {
   return out;
 }
 
-const hero = await makeRig([0xeef0f6, hexColor(D.team[1]), 0xeef0f6, hexColor(D.team[0]), 0xeef0f6], true);
+const hero = await makeRig([0xeef0f6, hexColor(D.team[1]), 0xeef0f6, hexColor(D.team[0]), 0xeef0f6], true, D.body);
+window.__bodyFit = hero.fit;
 const opp = D.frames[0].o ? await makeRig([0x9aa0ad, 0x50545f, 0x9aa0ad, 0x464a57, 0x9aa0ad], false) : null;
 const faceTex = await loaderT.loadAsync(`${JOB}/face_disc.png`), holoTex = await loaderT.loadAsync(`${JOB}/face_holo.png`);
 faceTex.colorSpace = holoTex.colorSpace = THREE.SRGBColorSpace;
@@ -445,11 +480,20 @@ window.renderAt = (t) => {
     r = 5.0 + 1.3 * wPay - 0.5 * Math.exp(-Math.pow((t - PAY) / 0.4, 2));
   }
   if (Bd) r -= 0.6 * Math.exp(-Math.pow((t - C.SNAP_T) / 0.45, 2));
+  let lift = 0.25;
+  if (D.dynamic && !O) {         // dynamic camera: wide orbit sweep, low hero angle + push-in on the payoff
+    const sweep = smooth(t / D.duration);
+    th = 0.9 - 2.1 * sweep + 0.5 * smooth((t - PAY + 0.3) / 0.9);
+    const hit = Math.exp(-Math.pow((t - PAY) / 0.55, 2));
+    r = 4.9 + 0.9 * wPay - 1.0 * hit;
+    if (Bd) r -= 0.8 * Math.exp(-Math.pow((t - C.SNAP_T) / 0.4, 2));
+    lift = 0.6 - 1.05 * hit;       // drops below the player at the big moment (hero low angle)
+  }
   const facingBack = 0;
   let shake = D.shake != null && t > D.shake && t < D.shake + 0.3 ? 0.05 * (1 - (t - D.shake) / 0.3) : 0;
   if (Bd && t > C.SNAP_T && t < C.SNAP_T + 0.25) shake = Math.max(shake, 0.04 * (1 - (t - C.SNAP_T) / 0.25));
   camera.position.set(target.x + Math.sin(th + facingBack) * r + Math.sin(t * 90) * shake,
-                      target.y + 0.25 + Math.cos(t * 70) * shake, Math.cos(th + facingBack) * r);
+                      target.y + lift + Math.cos(t * 70) * shake, Math.cos(th + facingBack) * r);
   camera.lookAt(target);
   heroHead.quaternion.copy(camera.quaternion); heroHead.rotateZ(-hero.bob.x * 2.2);
   if (oppHead) { oppHead.quaternion.copy(camera.quaternion); }

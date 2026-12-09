@@ -96,6 +96,30 @@ The owner loves the funny style. Add 2–4 bits of light hoops slang per video, 
 Put slang in the reactions around the numbers, never inside a claim or a number, and keep stats exactly as
 sourced. No profanity, slurs, or jokes about anyone's looks, family or personal life (Bam/A'ja-style joke math is fine).
 
+### Voice, delivery and flow (owner request, 2026-12-08: "keep this from now on")
+* **Every video uses the debate-show host voice** (`debate_host` = Kokoro `am_fenrir*0.65+am_onyx*0.35`, broadcast
+  polish `fx: broadcast`, speed 1.08). The runner sets it; don't switch to other voices. It's an ORIGINAL loud,
+  emphatic hot-take host: never imitate a real broadcaster's voice or catchphrases.
+* **Human pacing is automatic** (`phrased` mode): each sentence is voiced on its own and joined with a pause
+  chosen by its ending: "." short breath, "!" a beat, "?" a longer beat, "..." a dramatic hold. Captions and
+  scene cuts are timed from the real audio. Real pauses make videos ~15% longer than before: write ~10% fewer
+  words (about 25-30 words per 10 seconds).
+* **Write for the ear, as one connected take:**
+  - One idea per sentence; mostly short sentences, with a longer one now and then for rhythm.
+  - Link the scenes with transitions so it's a story, not a list: "So the bodies match. But the brains?",
+    "Now defense. This is where it gets serious.", "Side by side...".
+  - Use "..." for a dramatic beat right before a payoff ("Ausar grades out at 4.4... Amen at 2.1."), and
+    ":" to set up a number ("Amen is the scorer: 16.7 points a game"). Max 2-3 "..." per video.
+  - Debate energy: rhetorical questions, punchy reactions ("Not close.", "Efficient!", "Now that's a debate."),
+    and a closing pick-a-side question. No ALL-CAPS words (the voice spells them out).
+* **Longer specials** (e.g. "How to Build the Thompson Twins", daily/episodes/sample-thompson-twins.py) may set
+  `MAX_SECONDS = 90` in the episode file. Defense (SPG, BPG, DBPM) and advanced (TS%, PER, BPM, WS/48) sections
+  use `tally` charts; label Basketball-Reference-only metrics with "Basketball-Reference" in the subtitle.
+* **Real bodies + dynamic camera for builds:** stickman build scenes can take `chart.body` = {height_in (barefoot),
+  wingspan_in, weight_lb} from the NBA Draft Combine (2 sources) so the 3D body matches the player, and
+  `chart.dynamic: true` for the sweeping orbit + low-angle payoff camera. Prefer moves without an opponent for
+  the final reveal (the 2-player camera can lose the hero on a crossover).
+
 ### Photos and clips in every video (owner request, from 2026-11-29)
 Every video uses licensed media when Wikimedia Commons is reachable (the runner checks automatically,
 `HOOP_PHOTOS=auto`; it prints "licensed photos/clips: ON"):

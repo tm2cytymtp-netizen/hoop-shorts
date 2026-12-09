@@ -84,10 +84,23 @@ def export(spec: dict, duration: float, fps: int = 30) -> dict:
         "rings": [[t, list(p)] for t, p in sc.rings], "rim_hits": sc.rim_hits, "shake": sc.shake_t,
         "confetti": sc.confetti, "dust": sc.dust,
         "team": ["#%02x%02x%02x" % tuple(team[0]), "#%02x%02x%02x" % tuple(team[1])],
-        "build": bspec, "text": spec.get("text", ""), "kicker": spec.get("kicker", ""),
+        "build": bspec, "body": _body(spec.get("body")), "dynamic": bool(spec.get("dynamic")), "text": spec.get("text", ""), "kicker": spec.get("kicker", ""),
         "consts": {"G": S.G, "FY": S.FY, "PY": S.PY, "RIM": list(S.RIM), "FLY_T": S.FLY_T, "SNAP_T": S.SNAP_T},
         "events": _sync_events(sc.events, frames, fps, duration),
     }
+
+
+def _body(b: dict | None) -> dict | None:
+    """chart.body = the player's measured body (e.g. NBA Draft Combine): height_in (barefoot), wingspan_in,
+    weight_lb. The 3D rig is scaled to it: height, arm length (so the span matches the wingspan) and girth."""
+    if not b or not b.get("height_in"):
+        return None
+    out = {"height_m": round(b["height_in"] * 0.0254, 4)}
+    if b.get("wingspan_in"):
+        out["wingspan_m"] = round(b["wingspan_in"] * 0.0254, 4)
+    if b.get("weight_lb"):
+        out["weight_kg"] = round(b["weight_lb"] * 0.45359237, 2)
+    return out
 
 
 def _sync_events(events: list, frames: list, fps: int, duration: float) -> list:

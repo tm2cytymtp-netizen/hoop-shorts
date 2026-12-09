@@ -94,7 +94,8 @@ def synthesize(db: Session, video_id: int | None, text: str, dest: Path, *, pres
     if vs.get("provider", "kokoro") == "kokoro":
         from . import kokoro_tts
         voice = vs["kokoro_presets"].get(preset or vs["preset"], "bm_george")
-        res = kokoro_tts.synthesize(text, dest, voice, speed=vs.get("speed", 1.0))
+        res = kokoro_tts.synthesize(text, dest, voice, speed=vs.get("speed", 1.0), fx=vs.get("fx", ""),
+                                    phrased=vs.get("phrased", True))
         costs.record(db, video_id, "voice", f"kokoro:{voice} (local, free)", len(text), "chars", 0.0)
         return {**res, "alignment": {}}
     if not env.elevenlabs_api_key:

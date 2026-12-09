@@ -28,6 +28,22 @@ def _display_words(text: str, duration: float) -> list[dict]:
     return out
 
 
+def _phrase_words(text: str, phrases: list | None, duration: float) -> list[dict] | None:
+    """Caption timing from the real audio: each spoken phrase's start/end (kokoro phrased mode), words spread
+    inside it by how long they take to say. Returns None if the phrase split doesn't line up with the text."""
+    if not phrases:
+        return None
+    from ..providers.kokoro_tts import beats as split
+    disp = split(text)
+    if len(disp) != len(phrases):
+        return None
+    out = []
+    for ptxt, ph in zip(disp, phrases):
+        for w in _display_words(ptxt, max(0.1, ph["end"] - ph["start"])):
+            out.append({**w, "start": round(w["start"] + ph["start"], 3), "end": round(min(duration, w["end"] + ph["start"]), 3)})
+    return out if len(out) == len(text.split()) else None
+
+
 def _groups(scenes) -> list[list]:
     """All consecutive narrated scenes are recorded as ONE take, so the voice flows like a single read instead of
     restarting every sentence. Silent scenes break the take."""
@@ -90,14 +106,15 @@ def run(db: Session, video: Video) -> None:
         take = d / f"take_{sc0.idx:03d}.mp3"
         res = tts.synthesize(db, video.id, tts.apply_pronunciations(text, pron, ipa=vs.get("provider") == "kokoro"), take, preset=preset)
         dur = media.duration(take)
-        words = _display_words(text, dur)
+        words = _phrase_words(text, res.get("phrases"), dur) or _display_words(text, dur)
+        phrase_timed = bool(res.get("phrases")) and len(words) == len(text.split())
         # Split the take at the word boundaries between scenes (the audio stays continuous).
         bounds, wi = [0.0], 0
         for sc in g[:-1]:
             wi += len(sc.narration.split())
             bounds.append(round((words[wi - 1]["end"] + words[wi]["start"]) / 2, 3))
         bounds.append(dur)
-        if len(g) > 1:                       # snap estimated cuts to the real breaths in the audio
+        if len(g) > 1 and not phrase_timed:  # snap estimated cuts to the real breaths in the audio
             ps = _pauses(take)
             for j in range(1, len(bounds) - 1):
                 bounds[j] = _snap(bounds[j], ps, bounds[j - 1] + 0.3, dur - 0.3)

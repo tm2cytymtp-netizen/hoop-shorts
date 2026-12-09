@@ -53,16 +53,18 @@ DEFAULTS: dict = {
         "provider": "kokoro",          # kokoro = free, runs on your computer | elevenlabs = paid
         "kokoro_presets": {
             "energetic_commentator": "am_puck", "funny_meme_narrator": "am_eric",
-            "debate_host": "am_fenrir",     # original fiery hot-take host (not a real person)
+            "debate_host": "am_fenrir*0.65+am_onyx*0.35",   # owner pick 2026-12-08: deep debate-show host (original, not a real person)
             "warm_storyteller": "am_michael",  # deeper, warmer, most natural-sounding free male voice
             "casual_genz": "am_liam", "sports_analyst": "am_puck",   # owner picked Puck 2026-12-07
             "dramatic_documentary": "bm_george",
         },
         # owner request 2026-12-07: one clear, consistent voice for every video
-        "format_voice": {k: "sports_analyst" for k in ("career_stats", "recap", "meme", "comparison", "fact",
+        "format_voice": {k: "debate_host" for k in ("career_stats", "recap", "meme", "comparison", "fact",
                          "storyline", "ranking", "hypothetical", "news_reaction", "hof_build", "star_build")},
-        "speed": 1.0,                  # slower = clearer (was 1.08)
-        "preset": "sports_analyst",
+        "speed": 1.08,                 # phrased mode adds real pauses, so a slightly brisker read
+        "fx": "broadcast",             # compressor + chest/presence EQ (kokoro_tts.FX)
+        "phrased": True,               # phrase-by-phrase read with human pauses (kokoro_tts.PAUSE_AFTER)
+        "preset": "debate_host",
         "presets": {
             # ElevenLabs voice IDs: replace with voices from your ElevenLabs Voice Library.
             "male_documentary": {"voice_id": "", "stability": 0.5, "similarity_boost": 0.8, "style": 0.15},
