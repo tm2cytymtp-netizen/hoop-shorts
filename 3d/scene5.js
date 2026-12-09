@@ -158,21 +158,24 @@ function boneGroup(name) {
   if (/Leg|Foot|Toe/.test(n)) return PART.shins;
   return PART.torso;
 }
-function uniformsFor(colors) {
+function uniformsFor(colors, cloth = null) {
+  // cloth = athlete uniform colours: [skin, jersey, shorts, shoes, socks, trim]
+  const cl = cloth || [0x5a3a28, 0xffffff, 0xffffff, 0xf2f2f2, 0xf5f5f5, 0xcccccc];
   return { uSolid: { value: [1, 1, 1, 1, 1] }, uReveal: { value: 1 }, uRevealPart: { value: -1 },
-           uColors: { value: colors.map((c) => new THREE.Color(c)) }, uTime: { value: 0 } };
+           uColors: { value: colors.map((c) => new THREE.Color(c)) }, uTime: { value: 0 },
+           uCloth: { value: cl.map((c) => new THREE.Color(c)) } };
 }
-function patch(mat, ghost, U) {
+function patch(mat, ghost, U, cloth = false) {
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U);
-    sh.vertexShader = 'attribute float partId;\nvarying float vPart;\nvarying vec3 vW;\n' + sh.vertexShader.replace(
-      '#include <skinning_vertex>', '#include <skinning_vertex>\n vPart = partId;\n vW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.vertexShader = 'attribute float partId;\nvarying float vPart;\nvarying vec3 vW;\n' + (cloth ? 'attribute vec4 cloth;\nvarying float vCls;\n' : '') + sh.vertexShader.replace(
+      '#include <skinning_vertex>', '#include <skinning_vertex>\n vPart = partId;\n vW = (modelMatrix * vec4(transformed, 1.0)).xyz;' + (cloth ? '\n vCls = cloth.r * 8.0;' : ''));
     const head = `varying float vPart; varying vec3 vW; uniform float uSolid[5]; uniform float uReveal; uniform float uRevealPart;
       uniform vec3 uColors[5]; uniform float uTime;
       float hsh(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
       float solidness(){ int i = int(vPart + 0.5); float s = uSolid[i];
         if (abs(vPart - uRevealPart) < 0.5) { float n = hsh(floor(vW * 40.0)); s = step(n, uReveal); } return s; }\n`;
-    sh.fragmentShader = head + sh.fragmentShader;
+    sh.fragmentShader = (cloth ? 'varying float vCls; uniform vec3 uCloth[6];\n' : '') + head + sh.fragmentShader;
     if (ghost) {
       sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>',
         `#include <dithering_fragment>\n if (solidness() > 0.5) discard;
@@ -181,7 +184,7 @@ function patch(mat, ghost, U) {
     } else {
       sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>',
         `#include <color_fragment>\n if (solidness() < 0.5) discard;
-         int pi = int(vPart + 0.5); diffuseColor.rgb = uColors[pi];
+         int pi = int(vPart + 0.5); diffuseColor.rgb = uColors[pi];${cloth ? ' diffuseColor.rgb = uCloth[int(vCls + 0.5)];' : ''}
          if (abs(vPart - uRevealPart) < 0.5 && uReveal < 1.0) {
            float n = hsh(floor(vW * 40.0)); float edge = smoothstep(0.0, 0.08, uReveal - n);
            diffuseColor.rgb = mix(vec3(1.0, 0.85, 0.3) * 3.0, diffuseColor.rgb, edge); }`);
@@ -204,7 +207,11 @@ function greyDiscTex() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 const HAS_YBOT = (await fetch('models/Ybot.fbx', { method: 'HEAD' })).ok;
-async function loadBody() {
+const HAS_ATHLETE = (await fetch('models/athlete.glb', { method: 'HEAD' })).ok;   // MPFB/MakeHuman body (3d/tools/make_body.py)
+async function loadBody(kind) {
+  if (kind === 'athlete' && HAS_ATHLETE) {             // realistic athlete in a uniform, metres, Mixamo bone names
+    const g = (await new GLTFLoader().loadAsync('models/athlete.glb')).scene; g.userData.athlete = true; return g;
+  }
   if (HAS_YBOT) {                                     // Mixamo Y Bot (male), FBX in centimetres
     const { FBXLoader } = await import('three/addons/loaders/FBXLoader.js');
     const f = await new FBXLoader().loadAsync('models/Ybot.fbx');
@@ -220,8 +227,14 @@ function fitBody(model, B, wp, body) {
   const top = B.HeadTop_End || B.Head;
   const foot = Math.min(wp(B.LeftToe_End || B.LeftToeBase || B.LeftFoot).y, wp(B.RightToe_End || B.RightToeBase || B.RightFoot).y);
   const tip = (s) => B[s + 'HandMiddle4'] || B[s + 'HandMiddle3'] || B[s + 'Hand'];
-  const h0 = wp(top).y - Math.min(0, foot) + 0.012;            // + scalp above the head-top joint
-  const w0 = wp(tip('Left')).distanceTo(wp(tip('Right')));
+  const box = B.HeadTop_End ? null : new THREE.Box3().setFromObject(model, true);
+  const h0 = box ? box.max.y - box.min.y : wp(top).y - Math.min(0, foot) + 0.012;   // + scalp above the head-top joint
+  // fingertip-to-fingertip along the arm chains (pose-independent: works for T- and A-pose rest poses)
+  const span = () => { let d = wp(B.LeftArm).distanceTo(wp(B.RightArm));
+    for (const sd of ['Left', 'Right']) { d += wp(B[sd + 'Arm']).distanceTo(wp(B[sd + 'ForeArm'])) + wp(B[sd + 'ForeArm']).distanceTo(wp(B[sd + 'Hand']))
+      + wp(B[sd + 'Hand']).distanceTo(wp(tip(sd))) + (B[sd + 'HandMiddle4'] ? 0 : 1.6 * wp(B[sd + 'HandMiddle2']).distanceTo(wp(B[sd + 'HandMiddle3']))); }
+    return d; };
+  const w0 = span();
   const s = body.height_m / h0;
   model.scale.multiplyScalar(s); model.updateMatrixWorld(true);
   if (body.weight_kg) {                                          // girth vs. the mannequin's build (BMI ~23.5)
@@ -232,22 +245,23 @@ function fitBody(model, B, wp, body) {
   }
   let k = 1;
   if (body.wingspan_m) {
-    const span = wp(tip('Left')).distanceTo(wp(tip('Right')));
-    const arm = wp(B.RightArm).distanceTo(wp(tip('Right')));
-    k = (arm + (body.wingspan_m - span) / 2) / arm;
+    const sp = span();
+    const arm = (sp - wp(B.LeftArm).distanceTo(wp(B.RightArm))) / 2;
+    k = (arm + (body.wingspan_m - sp) / 2) / arm;
     for (const side of ['Left', 'Right']) B[side + 'Arm'].scale.setScalar(k);
     model.updateMatrixWorld(true);
   }
-  const out = { scale: s, armK: k, h0, w0, span: wp(tip('Left')).distanceTo(wp(tip('Right'))),
-                height: wp(top).y + 0.012 - Math.min(0, foot) * s };
+  const bx = box ? new THREE.Box3().setFromObject(model, true) : null;
+  const out = { scale: s, armK: k, h0, w0, span: span(), height: bx ? bx.max.y - bx.min.y : wp(top).y + 0.012 - Math.min(0, foot) * s };
   console.log('BODYFIT ' + JSON.stringify(out));
   return out;
 }
 
-async function makeRig(colors, ghostable, body = null) {
+async function makeRig(colors, ghostable, body = null, kind = null, cloth = null) {
   let R_fit = null;
-  const model = await loadBody();
-  const U = uniformsFor(colors);
+  const model = await loadBody(kind);
+  const U = uniformsFor(colors, cloth);
+  const isAthlete = !!model.userData.athlete;
   const meshes = []; model.traverse((o) => { if (o.isSkinnedMesh) meshes.push(o); });
   for (const m of meshes) {
     const geo = m.geometry, si = geo.attributes.skinIndex, sw = geo.attributes.skinWeight, bones = m.skeleton.bones;
@@ -259,7 +273,10 @@ async function makeRig(colors, ghostable, body = null) {
     }
     geo.setAttribute('partId', new THREE.BufferAttribute(part, 1));
     const isJoint = /Joint/.test(m.name);
-    m.material = patch(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: isJoint ? 0.3 : 0.45, metalness: isJoint ? 0.5 : 0.08 }), false, U);
+    if (isAthlete && geo.attributes.color) { geo.setAttribute('cloth', geo.attributes.color); geo.deleteAttribute('color'); }
+    m.material = isAthlete
+      ? patch(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.62, metalness: 0.0 }), false, U, true)
+      : patch(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: isJoint ? 0.3 : 0.45, metalness: isJoint ? 0.5 : 0.08 }), false, U);
     m.castShadow = true; m.frustumCulled = false;
     if (ghostable) {
       const gh = new THREE.SkinnedMesh(geo, patch(new THREE.MeshBasicMaterial({ wireframe: true, transparent: true, depthWrite: false }), true, U));
@@ -354,7 +371,8 @@ function poseRig(R, fr) {
   return out;
 }
 
-const hero = await makeRig([0xeef0f6, hexColor(D.team[1]), 0xeef0f6, hexColor(D.team[0]), 0xeef0f6], true, D.body);
+const hero = await makeRig([0xeef0f6, hexColor(D.team[1]), 0xeef0f6, hexColor(D.team[0]), 0xeef0f6], true, D.body, D.model,
+  [hexColor(D.skin || '#5a3a28'), hexColor(D.team[0]), hexColor(D.team[0]), 0xf0f0f0, 0xf6f6f6, hexColor(D.team[1])]);
 window.__bodyFit = hero.fit;
 const opp = D.frames[0].o ? await makeRig([0x9aa0ad, 0x50545f, 0x9aa0ad, 0x464a57, 0x9aa0ad], false) : null;
 const faceTex = await loaderT.loadAsync(`${JOB}/face_disc.png`), holoTex = await loaderT.loadAsync(`${JOB}/face_holo.png`);

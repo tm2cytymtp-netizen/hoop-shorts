@@ -261,8 +261,24 @@ TEAM_COLORS = {  # primary, secondary — colours only (no logos)
 }
 
 
+TEAM_NICKNAMES = {  # nickname -> TEAM_COLORS key, so "Rockets" works as well as "Houston"
+    "hawks": "atlanta", "celtics": "boston", "nets": "brooklyn", "hornets": "charlotte", "bulls": "chicago",
+    "cavaliers": "cleveland", "cavs": "cleveland", "mavericks": "dallas", "mavs": "dallas", "nuggets": "denver",
+    "pistons": "detroit", "warriors": "golden state", "rockets": "houston", "pacers": "indiana",
+    "grizzlies": "memphis", "heat": "miami", "bucks": "milwaukee", "timberwolves": "minnesota",
+    "wolves": "minnesota", "pelicans": "new orleans", "knicks": "new york", "thunder": "oklahoma city",
+    "magic": "orlando", "76ers": "philadelphia", "sixers": "philadelphia", "suns": "phoenix",
+    "trail blazers": "portland", "blazers": "portland", "kings": "sacramento", "spurs": "san antonio",
+    "raptors": "toronto", "jazz": "utah", "wizards": "washington",
+}
+
+
 def team_colors(team: str) -> tuple:
     t = (team or "").lower()
+    import re as _re
+    for nick in sorted(TEAM_NICKNAMES, key=len, reverse=True):      # whole words, longest first ("hornets" ≠ "nets")
+        if _re.search(r"\b" + _re.escape(nick) + r"\b", t) and TEAM_NICKNAMES[nick] in TEAM_COLORS:
+            return TEAM_COLORS[TEAM_NICKNAMES[nick]]
     for k, v in TEAM_COLORS.items():
         if k in t:
             return v
