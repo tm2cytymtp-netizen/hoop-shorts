@@ -165,11 +165,15 @@ function uniformsFor(colors, cloth = null) {
            uColors: { value: colors.map((c) => new THREE.Color(c)) }, uTime: { value: 0 },
            uCloth: { value: cl.map((c) => new THREE.Color(c)) } };
 }
-function patch(mat, ghost, U, cloth = false) {
+// cel-shading ramp for the stylized ("realistic cartoony") athlete look
+const TOON_RAMP = (() => { const t = new THREE.DataTexture(new Uint8Array([78, 78, 78, 255, 138, 138, 138, 255, 192, 192, 192, 255, 230, 230, 230, 255]), 4, 1);
+  t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true; return t; })();
+function patch(mat, ghost, U, cloth = false, outline = false) {
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U);
     sh.vertexShader = 'attribute float partId;\nvarying float vPart;\nvarying vec3 vW;\n' + (cloth ? 'attribute vec4 cloth;\nvarying float vCls;\n' : '') + sh.vertexShader.replace(
-      '#include <skinning_vertex>', '#include <skinning_vertex>\n vPart = partId;\n vW = (modelMatrix * vec4(transformed, 1.0)).xyz;' + (cloth ? '\n vCls = cloth.r * 8.0;' : ''));
+      '#include <skinning_vertex>', '#include <skinning_vertex>\n vPart = partId;\n vW = (modelMatrix * vec4(transformed, 1.0)).xyz;' + (cloth ? '\n vCls = cloth.r * 8.0;' : '')
+      + (outline ? '\n transformed += normalize(objectNormal) * 0.012;' : ''));   // inverted-hull outline, ~1 cm
     const head = `varying float vPart; varying vec3 vW; uniform float uSolid[5]; uniform float uReveal; uniform float uRevealPart;
       uniform vec3 uColors[5]; uniform float uTime;
       float hsh(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
@@ -184,7 +188,7 @@ function patch(mat, ghost, U, cloth = false) {
     } else {
       sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>',
         `#include <color_fragment>\n if (solidness() < 0.5) discard;
-         int pi = int(vPart + 0.5); diffuseColor.rgb = uColors[pi];${cloth ? ' diffuseColor.rgb = uCloth[int(vCls + 0.5)];' : ''}
+         int pi = int(vPart + 0.5); diffuseColor.rgb = uColors[pi];${cloth ? ' diffuseColor.rgb = uCloth[int(vCls + 0.5)];' : ''}${outline ? ' diffuseColor.rgb = vec3(0.06, 0.065, 0.08);' : ''}
          if (abs(vPart - uRevealPart) < 0.5 && uReveal < 1.0) {
            float n = hsh(floor(vW * 40.0)); float edge = smoothstep(0.0, 0.08, uReveal - n);
            diffuseColor.rgb = mix(vec3(1.0, 0.85, 0.3) * 3.0, diffuseColor.rgb, edge); }`);
@@ -275,8 +279,12 @@ async function makeRig(colors, ghostable, body = null, kind = null, cloth = null
     const isJoint = /Joint/.test(m.name);
     if (isAthlete && geo.attributes.color) { geo.setAttribute('cloth', geo.attributes.color); geo.deleteAttribute('color'); }
     m.material = isAthlete
-      ? patch(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.62, metalness: 0.0 }), false, U, true)
+      ? patch(new THREE.MeshToonMaterial({ color: 0xffffff, gradientMap: TOON_RAMP, side: THREE.DoubleSide }), false, U, true)
       : patch(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: isJoint ? 0.3 : 0.45, metalness: isJoint ? 0.5 : 0.08 }), false, U);
+    if (isAthlete) {                                   // dark ink outline (stylized look)
+      const ol = new THREE.SkinnedMesh(geo, patch(new THREE.MeshBasicMaterial({ color: 0x111111, side: THREE.BackSide }), false, U, true, true));
+      ol.bind(m.skeleton, m.bindMatrix); ol.frustumCulled = false; m.parent.add(ol);
+    }
     m.castShadow = true; m.frustumCulled = false;
     if (ghostable) {
       const gh = new THREE.SkinnedMesh(geo, patch(new THREE.MeshBasicMaterial({ wireframe: true, transparent: true, depthWrite: false }), true, U));
@@ -374,7 +382,11 @@ function poseRig(R, fr) {
 const hero = await makeRig([0xeef0f6, hexColor(D.team[1]), 0xeef0f6, hexColor(D.team[0]), 0xeef0f6], true, D.body, D.model,
   [hexColor(D.skin || '#5a3a28'), hexColor(D.team[0]), hexColor(D.team[0]), 0xf0f0f0, 0xf6f6f6, hexColor(D.team[1])]);
 window.__bodyFit = hero.fit;
-const opp = D.frames[0].o ? await makeRig([0x9aa0ad, 0x50545f, 0x9aa0ad, 0x464a57, 0x9aa0ad], false) : null;
+// defender: same realistic athlete body when the hero uses it (generic, faceless, neutral away uniform, 6'6" build)
+const opp = D.frames[0].o ? (D.model === 'athlete'
+  ? await makeRig([0x9aa0ad, 0x50545f, 0x9aa0ad, 0x464a57, 0x9aa0ad], false, { height_m: 1.98, wingspan_m: 2.08, weight_kg: 95 }, 'athlete',
+      [0x7a4b33, 0xe8eaef, 0xe8eaef, 0x2b2e36, 0xe8eaef, 0x50545f])
+  : await makeRig([0x9aa0ad, 0x50545f, 0x9aa0ad, 0x464a57, 0x9aa0ad], false)) : null;
 const faceTex = await loaderT.loadAsync(`${JOB}/face_disc.png`), holoTex = await loaderT.loadAsync(`${JOB}/face_holo.png`);
 faceTex.colorSpace = holoTex.colorSpace = THREE.SRGBColorSpace;
 const heroHead = discMesh(faceTex, 0.72);

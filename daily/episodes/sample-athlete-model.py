@@ -1,4 +1,4 @@
-"""SAMPLE (not scheduled): realistic MPFB athlete body test — owner request Dec 9, 2026.
+"""SAMPLE (not scheduled): realistic, stylized MPFB athlete body test (v2: separate clothing meshes, cel-shaded + outlines, athlete defender) — owner request Dec 9, 2026.
 
 Same content as the first scenes of 2026-12-09-how-to-build-thompson-twins.py, but every 3D scene uses the new
 `chart.model: "athlete"` body (3d/models/athlete.glb, made by 3d/tools/make_body.py from MakeHuman/MPFB, CC0)
@@ -18,7 +18,7 @@ SRC = T.SRC
 FORMAT, PLAYERS, THRU = T.FORMAT, T.PLAYERS, T.THRU
 MAX_SECONDS = 60
 SCRIPT = copy.deepcopy(T.SCRIPT)
-keep = [0, 1, 4, 5]                  # hook dunk, step 1 (wingspan), Amen reveal, Ausar reveal
+keep = [0, 1, 4, 5]                  # hook dunk, step 1 (wingspan, with the defender), Amen reveal, Ausar reveal
 SCRIPT["scenes"] = [SCRIPT["scenes"][i] for i in keep]
 for sc in SCRIPT["scenes"]:
     ch = sc["visual"]["chart"]
