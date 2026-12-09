@@ -7,7 +7,7 @@ The Dec 9 run MUST re-fetch the 2026-27 season numbers (B-Ref player pages thomp
 update P1/P2 rows, THRU, the narration numbers (Amen PPG + FG%; Ausar RPG + APG; the defense line SPG/BPG;
 the advanced line TS% + BPM), the scene stat labels, the claims and META description. If a leader flips
 (e.g. Amen passes Ausar in assists), rewrite that sentence to match. Combine measurements (2023) are historical:
-keep them. Voice: the default debate-show host. The 3D body is built to the twins' REAL 2023 NBA Draft Combine
+keep them. Jersey numbers (#1 Amen, #9 Ausar) were verified Dec 9; re-check them too. Voice: the default debate-show host. The 3D body is built to the twins' REAL 2023 NBA Draft Combine
 measurements (chart.body: barefoot height, wingspan, weight), not the default mannequin. Shared body first
 (they measured identically), then the body splits into two different "brains", then a side-by-side scorecard.
 
@@ -74,6 +74,9 @@ def c(claim, *ids):
 # real bodies from the 2023 combine (height barefoot, inches; wingspan, inches; weight, lb)
 BODY_AMEN = {"height_in": 77.75, "wingspan_in": 84.0, "weight_lb": 214.2}
 BODY_AUSAR = {"height_in": 77.75, "wingspan_in": 84.0, "weight_lb": 218.2}
+# realistic athlete bodies (default): jersey numbers verified Dec 9, 2026 on StatMuse + ESPN (Amen #1, Ausar #9)
+NUMBERS = {AMEN: 1, AUSAR: 9}
+SKIN = "#4a2c1e"
 PARTS = ["arms", "legs", "torso"]
 
 
@@ -82,6 +85,7 @@ def step(n, part, label, stat, action, narration, claims, *, player="Thompson Tw
     return {"section": "build", "sfx": sfx, "narration": narration,
             "visual": {"type": "stickman", "camera": "none", "kicker": kicker, "text": "",
                        "chart": {"player": player, "team": team, "action": action, "no_photo": no_photo, "dynamic": True,
+                                 "model": "athlete", "skin": SKIN, "number": NUMBERS.get(player),
                                  "body": body,
                                  "build": {"step": n, "total": 4, "part": part, "label": label, "stat": stat,
                                            "installed": PARTS[:n - 1] if n <= 3 else PARTS}}},
@@ -100,7 +104,7 @@ SCRIPT = {
                       "So how do you build the Thompson twins?",
          "visual": {"type": "stickman", "camera": "none", "kicker": "How to build · special edition",
                     "text": "SAME BODY. DIFFERENT GAME?",
-                    "chart": {"player": "Thompson Twins", "team": "", "action": "dunk", "no_photo": True,
+                    "chart": {"player": "Thompson Twins", "team": "", "action": "dunk", "no_photo": True, "model": "athlete", "skin": SKIN,
                               "dynamic": True, "title_from": 0.25, "body": BODY_AMEN}},
          "claims": [c("Amen and Ausar Thompson measured the same barefoot height (6'5.75\") and wingspan (7'0\") "
                       "at the 2023 NBA Draft Combine", "M1", "M2", "M3")]},

@@ -122,6 +122,21 @@ sourced. No profanity, slurs, or jokes about anyone's looks, family or personal 
   `chart.dynamic: true` for the sweeping orbit + low-angle payoff camera. Prefer moves without an opponent for
   the final reveal (the 2-player camera can lose the hero on a crossover).
 
+### 3D characters: realistic athlete bodies (owner request, from 2026-12-09)
+Every 3D `stickman` scene uses the realistic, stylized athlete body by default (`3d/models/athlete.glb`, built by
+`3d/tools/make_body.py` from MakeHuman/MPFB, CC0): a muscular basketball build with a separate baggy jersey
+(V-neck, trim, side panels), loose knee-length shorts with side stripes, socks and rigid high-top sneakers, all in
+the team's colours, cel-shaded with ink outlines. The defender uses the same body in a neutral white uniform.
+For every player scene set, in `chart`:
+* `number`: the player's CURRENT jersey number, verified today on two sources (e.g. StatMuse + ESPN). Skip it if
+  it can't be verified. Retired legends: the number they're best known for, verified the same way.
+* `skin`: one hex tone close to the player's skin in their licensed photo (e.g. "#4a2c1e"); default "#5a3a28".
+* `team`: nickname or city ("Rockets" and "Houston" both work) so the uniform gets the real team colours.
+* `body`: combine measurements when building a player (see above).
+Rules that don't change: the head is ALWAYS the licensed photo badge (never a modelled face); no team names,
+logos or wordmarks on the uniform, only numbers and colours. Set `"model": "ybot"` only to get the old grey
+mannequin back. Don't regenerate `athlete.glb` during a daily run (that needs Blender; see `3d/tools/README.md`).
+
 ### Photos and clips in every video (owner request, from 2026-11-29)
 Every video uses licensed media when Wikimedia Commons is reachable (the runner checks automatically,
 `HOOP_PHOTOS=auto`; it prints "licensed photos/clips: ON"):
