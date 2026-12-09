@@ -562,7 +562,7 @@ window.renderAt = (t) => {
     ui.pass.style.opacity = t >= PAY && Bd.step ? 1 : 0;
     ui.pass.style.fontSize = `${80 - 22 * smooth((t - PAY) / 0.2)}px`;
   } else if (D.text) {
-    ui.title.textContent = t >= PAY ? D.text.toUpperCase() : '';
+    ui.title.textContent = t >= (D.title_from != null ? D.title_from : PAY) ? D.text.toUpperCase() : '';
     ui.title.style.fontSize = `${160 - 48 * smooth((t - PAY) / 0.18)}px`;
   }
   ui.cap.innerHTML = '';

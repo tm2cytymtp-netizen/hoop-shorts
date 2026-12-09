@@ -84,7 +84,7 @@ def export(spec: dict, duration: float, fps: int = 30) -> dict:
         "rings": [[t, list(p)] for t, p in sc.rings], "rim_hits": sc.rim_hits, "shake": sc.shake_t,
         "confetti": sc.confetti, "dust": sc.dust,
         "team": ["#%02x%02x%02x" % tuple(team[0]), "#%02x%02x%02x" % tuple(team[1])],
-        "build": bspec, "body": _body(spec.get("body")), "dynamic": bool(spec.get("dynamic")), "text": spec.get("text", ""), "kicker": spec.get("kicker", ""),
+        "build": bspec, "body": _body(spec.get("body")), "dynamic": bool(spec.get("dynamic")), "title_from": spec.get("title_from"), "text": spec.get("text", ""), "kicker": spec.get("kicker", ""),
         "consts": {"G": S.G, "FY": S.FY, "PY": S.PY, "RIM": list(S.RIM), "FLY_T": S.FLY_T, "SNAP_T": S.SNAP_T},
         "events": _sync_events(sc.events, frames, fps, duration),
     }

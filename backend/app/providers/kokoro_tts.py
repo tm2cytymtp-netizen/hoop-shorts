@@ -97,7 +97,7 @@ FX = {"broadcast": "acompressor=threshold=-20dB:ratio=3.5:attack=5:release=80:ma
 # single-call read had no real pauses at all. Real pauses add ~15-20% to a video's length: write ~10% fewer words.
 # Each sentence/phrase is voiced on its own, then joined with a pause chosen by how it ends, the way a host
 # breathes: a beat after a question, a dramatic hold on "...", a short setup beat on ":" before a payoff.
-PAUSE_AFTER = {"...": 0.5, "…": 0.5, "?": 0.45, "!": 0.36, ".": 0.3}
+PAUSE_AFTER = {"...": 0.4, "…": 0.4, "?": 0.34, "!": 0.26, ".": 0.22}   # tightened 2026-12-08 (owner: less pause)
 CLAUSE_BEAT = 0.14   # ":" / "—" / "," inside a sentence: Kokoro's own clause pause (short phrases voiced alone drag)
 PHRASE_RE = re.compile(r"(.+?(?:\.\.\.|…|[.!?]|$))(?:\s+|$)", re.S)
 

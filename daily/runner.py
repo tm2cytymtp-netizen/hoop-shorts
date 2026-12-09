@@ -84,7 +84,7 @@ def render(ep) -> tuple[Path, dict]:
     db = SessionLocal()
     fmt = getattr(ep, "FORMAT", "career_stats")
     # owner pick 2026-12-08: the deep debate-show host voice for every video, human pacing, broadcast polish
-    settings_store.update(db, "voice", {"speed": 1.08, "fx": "broadcast", "phrased": True,
+    settings_store.update(db, "voice", {"speed": 1.15, "fx": "broadcast", "phrased": True,
                                         "format_voice": {fmt: "debate_host"}})
     if getattr(ep, "VOICE", None):   # per-episode voice: {"preset", "voice" (Kokoro name or blend), "speed", "fx"}
         vc = ep.VOICE

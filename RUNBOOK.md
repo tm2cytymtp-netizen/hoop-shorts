@@ -98,12 +98,14 @@ sourced. No profanity, slurs, or jokes about anyone's looks, family or personal 
 
 ### Voice, delivery and flow (owner request, 2026-12-08: "keep this from now on")
 * **Every video uses the debate-show host voice** (`debate_host` = Kokoro `am_fenrir*0.65+am_onyx*0.35`, broadcast
-  polish `fx: broadcast`, speed 1.08). The runner sets it; don't switch to other voices. It's an ORIGINAL loud,
+  polish `fx: broadcast`, speed 1.15). The runner sets it; don't switch to other voices. It's an ORIGINAL loud,
   emphatic hot-take host: never imitate a real broadcaster's voice or catchphrases.
 * **Human pacing is automatic** (`phrased` mode): each sentence is voiced on its own and joined with a pause
   chosen by its ending: "." short breath, "!" a beat, "?" a longer beat, "..." a dramatic hold. Captions and
   scene cuts are timed from the real audio. Real pauses make videos ~15% longer than before: write ~10% fewer
   words (about 25-30 words per 10 seconds).
+* **Flashy, fast intro:** open on motion (a 3D `stickman` dunk with `dynamic: true`, or b-roll), not a static
+  card (set `chart.title_from: 0.25` so the hook title is on screen from the first frame), and keep the hook line pause-free: no "..." and no question until the last sentence of the hook.
 * **Write for the ear, as one connected take:**
   - One idea per sentence; mostly short sentences, with a longer one now and then for rhythm.
   - Link the scenes with transitions so it's a story, not a list: "So the bodies match. But the brains?",

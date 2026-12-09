@@ -61,7 +61,7 @@ DEFAULTS: dict = {
         # owner request 2026-12-07: one clear, consistent voice for every video
         "format_voice": {k: "debate_host" for k in ("career_stats", "recap", "meme", "comparison", "fact",
                          "storyline", "ranking", "hypothetical", "news_reaction", "hof_build", "star_build")},
-        "speed": 1.08,                 # phrased mode adds real pauses, so a slightly brisker read
+        "speed": 1.15,                 # owner 2026-12-08: a bit faster overall (phrased mode adds real pauses)
         "fx": "broadcast",             # compressor + chest/presence EQ (kokoro_tts.FX)
         "phrased": True,               # phrase-by-phrase read with human pauses (kokoro_tts.PAUSE_AFTER)
         "preset": "debate_host",
