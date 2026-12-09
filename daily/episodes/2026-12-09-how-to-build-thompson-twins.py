@@ -1,9 +1,15 @@
-"""SAMPLE (not scheduled): "How to Build the Thompson Twins" — owner request Dec 8, 2026.
+"""WEDNESDAY Dec 9, 2026 (prepared episode, replaces that day's star build): "How to Build the Thompson Twins".
+Owner request Dec 8, 2026; owner scheduled it for Dec 9 (the Kings ant video moved to Dec 10).
 
-Longer special (~65-75 s, MAX_SECONDS = 90). Voice: the default debate-show host (settings_store). The 3D body is built to the twins' REAL 2023 NBA Draft Combine
+APPROVED LONGER SPECIAL: up to ~80 s (MAX_SECONDS = 90). This overrides the runbook's 30-55 s rule for prepared
+episodes; keep every scene, don't cut sections to shorten it.
+The Dec 9 run MUST re-fetch the 2026-27 season numbers (B-Ref player pages thompam01 / thompau01 + StatMuse) and
+update P1/P2 rows, THRU, the narration numbers (Amen PPG + FG%; Ausar RPG + APG; the defense line SPG/BPG;
+the advanced line TS% + BPM), the scene stat labels, the claims and META description. If a leader flips
+(e.g. Amen passes Ausar in assists), rewrite that sentence to match. Combine measurements (2023) are historical:
+keep them. Voice: the default debate-show host. The 3D body is built to the twins' REAL 2023 NBA Draft Combine
 measurements (chart.body: barefoot height, wingspan, weight), not the default mannequin. Shared body first
 (they measured identically), then the body splits into two different "brains", then a side-by-side scorecard.
-Undated file name on purpose so the daily run never posts it. Before posting: re-verify the season numbers.
 
 Sources checked Dec 8, 2026:
   * 2023 Combine (identical in both): NBADraft.net player pages (Amen: 6'5.75" barefoot, 8'7.5" reach, 214.2 lb,

@@ -114,7 +114,7 @@ sourced. No profanity, slurs, or jokes about anyone's looks, family or personal 
     ":" to set up a number ("Amen is the scorer: 16.7 points a game"). Max 2-3 "..." per video.
   - Debate energy: rhetorical questions, punchy reactions ("Not close.", "Efficient!", "Now that's a debate."),
     and a closing pick-a-side question. No ALL-CAPS words (the voice spells them out).
-* **Longer specials** (e.g. "How to Build the Thompson Twins", daily/episodes/sample-thompson-twins.py) may set
+* **Longer specials** (e.g. "How to Build the Thompson Twins", daily/episodes/2026-12-09-how-to-build-thompson-twins.py) may set
   `MAX_SECONDS = 90` in the episode file. Defense (SPG, BPG, DBPM) and advanced (TS%, PER, BPM, WS/48) sections
   use `tally` charts; label Basketball-Reference-only metrics with "Basketball-Reference" in the subtitle.
 * **Real bodies + dynamic camera for builds:** stickman build scenes can take `chart.body` = {height_in (barefoot),

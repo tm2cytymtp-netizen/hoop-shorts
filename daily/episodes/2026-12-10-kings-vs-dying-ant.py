@@ -1,8 +1,8 @@
-"""WEDNESDAY Dec 9, 2026 (prepared episode, replaces that day's star build): "Can the Kings beat a dying ant?"
+"""THURSDAY Dec 10, 2026 (prepared episode, replaces that day's format; moved from Dec 9 by the owner): "Can the Kings beat a dying ant?"
 
 Owner request Dec 8 (inspired by FOOTY LEAKED's "Can Man United Win Against a Dying Ant?"). 3D comedy: a dying ant
 on its back vs faceless, generic Kings players (no real players shown); the ant wins 2-0.
-The Dec 9 run MUST re-fetch the Kings' record (KINGS_W / KINGS_L) from the B-Ref standings page in the task
+The Dec 10 run MUST re-fetch the Kings' record (KINGS_W / KINGS_L) from the B-Ref standings page in the task
 prompt; the narration and on-screen record update automatically. If the Kings are no longer last in the West,
 change the "dead last in the West" line to their actual rank. The drought fact is historical (16 seasons, 2007-2022).
 """
