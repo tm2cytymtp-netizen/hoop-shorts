@@ -11,6 +11,11 @@ keep them. Jersey numbers (#1 Amen, #9 Ausar) were verified Dec 9; re-check them
 measurements (chart.body: barefoot height, wingspan, weight), not the default mannequin. Shared body first
 (they measured identically), then the body splits into two different "brains", then a side-by-side scorecard.
 
+Re-verified Dec 9, 2026 (scheduled run): B-Ref advanced page (revised 09-Dec-2026 05:05 UTC) shows Amen 22 G /
+Ausar 21 G (unchanged, no new games), PER 19.1/18.5, TS% .626/.578, WS/48 .176/.174, BPM 2.1/4.4, DBPM 0.0/3.7; B-Ref
+per-game page: Amen 16.7/6.7/3.2, .578 FG, 1.0 STL, 0.6 BLK; Ausar 11.1/8.2/5.7, 1.5 STL, 1.1 BLK; NBA.com player pages
+agree (Amen 16.7/6.7/3.2 #1; Ausar 11.1/8.2/5.7 #9). StatMuse (Dec 8) agrees on SPG/BPG/FG%/TS%.
+
 Sources checked Dec 8, 2026:
   * 2023 Combine (identical in both): NBADraft.net player pages (Amen: 6'5.75" barefoot, 8'7.5" reach, 214.2 lb,
     7'0" wingspan; Ausar: 6'5.75", 8'8" reach, 218.2 lb, 7'0"); Bleacher Report final scouting report (same height,
@@ -25,7 +30,7 @@ Photos: Wikimedia Commons, Pikraken, CC BY 4.0 (cached in assets/photos/, faces 
 """
 from app.providers import wiki_stats
 
-THRU = "Dec 7, 2026"
+THRU = "Dec 8, 2026"
 AMEN, AUSAR = "Amen Thompson", "Ausar Thompson"
 MAX_SECONDS = 90
 
@@ -35,7 +40,7 @@ def P(sid, name, url, team, rows, title):
     st = {"player": name, "team": team,
           "rows": [{"season": s, "team": team, **stats, "champion": False, "led_league": {}} for s, stats in rows],
           "career": None, "url": url, "revid": None, "permalink": url}
-    src = wiki_stats.as_source(st, sid, "2026-12-08")
+    src = wiki_stats.as_source(st, sid, "2026-12-09")
     src["title"] = title
     return src
 
@@ -44,13 +49,13 @@ SRC = [
     P("P1", AMEN, "https://www.basketball-reference.com/players/t/thompam01.html", "Rockets",
       [("2026–27", {"G": 22, "PPG": 16.7, "RPG": 6.7, "APG": 3.2, "FG%": 57.8, "SPG": 1.0, "BPG": 0.6,
                     "TS%": 62.6, "PER": 19.1, "BPM": 2.1, "DBPM": 0.0, "WS/48": 0.176})],
-      "Amen Thompson — Basketball-Reference (revised Dec 8, 2026) + StatMuse: 2026-27 so far 22 G, 16.7 PPG, "
+      "Amen Thompson — Basketball-Reference (per-game revised Dec 8, advanced revised Dec 9, 2026) + NBA.com: 2026-27 so far 22 G, 16.7 PPG, "
       "6.7 RPG, 3.2 APG, 57.8 FG%, 1.0 SPG, 0.6 BPG, 62.6 TS%; B-Ref advanced: PER 19.1, BPM 2.1, DBPM 0.0, "
       "WS/48 .176"),
     P("P2", AUSAR, "https://www.basketball-reference.com/players/t/thompau01.html", "Pistons",
       [("2026–27", {"G": 21, "PPG": 11.1, "RPG": 8.2, "APG": 5.7, "SPG": 1.5, "BPG": 1.1, "TS%": 57.8,
                     "PER": 18.5, "BPM": 4.4, "DBPM": 3.7, "WS/48": 0.174})],
-      "Ausar Thompson — Basketball-Reference (revised Dec 8, 2026) + StatMuse: 2026-27 so far 21 G, 11.1 PPG, "
+      "Ausar Thompson — Basketball-Reference (per-game revised Dec 8, advanced revised Dec 9, 2026) + NBA.com: 2026-27 so far 21 G, 11.1 PPG, "
       "8.2 RPG, 5.7 APG, 1.5 SPG, 1.1 BPG, 57.8 TS%; B-Ref advanced: PER 18.5, BPM 4.4, DBPM 3.7, WS/48 .174"),
     {"id": "M1", "url": "https://www.nbadraft.net/?p=1248448", "cited": True, "tier": 2,
      "title": "NBADraft.net: Amen Thompson at the 2023 NBA Draft Combine",
@@ -103,7 +108,7 @@ SCRIPT = {
          "narration": "Two NBA players with the exact same body. Same height, same wingspan, totally different games! "
                       "So how do you build the Thompson twins?",
          "visual": {"type": "stickman", "camera": "none", "kicker": "How to build · special edition",
-                    "text": "SAME BODY. DIFFERENT GAME?",
+                    "text": "SAME BODY. NEW GAME?",
                     "chart": {"player": "Thompson Twins", "team": "", "action": "dunk", "no_photo": True, "model": "athlete", "skin": SKIN,
                               "dynamic": True, "title_from": 0.25, "body": BODY_AMEN}},
          "claims": [c("Amen and Ausar Thompson measured the same barefoot height (6'5.75\") and wingspan (7'0\") "
@@ -122,11 +127,11 @@ SCRIPT = {
         step(4, "head", "Amen: the scorer", f"16.7 PPG · 57.8 FG% · 2026–27 so far", "shoot",
              "So the bodies match. But the brains? Different. Amen is the scorer: 16.7 points a game "
              "on 57.8 percent shooting. He's cooking!",
-             [c("Amen Thompson is averaging 16.7 points per game on 57.8% shooting in 2026-27 through Dec 7", "P1")],
+             [c("Amen Thompson is averaging 16.7 points per game on 57.8% shooting in 2026-27 through Dec 8", "P1")],
              player=AMEN, team="Rockets", body=BODY_AMEN, kicker="Houston Rockets", sfx="riser", no_photo=False),
         step(4, "head", "Ausar: the glue guy", f"8.2 RPG · 5.7 APG · 2026–27 so far", "celebrate",
              "And Ausar? The glue guy: 8.2 rebounds and 5.7 assists a night. He does everything!",
-             [c("Ausar Thompson is averaging 8.2 rebounds and 5.7 assists per game in 2026-27 through Dec 7", "P2")],
+             [c("Ausar Thompson is averaging 8.2 rebounds and 5.7 assists per game in 2026-27 through Dec 8", "P2")],
              player=AUSAR, team="Pistons", body=BODY_AUSAR, kicker="Detroit Pistons", sfx="riser", no_photo=False),
         {"section": "build", "sfx": "whoosh",
          "narration": "Side by side, Amen wins the scoring. Ausar wins the boards and the assists.",
@@ -176,7 +181,7 @@ META = {
                     "2023 NBA Draft Combine (Amen 214.2 lb, Ausar 218.2 lb). But this season Amen scores (16.7 PPG, "
                     "57.8 FG%, 62.6 TS%) while Ausar does the dirty work (8.2 RPG, 5.7 APG, 1.5 SPG, 1.1 BPG, 4.4 BPM). Which twin are you building your "
                     "team around? Amen or Ausar? 👇\n\n"
-                    f"Stats: Basketball-Reference, StatMuse, through {THRU}. Combine: NBADraft.net, Bleacher Report."
+                    f"Stats: Basketball-Reference, NBA.com, StatMuse, through {THRU}. Combine: NBADraft.net, Bleacher Report."
                     "\n\n#NBA #AmenThompson #AusarThompson #Rockets #Pistons #Shorts"),
     "tags": ["Amen Thompson", "Ausar Thompson", "Thompson twins", "Rockets", "Pistons", "NBA", "NBA stats",
              "how to build"],
