@@ -189,7 +189,7 @@ function townSet(opts = {}) { opts.night = opts.night || false;
     TICK.push(() => sunD.lookAt(camera.position));
   }
   // traffic on the road
-  for (let i = 0; i < 3; i++) { const cr = car(0, i % 2 ? -6.0 : -8.0, ['#3a7bd5', '#ffd23f', '#3fd17a'][i]); cr.scale.setScalar(0.85);
+  if (!opts.noTraffic) for (let i = 0; i < 3; i++) { const cr = car(0, i % 2 ? -6.0 : -8.0, ['#3a7bd5', '#ffd23f', '#3fd17a'][i]); cr.scale.setScalar(0.85);
     const dir = i % 2 ? 1 : -1, x0 = -30 + i * 22;
     if (opts.snow || opts.night) cr.traverse((o) => { if (o.isMesh) o.material = o.material.clone(); });
     TICK.push((t) => { cr.position.x = (((x0 + dir * t * 6) % 70) + 105) % 70 - 35; cr.rotation.y = dir > 0 ? 0 : Math.PI; }); }
@@ -617,7 +617,7 @@ if (BEAT === 'hook') {
     pose(k, { ...idle(t), z: 0.6, hx: lerp(0, -0.7, u), aR: [-0.9, -0.5], eR: -1.6, aL: [0, 0.12] }); crowdJump(t, t > DUR * 0.62 ? 0.8 : 0.1); setScore(...(X.sb || ['FOREVER', '8 & 24'])); };
 } else if (BEAT === 'sunset') {
   // quiet tribute: empty outdoor court at golden hour, a ball at center court. No characters, no jokes.
-  timeOfDay('sunset'); townSet({ night: false });
+  timeOfDay('sunset'); townSet({ night: false, noTraffic: true });
   const court = new THREE.Mesh(new THREE.PlaneGeometry(12, 8), mat(TEAM[0], 0.8)); court.rotation.x = -Math.PI / 2; court.position.set(1.5, 0.02, 1); court.receiveShadow = true; scene.add(court);
   const ring = new THREE.Mesh(new THREE.RingGeometry(1.0, 1.08, 48), new THREE.MeshBasicMaterial({ color: TEAM[1] })); ring.rotation.x = -Math.PI / 2; ring.position.set(1.5, 0.03, 1); scene.add(ring);
   const steel = mat('#5f6b7a', 0.4); const pole = box(0.22, 3.6, 0.22, steel, 0.04); pole.position.set(HOOP.x + 1.4, 1.8, 1); scene.add(pole);
