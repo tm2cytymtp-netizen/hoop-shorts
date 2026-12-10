@@ -1,11 +1,13 @@
 """THURSDAY Dec 10, 2026 (prepared episode, replaces that day's format; moved from Dec 9 by the owner): "Can the Kings beat a dying ant?"
 
 Owner request Dec 8 (inspired by FOOTY LEAKED's "Can Man United Win Against a Dying Ant?"). 3D comedy: a dying ant
-on its back vs faceless, generic Kings players (no real players shown); the ant wins 2-0.
+on its back vs faceless, generic Kings players (no real players shown); the ant wins 6-0 over FOUR QUARTERS
+(owner request Dec 9: longer, 4 quarters, more plays, very funny). APPROVED LONGER SPECIAL: MAX_SECONDS = 90.
 The Dec 10 run MUST re-fetch the Kings' record (KINGS_W / KINGS_L) from the B-Ref standings page in the task
 prompt; the narration and on-screen record update automatically. If the Kings are no longer last in the West,
 change the "dead last in the West" line to their actual rank. The drought fact is historical (16 seasons, 2007-2022).
 """
+MAX_SECONDS = 90
 KINGS_W, KINGS_L = 2, 19          # Basketball-Reference standings, fetched Dec 7-8, 2026
 WEST_RANK = 15                    # 15 = last in the West
 REC = f"{KINGS_W}–{KINGS_L}"
@@ -33,20 +35,33 @@ SCRIPT = {
     "style_bible": {"art_direction": "", "characters": [], "locations": []},
     "scenes": [
         {"section": "hook", "sfx": "boom",
-         "narration": "Can the Sacramento Kings beat a dying ant? We had to find out.",
+         "narration": "Can the Sacramento Kings beat a dying ant? We played all four quarters.",
          "visual": {"type": "hype_text", "camera": "none", "kicker": "Science experiment",
                     "text": "CAN THE KINGS BEAT A DYING ANT?", "chart": {}},
          "claims": []},
         {"section": "setup", "sfx": "whoosh",
-         "narration": f"The Kings are {KINGS_W} and {KINGS_L}, {RANK_LINE}. Their opponent? An ant. A dying one. On life support.",
+         "narration": f"The Kings are {KINGS_W} and {KINGS_L}, {RANK_LINE}. Their opponent? An ant. A dying one. Bro is on life support.",
          "visual": {"type": "ant3d", "camera": "none", "chart": {"beat": "intro", "record": REC}},
          "claims": [c(f"Sacramento Kings 2026-27 record {KINGS_W}-{KINGS_L}, rank {WEST_RANK} in the West", "S1")]},
-        {"section": "play", "sfx": "whoosh",
-         "narration": "Kings ball. Wide-open dunk. Clank. The ant, with its last breath, flicks it full court. Bucket. No cap.",
+        {"section": "q1", "sfx": "whoosh",
+         "narration": "First quarter. Wide open dunk. Clank. The ant flicks it full court with its last breath. Bucket. No cap.",
          "visual": {"type": "ant3d", "camera": "none", "chart": {"beat": "play", "record": REC}},
          "claims": []},
+        {"section": "q2", "sfx": "whoosh",
+         "narration": "Second quarter. Three on zero fast break. He passes it off his own teammate's head. Now there's two of them on the floor. The ant? Off the glass.",
+         "visual": {"type": "ant3d", "camera": "none", "chart": {"beat": "q2", "record": REC}},
+         "claims": []},
+        {"section": "half", "sfx": "pop",
+         "narration": "Halftime. The ant is shooting a hundred percent. With no hands.",
+         "visual": {"type": "hype_text", "camera": "none", "kicker": "Halftime · Kings 0 · Ant 4",
+                    "text": "THE ANT IS COOKING", "chart": {}},
+         "claims": []},
+        {"section": "q3", "sfx": "whoosh",
+         "narration": "Third quarter. Free throw. He shoots it straight up, and it lands on his own head. The ant coughs. Swish. Bro is cooked.",
+         "visual": {"type": "ant3d", "camera": "none", "chart": {"beat": "q3", "record": REC}},
+         "claims": []},
         {"section": "final", "sfx": "whoosh",
-         "narration": "Kings airball at the buzzer. Final score: ant two, Kings zero. It wasn't even close.",
+         "narration": "Fourth quarter, down six. Buzzer beater. Airball. Final: ant six, Kings zero. It wasn't even close.",
          "visual": {"type": "ant3d", "camera": "none", "chart": {"beat": "final", "record": REC}},
          "claims": []},
         {"section": "fact", "sfx": "pop",
@@ -67,7 +82,7 @@ FORMAT = "hypothetical"
 PLAYERS = []
 META = {
     "title": "Can the Kings Beat a Dying Ant? 🐜🏀",
-    "description": (f"Science experiment: the {REC} Sacramento Kings vs a dying ant. It did not go well for Sacramento. "
+    "description": (f"Science experiment: the {REC} Sacramento Kings vs a dying ant, all four quarters. It did not go well for Sacramento. "
                     "(Animated parody, generic players.) Plus: the longest playoff drought in NBA history, 16 seasons "
                     "(2007-2022). Who should the ant play next? 👇\n\n"
                     "Stats: Basketball-Reference, ESPN.\n\n#NBA #Kings #SacramentoKings #NBAMemes #Shorts"),

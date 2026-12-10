@@ -83,7 +83,7 @@ DEFAULTS: dict = {
         "label_ai_visuals": False,
         "show_data_footer": False,     # source line at the bottom of charts (sources are always in the description)     # cartoon memes are obviously stylised; disclosure goes in the description
         "burn_subtitles": False,       # captions are always uploaded as a track; burn-in optional
-        "music_volume_db": -20,
+        "music_volume_db": -24,
         "transition": "fade",
         "transition_s": 0.0,           # 0 = hard cuts with sound-effect hits (Shorts style)
         "dynamic_bg": True,            # animated broadcast-style backgrounds behind charts

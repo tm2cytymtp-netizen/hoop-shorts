@@ -168,7 +168,9 @@ Sunday is the flashiest video of the week: 7–9 scenes, mostly motion charts, a
   anything surprising against a second source.
 * Season stats are live: label them "through <date>" and say "so far" when the season is in progress.
 * No fabricated quotes, no predictions stated as fact, no rumours as fact.
-* No NBA game footage, broadcast clips, logos, or music (copyright, Content ID strikes). No AI images or
+* No NBA game footage, broadcast clips, logos, or copyrighted music (copyright, Content ID strikes). The ONLY music
+  allowed is a public-domain recording of a public-domain piece listed in `assets/music/library.json` (see
+  "Background music" below). No AI images or
   likenesses of real players. Player visuals = team-colour badges (or Wikimedia Commons photos with
   attribution if that domain is reachable). No impersonating real broadcasters.
 
@@ -216,3 +218,17 @@ Verify `https://raw.githubusercontent.com/tm2cytymtp-netizen/hoop-shorts/main/fe
 ## 7. If anything fails
 Do **not** publish. Tell the owner in one or two sentences what failed and why (failed check, a number
 you couldn't verify, render error). A skipped day is better than a wrong stat.
+
+
+### Background music (owner request, from 2026-12-09)
+Every video gets a quiet piano bed under the narration (e.g. Chopin's Nocturne Op. 9 No. 2). Rules:
+* Only recordings that are themselves public domain / CC0 (e.g. Musopen releases) go in `assets/music/`, each with a
+  `library.json` entry (`commercial_use: true`, license, license_url, title, artist, moods). Never a commercial
+  recording, even of a public-domain piece: the recording has its own copyright.
+* The pipeline mixes it at `music_volume_db` (-24 dB) and ducks it under the voice automatically
+  (sidechain), and adds the credit to the description. If the library is empty it renders without music.
+
+### Camera + motion (owner request, from 2026-12-09)
+More movement and more dynamic camera angles in every 3D scene: always set `chart.dynamic: true` on stickman
+scenes. The ant comedy page (3d/ant.js) has a built-in cinematic layer (orbit drift, handheld wobble, impact shake,
+dutch tilt and FOV punch on bonks/swishes) and idle players that never stand still.

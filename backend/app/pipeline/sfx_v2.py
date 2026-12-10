@@ -212,7 +212,25 @@ def ooh(d=1.8):
     return np.stack([x * 0.9 + np.roll(x, 300) * 0.1, np.roll(x, 600) * 0.9 + x * 0.1], 1)
 
 
-SOUNDS = {f.__name__: f for f in (whoosh, boom, riser, ding, pop, bounce, rim, swish, crowd, scratch, airhorn, tick, squeak, thud, ooh)}
+def bonk(d=0.6):
+    """Cartoon head bonk: hollow knock + a little falling 'boing'."""
+    t = _t(d)
+    knock = np.sin(2 * np.pi * np.cumsum(520 * np.exp(-25 * t) + 260) / SR) * np.exp(-30 * t)
+    boing = np.sin(2 * np.pi * np.cumsum(420 - 180 * np.clip(t / d, 0, 1) + 30 * np.sin(2 * np.pi * 18 * t)) / SR) * np.exp(-6 * t) * 0.45
+    return _reverb(knock + boing + _bandpass(_noise(d), 1500, 5000) * np.exp(-150 * t) * 0.4, 0.25, 0.15)
+
+
+def cough(d=0.55):
+    """Tiny raspy cough (the ant)."""
+    t = _t(d)
+    x = np.zeros(len(t))
+    for t0 in (0.0, 0.22):
+        k = np.clip(t - t0, 0, None)
+        x += _bandpass(_noise(d, "pink"), 700, 3500) * (t >= t0) * np.minimum(1, k / 0.01) * np.exp(-18 * k)
+    return _reverb(x * 0.9, 0.2, 0.12)
+
+
+SOUNDS = {f.__name__: f for f in (whoosh, boom, riser, ding, pop, bounce, rim, swish, crowd, scratch, airhorn, tick, squeak, thud, ooh, bonk, cough)}
 
 
 def build(dest: Path) -> list[str]:
