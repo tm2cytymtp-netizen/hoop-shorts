@@ -28,7 +28,9 @@ def pick_music(mood: str, seed: int) -> dict | None:
     items = _load("music")
     if not items:
         return None
-    match = [i for i in items if mood in (i.get("moods") or [])] or items
+    own = [i for i in items if "generated/" not in i["file"]]   # owner's tracks (Chopin, 2026-12-10) beat the generated fallback
+    pool = own or items
+    match = [i for i in pool if mood in (i.get("moods") or [])] or pool
     return random.Random(seed).choice(match)
 
 

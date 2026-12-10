@@ -1,13 +1,12 @@
 [
   {
-    "_comment": "EXAMPLE ENTRY — replace with tracks you hold a commercial licence for, then delete this comment line. Only entries with commercial_use=true and a licence are ever used.",
-    "file": "example-epic-theme.mp3",
-    "title": "Example Epic Theme",
-    "artist": "Composer Name",
-    "license": "Epidemic Sound subscription licence (or: YouTube Audio Library — no attribution required)",
-    "license_url": "https://...",
-    "attribution": "",
+    "file": "chopin-nocturne-op9-no2.mp3",
+    "title": "Nocturne in E-flat major, Op. 9 No. 2",
+    "artist": "Frédéric Chopin",
+    "license": "Public-domain composition (1832); open-source recording supplied by the channel owner (2026-12-10)",
+    "license_url": "",
+    "attribution": "Music: Chopin, Nocturne Op. 9 No. 2",
     "commercial_use": true,
-    "moods": ["epic", "triumphant"]
+    "moods": ["epic", "triumphant", "hype", "funny", "chill", "dramatic", "suspense", "emotional", "storyline"]
   }
 ]
