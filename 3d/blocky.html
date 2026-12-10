@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+@font-face { font-family: Anton; src: url(Anton-Regular.ttf); } @font-face { font-family: DVB; src: url(DejaVuSans-Bold.ttf); }
+html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #8fd0ff; } canvas { display: block; }
+#ui { position: absolute; inset: 0; pointer-events: none; }
+#kicker { position: absolute; left: 0; width: 1080px; top: 150px; text-align: center; }
+#kicker span { display: inline-block; background: #ffd23f; color: #1b1b28; font: 38px DVB; padding: 12px 26px; border-radius: 14px;
+  box-shadow: 0 6px 0 #b8901a; transform: rotate(-1.5deg); }
+#title { position: absolute; left: 40px; width: 1000px; top: 250px; text-align: center; font: 122px/1.0 Anton; color: #fff;
+  -webkit-text-stroke: 10px #1b1b28; paint-order: stroke fill; text-shadow: 0 10px 0 rgba(0,0,0,0.35); opacity: 0; }
+#pop { position: absolute; left: 0; width: 1080px; top: 640px; text-align: center; font: 210px Anton; color: #ffd23f;
+  -webkit-text-stroke: 12px #1b1b28; paint-order: stroke fill; opacity: 0; }
+</style></head><body>
+<div id="ui"><div id="kicker"></div><div id="title"></div><div id="pop"></div></div>
+<script type="importmap">{"imports": {"three": "./node_modules/three/build/three.module.js", "three/addons/": "./node_modules/three/examples/jsm/"}}</script>
+<script type="module" src="blocky.js"></script>
+</body></html>

@@ -1,17 +1,39 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><style>
 @font-face { font-family: Anton; src: url(Anton-Regular.ttf); } @font-face { font-family: DVB; src: url(DejaVuSans-Bold.ttf); }
-html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #05070d; } canvas { display: block; }
-#ui { position: absolute; inset: 0; pointer-events: none; }
-#score { position: absolute; left: 50%; top: 110px; transform: translateX(-50%); background: rgba(8,10,18,0.85); color: #e8ecf0;
-  font: 46px Anton; letter-spacing: 2px; padding: 14px 40px; border-radius: 18px; border: 4px solid #5a2d81; white-space: nowrap; }
-#score b { color: #f5c542; font-weight: normal; }
-#kicker { position: absolute; left: 0; width: 1080px; top: 214px; text-align: center; font: 38px DVB; color: #c4ced4;
-  -webkit-text-stroke: 3px #000; paint-order: stroke fill; }
-#big { position: absolute; left: 0; width: 1080px; top: 300px; text-align: center; font: 130px Anton; color: #f5c542;
-  -webkit-text-stroke: 7px #000; paint-order: stroke fill; opacity: 0; }
+@font-face { font-family: Pix; src: url(PressStart2P.woff2); }
+html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #4aa3ff; } canvas { display: block; }
+#ui { position: absolute; inset: 0; pointer-events: none; font-family: Pix; }
+/* retro game HUD: scoreboard (left) + ant HP (right) */
+#hud { position: absolute; left: 34px; top: 96px; background: #0d1530; border: 5px solid #e9eef8; box-shadow: 0 0 0 5px #0d1530;
+  color: #fff; font-size: 24px; padding: 14px 16px; white-space: nowrap; display: flex; align-items: center; gap: 12px; }
+#hud .badge { background: #5a2d81; color: #fff; padding: 5px 7px; border: 3px solid #c4ced4; font-size: 18px; }
+#hud b { color: #ffd23f; font-weight: normal; } #hud #clk { color: #9fd7ff; font-size: 20px; }
+#hp { position: absolute; right: 34px; top: 96px; background: #2a1406; border: 5px solid #ffd23f; box-shadow: 0 0 0 5px #2a1406;
+  color: #fff; font-size: 20px; padding: 12px 14px; width: 260px; }
+#hp .row { display: flex; justify-content: space-between; } #hp small { color: #ffd23f; font-size: 18px; }
+#hp .bar { margin-top: 10px; height: 22px; border: 4px solid #fff; background: #4b1b10; position: relative; }
+#hp .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: #ff3b30; width: 1%; }
+#hp #hpv { color: #ff6b5e; }
+#kicker { position: absolute; left: 0; width: 1080px; top: 236px; text-align: center; font-size: 28px; color: #ffd23f;
+  text-shadow: 4px 4px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000; }
+#big { position: absolute; left: 0; width: 1080px; top: 330px; text-align: center; font: 150px Anton; color: #fff; letter-spacing: 4px;
+  -webkit-text-stroke: 12px #d7262e; paint-order: stroke fill; text-shadow: 0 14px 0 #7a0f15, 0 22px 30px rgba(0,0,0,0.45); opacity: 0;
+  transform-origin: 50% 50%; }
+#card { position: absolute; left: 90px; width: 900px; top: 330px; background: rgba(13,21,48,0.92); border: 5px solid #e9eef8;
+  padding: 26px 0 18px; text-align: center; opacity: 0; }
+#card .v { color: #fff; font-size: 54px; margin-top: 18px; } #card canvas { display: inline-block; }
+.tag { position: absolute; transform: translate(-50%, -100%); background: #0d1530; color: #ffd23f; border: 3px solid #e9eef8;
+  font-size: 20px; padding: 7px 10px; white-space: nowrap; opacity: 0; }
+.tag:after { content: ''; position: absolute; left: 50%; bottom: -16px; margin-left: -9px; border: 9px solid transparent; border-top-color: #e9eef8; }
 </style></head><body>
-<div id="ui"><div id="score"></div><div id="kicker"></div><div id="big"></div></div>
+<div id="ui">
+  <div id="hud"><span class="badge">SAC</span><span>SAC <b id="sk">0</b>-<b id="sa">0</b> ANT</span><span id="clk"></span></div>
+  <div id="hp"><div class="row"><span>ANT <small>HP</small></span><span id="hpv">1%</span></div><div class="bar"><i id="hpf"></i></div></div>
+  <div id="kicker"></div><div id="big"></div>
+  <div id="card"><canvas id="cardc" width="820" height="150"></canvas><div class="v" id="cardv">3 v 1</div></div>
+  <div class="tag" id="tagAnt">ANT</div><div class="tag" id="tagK">SAC</div>
+</div>
 <script type="importmap">{"imports": {"three": "./node_modules/three/build/three.module.js", "three/addons/": "./node_modules/three/examples/jsm/"}}</script>
 <script type="module" src="ant.js"></script>
 </body></html>

@@ -459,6 +459,14 @@ def _render_chart_inner(sc, bib, dur, out, fps, reveal_state, photos, charts, v,
         except Exception as e:                                   # noqa: BLE001
             print(f"Scene {sc.idx}: 3D unavailable ({str(e)[:300]}); using 2D", flush=True)
             stickman.render_stickman(sspec, dur, out, fps)
+    elif t == "blocky3d":
+        from . import stickman3d
+        nm = c.get("player", "")
+        stickman3d.render_blocky3d({"beat": c.get("beat", "hook"), "player": nm, "team": c.get("team", ""),
+                                    "photo": None if c.get("no_photo") else photos.get(nm), "number": c.get("number"),
+                                    "skin": c.get("skin"), "kicker": v.get("kicker", ""), "text": v.get("text", ""),
+                                    "extra": c.get("extra")}, dur, out, fps)
+        print(f"Scene {sc.idx}: 3D blocky render", flush=True)
     elif t == "ant3d":
         from . import stickman3d
         stickman3d.render_ant3d({"beat": c.get("beat", "intro"), "record": c.get("record", "")}, dur, out, fps)

@@ -197,3 +197,39 @@ def render_ant3d(spec: dict, duration: float, out: Path, fps: int = 30) -> Path:
     if r.returncode != 0 or not Path(out).exists() or Path(out).stat().st_size < 10000:
         raise RuntimeError("3D ant render failed: " + (r.stderr or r.stdout)[-800:])
     return Path(out)
+
+
+def render_blocky3d(spec: dict, duration: float, out: Path, fps: int = 30) -> Path:
+    """Blocky toy-figure story scenes ("In This Town" style, owner request 2026-12-09), scripted in 3d/blocky.js.
+    spec: beat, player, photo, team, number, skin, kicker, text."""
+    ensure_three()
+    if not available():
+        raise RuntimeError("3D renderer unavailable (Chrome or three.js missing)")
+    job = Path(out).with_suffix(".3d")
+    job.mkdir(parents=True, exist_ok=True)
+    team = team_colors(spec.get("team", ""))
+    ring = team[1] if sum(team[1]) > 220 else (team[0] if sum(team[0]) > 220 else GOLD)
+    if spec.get("photo"):
+        disc = _photo_disc(spec["photo"], 440, ring)
+    else:
+        from PIL import Image, ImageDraw
+        from .procedural import font
+        disc = Image.new("RGBA", (560, 560), (0, 0, 0, 0))
+        dd = ImageDraw.Draw(disc)
+        dd.ellipse([60, 60, 500, 500], fill=tuple(team[0]), outline=tuple(team[1]), width=16)
+        ini = "".join(w[0] for w in spec.get("player", "?").split()[:2]).upper()
+        dd.text((280, 280), ini, font=font("Anton-Regular.ttf", 200), anchor="mm", fill=(245, 245, 250))
+    disc.save(job / "face_disc.png")
+    hexc = lambda c: "#%02x%02x%02x" % tuple(c[:3])
+    data = {"beat": spec.get("beat", "hook"), "dur": duration, "team": [hexc(team[0]), hexc(team[1])],
+            "team_name": spec.get("team", ""), "number": spec.get("number"), "skin": spec.get("skin") or "#4a2c1e",
+            "kicker": spec.get("kicker", ""), "text": spec.get("text", ""), "extra": spec.get("extra") or {}}
+    (job / "data.json").write_text(json.dumps(data))
+    ev = Path(out).with_suffix(".sfx.json")
+    cmd = [sys.executable, str(D3 / "capture.py"), str(out), str(duration), "--page", "blocky.html",
+           "--job", str(job.resolve()), "--events", str(ev)]
+    r = subprocess.run(cmd, capture_output=True, text=True, timeout=2400)
+    if r.returncode != 0 or not Path(out).exists() or Path(out).stat().st_size < 10000:
+        raise RuntimeError("3D blocky render failed: " + (r.stderr or r.stdout)[-800:])
+    shutil.rmtree(job, ignore_errors=True)
+    return Path(out)

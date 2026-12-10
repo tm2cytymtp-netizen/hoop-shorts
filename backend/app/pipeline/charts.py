@@ -15,7 +15,7 @@ from .procedural import ease, font, window
 W, H = 1080, 1920
 # every data-chart visual type (rendered straight to video by visuals.render_procedural)
 CHART_TYPES = ("season_bars", "line_compare", "big_number", "leaderboard", "comeback_card", "slope",
-               "head_to_head", "tally", "hype_text", "all_time_rank", "stickman", "shot_chart", "ant3d")
+               "head_to_head", "tally", "hype_text", "all_time_rank", "stickman", "shot_chart", "ant3d", "blocky3d")
 BG = (11, 14, 24)
 GRID = (36, 42, 60)
 BAR = (70, 110, 220)
