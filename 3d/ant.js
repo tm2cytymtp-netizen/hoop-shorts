@@ -426,6 +426,7 @@ function poseRig(R, fr) {
     R.bobV.multiplyScalar(0.82).sub(R.bob.clone().multiplyScalar(0.2)).sub(acc.multiplyScalar(30));
     R.bob.add(R.bobV.clone().multiplyScalar(0.033)); R.bob.clampLength(0, 0.1);
   }
+  out.neckPos = neck.clone(); out.upDir = up.clone().normalize();
   out.headPos = neck.clone().add(up.multiplyScalar(0.3)).add(new THREE.Vector3(R.bob.x, R.bob.y, 0.05));
   out.sh = wp(B[near + 'Arm']);
   return out;
@@ -542,7 +543,8 @@ const kHeads = [0x5a3a28, 0x8a5a3c, 0xc99a74].map((skin) => {
   hair.scale.copy(head.scale); hair.rotation.x = -0.25;
   const band = new THREE.Mesh(new THREE.TorusGeometry(0.142, 0.018, 8, 28), new THREE.MeshToonMaterial({ color: 0x5a2d81, gradientMap: TOON_RAMP }));
   band.rotation.x = Math.PI / 2 - 0.25; band.position.y = 0.05;
-  g.add(head, hair, band); scene.add(g); return g; });
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.16, 14), new THREE.MeshToonMaterial({ color: skin, gradientMap: TOON_RAMP })); neck.position.y = -0.14;
+  g.add(head, hair, band, neck); scene.add(g); return g; });
 
 // 2D frame builder in the same px space the rig expects (x right, y down, FY = floor)
 function frame(px, py, lean, f, hn, hf, fn, ff) {
@@ -765,7 +767,9 @@ window.renderAt = (t) => {
   const scored = B.swish != null ? t - B.swish : B.flip != null ? t - B.flip : -1;
   if (scored > 0.15) K.forEach((fr) => { if (!fr.st) return; const j = Math.sin(t * 9 + fr.p[0]) * 8;
     fr.hn = [fr.sh[0] + 30 * fr.f, fr.sh[1] - 150 + j]; fr.hf = [fr.sh[0] - 10 * fr.f, fr.sh[1] - 145 - j]; });
-  K.forEach((fr, i) => { const o = poseRig(kings[i], fr); kHeads[i].position.copy(o.headPos).add(new THREE.Vector3(0, -0.06, -0.05)); kHeads[i].rotation.set(0, fr.f > 0 ? 0.25 : -0.25, Math.atan2(kings[i].bob.x, 1) * -2); });
+  K.forEach((fr, i) => { const o = poseRig(kings[i], fr); // seated on the neck (no bobblehead float), tilted with the spine
+    kHeads[i].position.copy(o.neckPos).addScaledVector(o.upDir, 0.19);
+    kHeads[i].quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), o.upDir).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, fr.f > 0 ? 0.25 : -0.25, 0))); });
   if (ball) { ballM.position.set(ball.x, Math.max(0.12, ball.y), 0.05); ballM.rotation.z = -t * 8; }
   ui.sk.textContent = '0'; ui.sa.textContent = String(scoreA);
   ui.clk.textContent = BEAT === 'intro' ? 'PRE' : `${QLAB} ${fmtClock(Math.max(0, CLOCK0 - (BEAT === 'final' ? t * (CLOCK0 / Math.max(0.1, B.buzz)) : t)))}`;
