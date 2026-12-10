@@ -164,7 +164,8 @@ META = {
     "description": ("Kawhi Leonard's whole life, one age at a time: the car wash in Compton, losing his dad at 16, "
                     "San Diego State, the draft-night trade, Finals MVP at 22, the four-bounce Game 7 buzzer-beater, "
                     "two Finals MVPs with two teams, and his return to Toronto. Top 25 all-time or nah? 👇\n\n"
-                    "Sources: Basketball-Reference, ESPN, NBA.com, AP, LA Times (via KSAT), NBC Los Angeles, ABC7.\n\n"
+                    "Sources: Basketball-Reference, ESPN, NBA.com, AP, LA Times (via KSAT), NBC Los Angeles, ABC7.\n"
+                    "Music: Frédéric Chopin, Nocturne Op. 9 No. 2.\n\n"
                     "#NBA #KawhiLeonard #Raptors #Shorts"),
     "tags": ["Kawhi Leonard", "Raptors", "Spurs", "NBA", "NBA history", "Finals MVP", "Kawhi story"],
 }
