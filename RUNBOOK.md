@@ -225,10 +225,14 @@ Every video gets a quiet piano bed under the narration (e.g. Chopin's Nocturne O
 * Only recordings that are themselves public domain / CC0 (e.g. Musopen releases) go in `assets/music/`, each with a
   `library.json` entry (`commercial_use: true`, license, license_url, title, artist, moods). Never a commercial
   recording, even of a public-domain piece: the recording has its own copyright.
-* The pipeline mixes it at `music_volume_db` (-24 dB) and ducks it under the voice automatically
+* The pipeline mixes it at `music_volume_db` (-16 dB, owner asked for slightly louder on 2026-12-10) and ducks it under the voice automatically
   (sidechain), and adds the credit to the description. If the library is empty it renders without music.
 
 ### Camera + motion (owner request, from 2026-12-09)
 More movement and more dynamic camera angles in every 3D scene: always set `chart.dynamic: true` on stickman
 scenes. The ant comedy page (3d/ant.js) has a built-in cinematic layer (orbit drift, handheld wobble, impact shake,
 dutch tilt and FOV punch on bonks/swishes) and idle players that never stand still.
+
+
+### Scrapped (owner, 2026-12-10)
+The "Kings vs a dying ant" special is scrapped: do not post it (kept only in daily/episodes/drafts/scrapped/).

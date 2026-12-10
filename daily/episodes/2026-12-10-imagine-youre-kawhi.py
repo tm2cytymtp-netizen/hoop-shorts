@@ -1,9 +1,10 @@
-"""FRIDAY Dec 11, 2026 (prepared episode, replaces that day's star build): "Imagine you're Kawhi Leonard".
+"""THURSDAY Dec 10, 2026 (owner: "lets post the kawhi one today"; replaces the scrapped Kings-vs-ant special): "Imagine you're Kawhi Leonard".
+Owner approved the rendered sample as-is ("it looks amazing"): keep the script, scenes and length (78 s, MAX_SECONDS 90).
 
 Owner request Dec 9, 2026: "imagine you were this age" life story, Kawhi's whole life, very informative, lots of
 scenes and 3D models, more movement + dynamic camera angles. APPROVED LONGER SPECIAL: MAX_SECONDS = 90.
 Keep the age-16 scenes calm and respectful (no slang, no jokes, no boom sfx); slang is fine elsewhere.
-Everything here is historical except the "now" line: the Dec 11 run should re-check that Kawhi is still on the
+Everything here is historical except the "now" line: today's run should re-check that Kawhi is still on the
 Raptors (B-Ref player page) and keep the "back in Toronto" line only if so. Jersey numbers: #2 (Spurs, Raptors;
 B-Ref + Getty captions), #15 at San Diego State (Getty captions via Bleacher Report).
 
