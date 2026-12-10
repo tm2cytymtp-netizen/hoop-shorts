@@ -177,7 +177,7 @@ function townSet(opts = {}) { opts.night = opts.night || false;
   const walk = new THREE.Mesh(new THREE.PlaneGeometry(160, 3), mat(opts.snow ? '#f6f9ff' : '#c9c3b5', 0.9)); walk.rotation.x = -Math.PI / 2; walk.position.set(0, 0.015, -3.2); scene.add(walk);
   const pal = opts.snow ? [['#b0413e', '#2d2f3a'], ['#3d5a80', '#2d2f3a'], ['#e0c097', '#5a3d2b']] : [['#ffb3c1', '#7a3e48'], ['#a0d8ef', '#2f5d7c'], ['#ffe08a', '#a0522d'], ['#c7f0b8', '#3f6b3a']];
   for (let i = 0; i < 9; i++) { const p = pal[i % pal.length]; house(-24 + i * 6.2, -13 - (i % 2) * 2, p[0], opts.snow ? '#f4f7fc' : p[1], 1 + (i % 3) * 0.15); }
-  if (!opts.snow) for (let i = 0; i < 8; i++) palm(-20 + i * 6 + (i % 2) * 1.3, -9.6 - (i % 3) * 0.6, 5 + (i % 3));
+  if (!opts.snow && !opts.noPalms) for (let i = 0; i < 8; i++) palm(-20 + i * 6 + (i % 2) * 1.3, -9.6 - (i % 3) * 0.6, 5 + (i % 3));
   // drifting blocky clouds + sun
   if (!opts.night && !opts.snow) {
     const cm = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, emissive: 0xffffff, emissiveIntensity: 0.25 });
@@ -359,6 +359,7 @@ function camAt(t) { if (CAMF) { const c = CAMF(t); CAM = [{ t: 0, ...c }]; } con
 function follow(A, Bp, ang, dist = 4.5, h = 0.5, fov = 42) { const mid = A.clone().add(Bp).multiplyScalar(0.5).add(V3(0, -0.45, 0)), span = A.distanceTo(Bp); dist += 2.2;
   const d = Math.max(dist, span * 1.25 + 2.6); return { p: [mid.x + Math.sin(ang) * d, mid.y + h, mid.z + Math.cos(ang) * d], l: [mid.x, mid.y, mid.z], fov }; }
 const headOf = (c) => c.head.getWorldPosition(new THREE.Vector3()).add(V3(0, 0.3 * c.root.scale.x, 0));
+const X = D.extra || {};
 // ------------------------------------------------------------------ beats
 let render = () => {};
 const B = {};
@@ -370,7 +371,7 @@ if (BEAT === 'hook') {
   render = (t) => { pose(k, idle(t, { aR: [-2.9, -0.1], hx: -0.15, ry: Math.sin(t * 0.4) * 0.2 }));
     const h = handPos(k); ball.position.set(h.x, h.y + 0.28, h.z); ball.rotation.y = t * 14; };
 } else if (BEAT === 'born') {
-  timeOfDay('morning'); townSet();
+  timeOfDay('morning'); townSet({ noPalms: !!X.noPalms });
   const blanket = box(2.4, 0.06, 2, '#7fb7ff', 0.03); blanket.position.set(0, 0.03, 0.5); scene.add(blanket);
   const baby = hero({ scale: 0.42, headScale: 1.55, shirt: '#ffffff', pants: '#ffffff', trim: '#7fb7ff', number: null, shorts: true });
   ball.visible = true; ball.scale.setScalar(0.8);
@@ -454,13 +455,13 @@ if (BEAT === 'hook') {
   KICKS = [B.trade]; ev(B.at, 'ding', -2); ev(B.trade, 'boom', -2); ev(B.trade + 0.05, 'pop', 0); ev(B.claw, 'riser', -4); ev(B.claw + 0.6, 'pop', -2);
   render = (t) => { const w = clamp01((t - B.walk) / (B.at - B.walk));
     if (t < B.at) pose(k, { ...walk(t, 0.8), x: lerp(-4.5, 0, smooth(w)), z: 0.4, ry: Math.PI / 2 * (1 - smooth(clamp01((w - 0.8) / 0.2))) , y: 0.6 });
-    else pose(k, { ...idle(t), y: 0.6, z: 0.4, aR: t > B.claw ? [-0.9, -1.35 - Math.sin(t * 10) * 0.12] : [0, -0.1], aL: t > B.claw ? [-0.9, 1.35 + Math.sin(t * 10) * 0.12] : [0, 0.1] });
+    else pose(k, { ...idle(t), y: 0.6, z: 0.4, aR: t > B.claw && X.claw !== false ? [-0.9, -1.35 - Math.sin(t * 10) * 0.12] : [0, -0.1], aL: t > B.claw && X.claw !== false ? [-0.9, 1.35 + Math.sin(t * 10) * 0.12] : [0, 0.1] });
     if (t >= B.trade && !k.swapped) { k.swapped = true; k.root.traverse((o) => { if (o.isMesh && o.material && o.material.color) {
-      if (o.material.color.getHexString() === '1d1f26') o.material = mat('#111111'); } }); k.numMat.map = numberTex(2, '#ffffff', '#c4ced4'); k.numMat.needsUpdate = true; }
-    if (t >= B.trade) for (const m of k.torso.children) if (m.isMesh && m.geometry.parameters?.width === 0.06) m.material = mat('#c4ced4');
-    const hs = t > B.claw ? 1 + 1.6 * smooth((t - B.claw) / 0.5) : 1; for (const a of k.arms) a.userData.handMesh.scale.setScalar(hs);
-    if (t < B.trade) drawScreen(scr, t < B.at ? '2011' : 'PICK 15', t < B.at ? 'NBA DRAFT' : 'INDIANA');
-    else drawScreen(scr, 'TRADED!', 'TO SAN ANTONIO', '#111111', '#c4ced4');
+      if (o.material.color.getHexString() === '1d1f26') o.material = mat(TEAM[0]); } }); k.numMat.map = numberTex(D.number ?? 2, isDark(TEAM[0]) ? '#ffffff' : '#111111', TEAM[1]); k.numMat.needsUpdate = true; }
+    if (t >= B.trade) for (const m of k.torso.children) if (m.isMesh && m.geometry.parameters?.width === 0.06) m.material = mat(TEAM[1]);
+    const hs = t > B.claw && X.claw !== false ? 1 + 1.6 * smooth((t - B.claw) / 0.5) : 1; for (const a of k.arms) a.userData.handMesh.scale.setScalar(hs);
+    if (t < B.trade) drawScreen(scr, t < B.at ? (X.year || '2011') : (X.pick || 'PICK 15'), t < B.at ? 'NBA DRAFT' : (X.by || 'INDIANA'));
+    else drawScreen(scr, 'TRADED!', X.to || 'TO SAN ANTONIO', TEAM[0], TEAM[1]);
     updPoof(pf, t, B.trade); updConfetti(t, B.trade); };
 } else if (BEAT === 'trophy') {
   timeOfDay('indoor'); gymSet({ paint: '#111111', crowd: '#c4ced4' }); setScore('CHAMPS', 'FINALS MVP');
@@ -523,7 +524,114 @@ if (BEAT === 'hook') {
     pose(k, { ...shootPose(j), x: p.x, z: p.z, ry: Math.atan2(HOOP.x - p.x, -p.z) });
     const rel = s + 0.35, hit = s + 1.25;
     ball.position.copy(t < rel ? handPos(k) : t < hit ? arc(handPos(k), HOOP.clone().add(V3(0, 0.1, 0)), rel, hit - rel, t) : V3(HOOP.x, Math.max(0.16, HOOP.y - 4.9 * (t - hit) ** 2), 0));
-    setScore('2025-26', '27.9 PPG'); crowdJump(t, 0.6); };
+    setScore(...(X.sb || ['2025-26', '27.9 PPG'])); crowdJump(t, 0.6); };
+} else if (BEAT === 'italy') {
+  // age 6, Italy: terracotta piazza, bell tower, cypresses, a church-playground hoop; kid shooting for hours
+  timeOfDay('day'); ground('#cdb998');
+  const pal = [['#e8a56b', '#b5532e'], ['#f2d0a4', '#a8452a'], ['#d9825b', '#8f3b22'], ['#f0e0b8', '#b5532e']];
+  for (let i = 0; i < 8; i++) { const p = pal[i % 4]; house(-16 + i * 4.6, -9 - (i % 2) * 1.5, p[0], p[1], 1.05 + (i % 3) * 0.12); }
+  const tower = box(1.6, 8, 1.6, '#e9d6b0', 0.05); tower.position.set(-4.5, 4, -6.5); scene.add(tower);
+  const tr = new THREE.Mesh(new THREE.ConeGeometry(1.25, 1.8, 4), mat('#a8452a')); tr.position.set(-4.5, 8.9, -6.5); tr.rotation.y = Math.PI / 4; scene.add(tr);
+  const bell = box(0.8, 0.9, 0.2, '#3b2a1a', 0.1); bell.position.set(-4.5, 6.8, -5.69); scene.add(bell);
+  for (let i = 0; i < 7; i++) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.45, 3.4, 10), mat('#2f5d34')); c.position.set(-12 + i * 3.8, 1.7, -4.8 - (i % 2)); c.castShadow = true; scene.add(c); }
+  const fount = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.2, 0.5, 24), mat('#d8cdb8')); fount.position.set(-2.6, 0.25, -1.6); scene.add(fount);
+  const H2 = V3(3.6, 2.6, -0.2), steel = mat('#5f6b7a', 0.4);
+  const pole = box(0.18, 3.0, 0.18, steel, 0.04); pole.position.set(H2.x + 1.0, 1.5, H2.z); scene.add(pole);
+  const bb = box(0.08, 0.8, 1.3, '#f4f4f4', 0.02); bb.position.set(H2.x + 0.35, H2.y + 0.35, H2.z); scene.add(bb);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.02, 8, 30), mat('#ff5a1f', 0.4)); rim.rotation.x = Math.PI / 2; rim.position.copy(H2); scene.add(rim);
+  const kid = hero({ scale: 0.6, shirt: '#ffffff', pants: '#2a5db0', trim: '#2a5db0', number: null }); ball.visible = true; ball.scale.setScalar(0.8);
+  const dad = makeChar({ skin: '#5a3a28', shirt: '#7a2e8f', pants: '#2b2e36', shorts: false, trimLines: false, hair: '#15100c' });
+  const shots = [0.1, 0.42, 0.72].map((u) => u * DUR), spots = [V3(1.3, 0, 0.6), V3(0.8, 0, -1.2), V3(1.6, 0, 1.4)];
+  shots.forEach((s2) => { ev(s2 + 0.3, 'whoosh', -10); ev(s2 + 1.2, 'swish', -2); ev(s2 + 1.25, 'pop', -12); });
+  CAMF = (t) => follow(headOf(kid).add(V3(0, -0.3, 0)), H2.clone(), 0.3 + t * 0.06, 3.2, 0.4, 46);
+  render = (t) => { let i = 0; while (i < 2 && t >= shots[i + 1]) i++; const s2 = shots[i], p = spots[i], j = clamp01((t - s2) / 0.9);
+    pose(kid, { ...shootPose(j), x: p.x, z: p.z, ry: Math.atan2(H2.x - p.x, H2.z - p.z) });
+    const rel = s2 + 0.3, hit = s2 + 1.2;
+    ball.position.copy(t < rel ? handPos(kid) : t < hit ? arc(handPos(kid), H2.clone().add(V3(0, 0.1, 0)), rel, hit - rel, t) : V3(H2.x, Math.max(0.13, H2.y - 4.9 * (t - hit) ** 2), H2.z));
+    pose(dad, { ...idle(t), x: -1.2, z: 1.2, ry: 0.9, aL: [-1.2, -0.3 + Math.sin(t * 9) * 0.25], aR: [-1.2, 0.3 - Math.sin(t * 9) * 0.25], eL: -1.3, eR: -1.3 }); };
+} else if (BEAT === 'rings') {
+  // rings appear one at a time on pedestals; the hero celebrates
+  timeOfDay('indoor'); gymSet({ paint: TEAM[0], crowd: TEAM[0] });
+  const k = hero(); const n = X.count || 3, years = X.years || [];
+  const cups = [], plates = [];
+  for (let i = 0; i < n; i++) { const pd = box(0.7, 1.0, 0.7, '#1b1b28', 0.05); const x = -1.6 + i * (3.2 / Math.max(1, n - 1 || 1)) * (n > 1 ? 1 : 0); pd.position.set(x, 0.5, 1.6); scene.add(pd);
+    const c = trophy(); c.position.set(x, 1.08, 1.6); c.scale.setScalar(1.6); cups.push(c);
+    const pt = canvasTex(256, 96, (g) => { g.fillStyle = '#1b1b28'; g.fillRect(0, 0, 256, 96); g.fillStyle = '#ffd23f'; g.font = '900 64px "DejaVu Sans", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(years[i] || ''), 128, 52); });
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.23), new THREE.MeshBasicMaterial({ map: pt })); pl.position.set(x, 0.6, 1.96); scene.add(pl); plates.push(pl); }
+  const at = cups.map((_, i) => DUR * (0.12 + 0.22 * i)); at.forEach((a) => { ev(a, 'pop', 0); ev(a + 0.02, 'ding', -4); });
+  addConfetti(120, V3(0, 0, 0)); ev(at[n - 1] + 0.3, 'crowd', -2); ev(at[n - 1] + 0.3, 'airhorn', -6);
+  CAMF = (t) => follow(headOf(k), V3(0, 1.2, 1.6), 0.2 * Math.sin(t * 0.35), 4.4, 0.4, 44);
+  render = (t) => { cups.forEach((c, i) => { const q = clamp01((t - at[i]) / 0.35); c.scale.setScalar(1.6 * (q < 1 ? smooth(q) * 1.15 : 1 + 0.04 * Math.sin((t - at[i]) * 6))); c.rotation.y = t * 1.2 + i; plates[i].visible = q > 0.5; });
+    const all = t > at[n - 1] + 0.2;
+    pose(k, all ? { ...cheer(t), z: -0.4 } : { ...idle(t), z: -0.4, aR: [-0.9, -0.3], eR: -1.2 });
+    setScore(X.sb ? X.sb[0] : 'CHAMPS', `${cups.filter((_, i) => t >= at[i]).length} ${X.unit || 'RINGS'}`); updConfetti(t, at[n - 1] + 0.2); crowdJump(t, all ? 1 : 0.2); };
+} else if (BEAT === 'micdrop') {
+  // last game: one more fadeaway, then center court: the mic drop
+  timeOfDay('indoor'); gymSet({ paint: TEAM[0], crowd: TEAM[0] });
+  const k = hero(); ball.visible = true; addConfetti(140, V3(0, 0, 0));
+  const mic = new THREE.Group(); const mh = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.03, 0.26, 12), mat('#1d1f26', 0.3)); mh.position.y = -0.1;
+  const mb = new THREE.Mesh(new THREE.SphereGeometry(0.07, 14, 10), mat('#9aa3b5', 0.3)); mb.position.y = 0.06; mic.add(mh, mb); mic.traverse((o) => { if (o.isMesh) o.castShadow = true; }); scene.add(mic);
+  B.shot = 0.05 * DUR; B.hit = B.shot + 1.25; B.walk = B.hit + 0.4; B.talk = 0.5 * DUR; B.drop = 0.74 * DUR;
+  const spot = new THREE.SpotLight(0xfff3d6, 260, 22, Math.PI / 12, 0.35, 1.2); spot.position.set(0, 12, 2); spot.target.position.set(0, 0, 0); spot.castShadow = true; scene.add(spot, spot.target);
+  ev(B.shot + 0.35, 'whoosh', -8); ev(B.hit, 'swish', 2); ev(B.hit + 0.05, 'crowd', -2); ev(B.drop + 0.55, 'thud', 0); ev(B.drop + 0.6, 'boom', -2); ev(B.drop + 0.7, 'crowd', 0); KICKS = [B.drop + 0.55];
+  CAMF = (t) => t < B.walk ? follow(headOf(k), ball.position.clone().max(V3(-99, 1.2, -99)), -0.3, 4.6, 0.4, 44)
+    : (() => { const h = headOf(k), q = smooth((t - B.walk) / 2.5); return { p: [h.x + lerp(1.2, 0.8, q), h.y + lerp(0.2, -0.2, q), h.z + lerp(5.4, 4.0, q)], l: [h.x, h.y - lerp(0.7, 0.45, q), h.z], fov: lerp(44, 40, q) }; })();
+  render = (t) => { const p0 = V3(1.6, 0, 1.4);
+    if (t < B.walk) { const j = clamp01((t - B.shot) / 0.9); pose(k, { ...shootPose(j), x: p0.x - j * 0.3, z: p0.z, ry: Math.atan2(HOOP.x - p0.x, -p0.z), lean: -0.2 * smooth(j * 2) });
+      const rel = B.shot + 0.35; ball.position.copy(t < rel ? handPos(k) : t < B.hit ? arc(handPos(k), HOOP.clone().add(V3(0, 0.1, 0)), rel, B.hit - rel, t) : V3(HOOP.x, Math.max(0.16, HOOP.y - 4.9 * (t - B.hit) ** 2), 0)); mic.visible = false; }
+    else { ball.visible = false; const w = clamp01((t - B.walk) / Math.max(0.3, B.talk - B.walk));
+      const talking = t < B.drop, letGo = t > B.drop + 0.35;
+      pose(k, w < 1 ? { ...walk(t, 0.7), x: lerp(p0.x - 0.3, 0, smooth(w)), z: lerp(p0.z, 0, smooth(w)), ry: lerp(1.2, 0, smooth(w)), aR: [-1.4, -0.2], eR: -1.6 }
+        : { ...idle(t), aR: talking ? [-1.35, -0.25] : [lerp(-1.35, -0.2, smooth((t - B.drop) / 0.5)), -0.5], eR: talking ? -1.75 : -0.3, aL: [-0.3 + Math.sin(t * 3) * 0.2 * (talking ? 1 : 0), 0.3], eL: -0.8, hx: talking ? -0.05 + Math.sin(t * 7) * 0.04 : 0.15 });
+      mic.visible = true;
+      if (!letGo) { const hp = handPos(k); mic.position.copy(hp).add(V3(0, 0.18, 0)); mic.rotation.set(0.3, 0, 0); }
+      else { const d2 = t - B.drop - 0.35, y0 = handPos(k).y; mic.position.set(mic.position.x, Math.max(0.08, 1.1 - 4.9 * d2 * d2), mic.position.z); mic.rotation.z = d2 > 0.2 ? Math.PI / 2 : d2 * 6; } }
+    updConfetti(t, B.drop + 0.6); crowdJump(t, t > B.hit && t < B.walk + 0.5 ? 1 : t > B.drop + 0.6 ? 1 : 0.15);
+    setScore(...(X.sb || ['FINAL GAME', '60 PTS']));
+    uiPop = t > B.drop + 0.5 ? [X.pop || 'MAMBA OUT', B.drop + 0.5] : null; };
+} else if (BEAT === 'oscar') {
+  timeOfDay('indoor'); const scr = stageSet(); drawScreen(scr, X.big || 'WINNER', X.small || 'BEST ANIMATED SHORT', '#2a1a05', '#ffd23f');
+  const k = hero({ shirt: '#111111', pants: '#111111', trim: '#111111', number: null, sleeves: true, shorts: false, trimLines: false });
+  const bowt = box(0.28, 0.12, 0.06, '#111111', 0.03); k.torso.add(bowt); bowt.position.set(0, 0.74, 0.21);
+  const collar = box(0.3, 0.26, 0.04, '#f4f4f4', 0.02); k.torso.add(collar); collar.position.set(0, 0.62, 0.2);
+  const gold = new THREE.MeshStandardMaterial({ color: 0xf2c14e, metalness: 0.9, roughness: 0.2 });
+  const aw = new THREE.Group(); const base = box(0.16, 0.12, 0.16, '#1b1b1b', 0.02); aw.add(base);
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.26, 6, 12), gold); body.position.y = 0.24; aw.add(body);
+  const hd2 = new THREE.Mesh(new THREE.SphereGeometry(0.05, 14, 10), gold); hd2.position.y = 0.44; aw.add(hd2); aw.traverse((o) => { if (o.isMesh) o.castShadow = true; }); scene.add(aw);
+  addConfetti(90, V3(0, 0, -1)); ev(0.15, 'crowd', -2); ev(DUR * 0.35, 'ding', -4); ev(DUR * 0.4, 'crowd', -4);
+  CAM = [{ t: 0, p: [0, 2.6, 8.5], l: [0, 2.2, -1], fov: 44 }, { t: 0.55, p: [1.3, 1.5, 4.0], l: [0, 1.9, 0.4], fov: 38 }, { t: 1, p: [-1.0, 1.4, 3.4], l: [0, 2.0, 0.4], fov: 36 }];
+  render = (t) => { const lift = smooth((t - DUR * 0.3) / 0.6);
+    pose(k, { ...idle(t), y: 0.6, z: 0.4, aR: [lerp(-0.8, -2.9, lift), -0.15], eR: lerp(-1.4, -0.15, lift), aL: [-0.4, 0.3], eL: -0.7, hx: -0.1 * lift });
+    const h = handPos(k); aw.position.set(h.x, h.y - 0.05, h.z); updConfetti(t, DUR * 0.3); };
+} else if (BEAT === 'banners') {
+  // both jersey numbers rise into the rafters
+  timeOfDay('indoor'); gymSet({ paint: TEAM[0], crowd: TEAM[0] });
+  const k = hero({ shirt: '#111111', pants: '#111111', trim: '#111111', number: null, sleeves: true, shorts: false, trimLines: false });
+  const nums = X.numbers || [8, 24], bans = nums.map((n, i) => { const tx = canvasTex(256, 384, (g) => { g.fillStyle = TEAM[0]; g.fillRect(0, 0, 256, 384);
+      g.strokeStyle = TEAM[1]; g.lineWidth = 14; g.strokeRect(10, 10, 236, 364); g.fillStyle = TEAM[1]; g.font = '900 170px "DejaVu Sans", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(n), 128, 200); });
+    const b = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 2.4), new THREE.MeshStandardMaterial({ map: tx, roughness: 0.7, side: THREE.DoubleSide })); b.castShadow = true; scene.add(b); return b; });
+  ev(0.2, 'riser', -4); ev(DUR * 0.62, 'crowd', -2); ev(DUR * 0.62, 'ding', -4);
+  CAM = [{ t: 0, p: [0.6, 1.3, 5.2], l: [0, 1.7, 0], fov: 42 }, { t: 0.55, p: [1.2, 1.0, 5.6], l: [0, 4.2, -2.0], fov: 46 }, { t: 1, p: [0.2, 1.6, 7.2], l: [0, 5.6, -3.4], fov: 48 }];
+  render = (t) => { const u = smooth(t / (DUR * 0.62));
+    bans.forEach((b, i) => { b.position.set(-1.1 + i * 2.2, lerp(1.4, 7.2, u), lerp(-1.2, -3.6, u)); b.rotation.y = Math.sin(t * 0.8 + i) * 0.06; });
+    pose(k, { ...idle(t), z: 0.6, hx: lerp(0, -0.7, u), aR: [-0.9, -0.5], eR: -1.6, aL: [0, 0.12] }); crowdJump(t, t > DUR * 0.62 ? 0.8 : 0.1); setScore(...(X.sb || ['FOREVER', '8 & 24'])); };
+} else if (BEAT === 'sunset') {
+  // quiet tribute: empty outdoor court at golden hour, a ball at center court. No characters, no jokes.
+  timeOfDay('sunset'); townSet({ night: false });
+  const court = new THREE.Mesh(new THREE.PlaneGeometry(12, 8), mat(TEAM[0], 0.8)); court.rotation.x = -Math.PI / 2; court.position.set(1.5, 0.02, 1); court.receiveShadow = true; scene.add(court);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(1.0, 1.08, 48), new THREE.MeshBasicMaterial({ color: TEAM[1] })); ring.rotation.x = -Math.PI / 2; ring.position.set(1.5, 0.03, 1); scene.add(ring);
+  const steel = mat('#5f6b7a', 0.4); const pole = box(0.22, 3.6, 0.22, steel, 0.04); pole.position.set(HOOP.x + 1.4, 1.8, 1); scene.add(pole);
+  const bb = box(0.1, 1.1, 1.8, '#ffffff', 0.03); bb.position.set(HOOP.x + 0.42, 3.45, 1); scene.add(bb);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.025, 10, 40), mat('#ff5a1f', 0.4)); rim.rotation.x = Math.PI / 2; rim.position.set(HOOP.x, HOOP.y, 1); scene.add(rim);
+  ball.visible = true; ball.position.set(1.5, 0.16, 1);
+  const nums = X.numbers || [];
+  nums.forEach((n, i) => { const tx = canvasTex(256, 384, (g) => { g.fillStyle = TEAM[0]; g.fillRect(0, 0, 256, 384); g.strokeStyle = TEAM[1]; g.lineWidth = 14; g.strokeRect(10, 10, 236, 364);
+      g.fillStyle = TEAM[1]; g.font = '900 170px "DejaVu Sans", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(n), 128, 200); });
+    const b = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.8), new THREE.MeshStandardMaterial({ map: tx, side: THREE.DoubleSide })); b.position.set(-1.2 + i * 1.6, 5.2, -4.5); scene.add(b);
+    TICK.push((t) => { b.rotation.y = Math.sin(t * 0.6 + i) * 0.08; }); });
+  sun.position.set(-20, 4, -30);
+  CAM = [{ t: 0, p: [-2.5, 1.0, 7.5], l: [1.5, 0.8, 0.5], fov: 42 }, { t: 1, p: [0.2, 0.45, 3.3], l: [1.5, 0.5, 0.8], fov: 36 }];
+  render = (t) => { ball.rotation.y = t * 0.1; };
 } else if (BEAT === 'toronto') {
   timeOfDay('snow'); townSet({ snow: true }); const snow = particles(1400, 'snow', { x: 22, y: 10, z: 14, c: V3(1, 0, 0) });
   const court = new THREE.Mesh(new THREE.PlaneGeometry(10, 7), mat('#3a4a6a', 0.8)); court.rotation.x = -Math.PI / 2; court.position.set(2, 0.02, 0); court.receiveShadow = true; scene.add(court);
