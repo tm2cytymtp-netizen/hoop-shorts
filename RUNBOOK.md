@@ -1,5 +1,11 @@
 # Daily run: one fact-checked NBA stats Short a day for umbr3off
 
+> **HOLD: Thursday 2026-12-10. Do NOT post anything today.** The owner wants to approve the final draft of
+> "Imagine you're Kawhi Leonard" before it goes live. It is being rendered and published by hand from the owner's chat
+> session (episode parked in daily/episodes/drafts/). The scheduled run today must make no video, push nothing to
+> feed.xml, and only write daily/logs/2026-12-10.md saying "skipped: owner approval hold (Kawhi)". Normal rules resume Dec 11.
+
+
 This file is the standing instruction for the scheduled daily run. The owner asked for one Short every day,
 made and posted automatically and **public** (owner's choice, 2026-11-25). Posting is done by the owner's own
 Zap ("Hoop Shorts: feed → YouTube"), which uploads every new `feed.xml` item publicly. **Adding an item to
