@@ -4,6 +4,11 @@ Everything here is historical and was verified Dec 10, 2026 (see SRC), so no num
 the B-Ref page before posting. Longer special: MAX_SECONDS = 90.
 TONE: the last story scene (his death) is calm and respectful: third person, no slang, no sound effects, empty
 court at sunset. Keep it that way.
+RE-VERIFIED Dec 11, 2026 (scheduled run), every claim fetched today, second sources in brackets:
+born/draft (StatsCrew B-Ref mirror, Britannica, NBA.com Lakers alumni "only 17"), Rieti (NBC News), three-peat
+(NBA.com) + youngest with 3 rings (ESPN 2002, Wikipedia achievements list), 81 vs TOR Jan 22 2006 (NBA.com, CBS),
+only Wilt 100 + Bam 83 higher (NBA.com, CBS), 2009/2010 Finals MVP (NBA.com Lakers), 60 + "Mamba out" (ABC7),
+two numbers retired (NBA.com, Wikipedia), Oscar (ESPN, Britannica), Jan 26 2020 crash (PBS/AP, NPR, Britannica).
 """
 MAX_SECONDS = 90
 KOBE = "Kobe Bryant"
@@ -90,17 +95,17 @@ SCRIPT = {
             "Age seventeen, straight out of high school. Charlotte takes you thirteenth, then ships you to the Lakers. Day one plot twist.",
             [c("Kobe was drafted 13th overall in 1996 by Charlotte out of high school, at 17, and traded to the Lakers", "P1", "D1")],
             extra={"year": "1996", "pick": "PICK 13", "by": "CHARLOTTE", "to": "TO LOS ANGELES", "claw": False}),
-        blk("threepeat", "rings", "Ages 21–23 · with Shaq", "THREE-PEAT", "Lakers", 8,
+        blk("threepeat", "rings", "Ages 21–23 · with Shaq", "", "Lakers", 8,
             "Age twenty-one to twenty-three: three straight titles with Shaq. Youngest player ever with three rings.",
             [c("The Lakers won three straight titles, 2000-2002", "T1"),
              c("At 23 Kobe became the youngest player to win three NBA championships", "T2")], sfx="riser",
             extra={"count": 3, "years": [2000, 2001, 2002]}),
-        blk("eighty_one", "score", "Age 27 · Jan 22, 2006", "81 POINTS", "Lakers", 8,
+        blk("eighty_one", "score", "Age 27 · Jan 22, 2006", "", "Lakers", 8,
             "Age twenty-seven. Eighty-one points. In one game. Only Wilt and Bam have ever scored more. Absolutely cooking.",
             [c("Kobe scored 81 points vs Toronto on Jan 22, 2006", "G1"),
              c("Only Wilt Chamberlain (100) and Bam Adebayo (83) have scored more in a game", "G2")],
             extra={"sb": ["JAN 22, 2006", "81 PTS"]}),
-        blk("b2b", "rings", "Ages 30–31", "BACK-TO-BACK", "Lakers", 24,
+        blk("b2b", "rings", "Ages 30–31", "", "Lakers", 24,
             "Then two more rings, back to back. Finals MVP both times.",
             [c("Kobe won the 2009 and 2010 titles and was Finals MVP both times", "B2", "P1")], sfx="riser",
             extra={"count": 2, "years": [2009, 2010]}),
