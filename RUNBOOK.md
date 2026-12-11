@@ -228,7 +228,7 @@ Every video gets a quiet piano bed under the narration (e.g. Chopin's Nocturne O
 * Only recordings that are themselves public domain / CC0 (e.g. Musopen releases) go in `assets/music/`, each with a
   `library.json` entry (`commercial_use: true`, license, license_url, title, artist, moods). Never a commercial
   recording, even of a public-domain piece: the recording has its own copyright.
-* The pipeline mixes it at `music_volume_db` (-16 dB, owner asked for slightly louder on 2026-12-10) and ducks it under the voice automatically
+* The pipeline mixes it at `music_volume_db` (-8 dB, owner raised it again on the evening of 2026-12-10; it still ducks under the voice) and ducks it under the voice automatically
   (sidechain), and adds the credit to the description. If the library is empty it renders without music.
 
 ### Camera + motion (owner request, from 2026-12-09)
@@ -239,3 +239,10 @@ dutch tilt and FOV punch on bonks/swishes) and idle players that never stand sti
 
 ### Scrapped (owner, 2026-12-10)
 The "Kings vs a dying ant" special is scrapped: do not post it (kept only in daily/episodes/drafts/scrapped/).
+
+### Pronunciations (owner, 2026-12-10)
+Names the voice gets wrong live in `backend/app/settings_store.py` → voice.pronunciations (respelling, or exact IPA in
+/slashes/). Before writing a script with a new or foreign name, phonemize it (kokoro_onnx Tokenizer) and add a fix if
+it sounds wrong. Already fixed: Kawhi, Rieti, Gianna, Divac, Vlade, Jokic, Nikola, Wembanyama, Embiid, Tatum, Sengun,
+Kuminga, Ausar, Shai, Jrue, Sabonis, Domantas, Vucevic, Nurkic, Jaime Jaquez, Olajuwon, Nowitzki, Dwyane, Shaquille,
+Durant, Mikal.

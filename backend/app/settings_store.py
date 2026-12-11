@@ -49,7 +49,17 @@ DEFAULTS: dict = {
         "pronunciations": {"Celtics": "Selltix", "Hayward": "Hayword", "Kobe": "Kobey", "Dončić": "Donchich",
                            "Doncic": "Donchich", "Jerome": "/dʒəɹˈoʊm/", "Wagner": "Vahgner",
                            "Giannis": "Yahnis", "Cunningham": "Cunninghum",
-                           "A'ja": "Asia", "Adebayo": "/ˌædəbˈaɪoʊ/"},
+                           "A'ja": "Asia", "Adebayo": "/ˌædəbˈaɪoʊ/",
+                           # owner 2026-12-10: fix mispronounced names (checked against Kokoro's phonemizer)
+                           "Kawhi": "/kəwˈaɪ/", "Rieti": "/ɹiˈɛti/", "Gianna": "/dʒiˈɑːnə/", "Divac": "/dˈiːvɑːts/",
+                           "Vlade": "/vlˈɑːdeɪ/", "Jokic": "/jˈoʊkɪtʃ/", "Jokić": "/jˈoʊkɪtʃ/", "Nikola": "/nˈiːkoʊlə/",
+                           "Wembanyama": "/wˌɛmbɑːnjˈɑːmə/", "Embiid": "/ɛmbˈiːd/", "Tatum": "/tˈeɪɾəm/",
+                           "Sengun": "/ʃˈɛŋɡuːn/", "Şengün": "/ʃˈɛŋɡuːn/", "Kuminga": "/kuːmˈɪŋɡə/", "Ausar": "/ɑːsˈɑːɹ/",
+                           "Shai": "/ʃˈeɪ/", "Jrue": "/dɹˈuː/", "Sabonis": "/səbˈoʊnɪs/", "Domantas": "/doʊmˈɑːntəs/",
+                           "Vucevic": "/vˈuːtʃəvɪtʃ/", "Vučević": "/vˈuːtʃəvɪtʃ/", "Nurkic": "/nˈʊɹkɪtʃ/",
+                           "Jaime": "/hˈaɪmi/", "Jaquez": "/hˈɑːkɛz/", "Olajuwon": "/oʊlˈɑːdʒuwɑːn/",
+                           "Nowitzki": "/noʊvˈɪtski/", "Dwyane": "/dwˈeɪn/", "Shaquille": "/ʃəkˈiːl/",
+                           "Durant": "/dəɹˈænt/", "Mikal": "/mɪkˈɑːl/"},
         "provider": "kokoro",          # kokoro = free, runs on your computer | elevenlabs = paid
         "kokoro_presets": {
             "energetic_commentator": "am_puck", "funny_meme_narrator": "am_eric",

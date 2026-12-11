@@ -93,7 +93,10 @@ def render(ep) -> tuple[Path, dict]:
             presets[vc["preset"]] = vc["voice"]
         settings_store.update(db, "voice", {"speed": vc.get("speed", 1.0), "fx": vc.get("fx", ""),
                                             "kokoro_presets": presets, "format_voice": {fmt: vc["preset"]}})
-    settings_store.update(db, "video", {"music_volume_db": -16})   # owner 2026-12-10: background music slightly louder
+    settings_store.update(db, "video", {"music_volume_db": -8})    # owner 2026-12-10 (evening): music louder again, -8 dB (still ducks under the voice)
+    # always use the current pronunciation dictionary from the code (a stored DB copy could be stale)
+    settings_store.update(db, "voice", {"pronunciations": {**settings_store.get(db, "voice").get("pronunciations", {}),
+                                                           **settings_store.DEFAULTS["voice"]["pronunciations"]}})
     settings_store.update(db, "shorts", {"max_seconds": getattr(ep, "MAX_SECONDS", 60)})   # longer specials set MAX_SECONDS
     t = Topic(title=ep.SCRIPT["title"], format=fmt, players=getattr(ep, "PLAYERS", []), why_watch="daily",
               main_event=ep.SCRIPT["title"])
