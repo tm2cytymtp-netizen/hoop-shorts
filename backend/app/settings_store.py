@@ -59,7 +59,7 @@ DEFAULTS: dict = {
                            "Vucevic": "/vˈuːtʃəvɪtʃ/", "Vučević": "/vˈuːtʃəvɪtʃ/", "Nurkic": "/nˈʊɹkɪtʃ/",
                            "Jaime": "/hˈaɪmi/", "Jaquez": "/hˈɑːkɛz/", "Olajuwon": "/oʊlˈɑːdʒuwɑːn/",
                            "Nowitzki": "/noʊvˈɪtski/", "Dwyane": "/dwˈeɪn/", "Shaquille": "/ʃəkˈiːl/",
-                           "Durant": "/dəɹˈænt/", "Mikal": "/mɪkˈɑːl/"},
+                           "Durant": "/dəɹˈænt/", "Mikal": "/mɪkˈɑːl/", "Jong Un": "/dʒˈʊŋ ˈʊn/"},
         "provider": "kokoro",          # kokoro = free, runs on your computer | elevenlabs = paid
         "kokoro_presets": {
             "energetic_commentator": "am_puck", "funny_meme_narrator": "am_eric",
