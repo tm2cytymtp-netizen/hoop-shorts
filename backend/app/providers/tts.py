@@ -53,11 +53,43 @@ def speakable(text: str) -> str:
     return text
 
 
+_ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
+_TENS = "_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()
+
+
+def _two(n: int) -> str:
+    return _ONES[n] if n < 20 else _TENS[n // 10] + ("" if n % 10 == 0 else "-" + _ONES[n % 10])
+
+
+def say_year(y: int) -> str:
+    """1961 -> 'nineteen sixty-one', 1905 -> 'nineteen oh five', 2000 -> 'two thousand', 2007 -> 'two thousand seven',
+    2011 -> 'twenty eleven' (how people actually say years; owner 2026-12-11)."""
+    hi, lo = divmod(y, 100)
+    if y == 2000:
+        return "two thousand"
+    if 2001 <= y <= 2009:
+        return "two thousand " + _ONES[lo]
+    if lo == 0:
+        return _two(hi) + " hundred"
+    return _two(hi) + " " + ("oh " + _ONES[lo] if lo < 10 else _two(lo))
+
+
+_YEAR = re.compile(r"(?<![\d,.$#])\b(1[89]\d\d|20\d\d)\b(?![\d%]|,\d|\.\d)")
+
+
+_SEASON = re.compile(r"(?<![\d,.$#])\b(1[89]\d\d|20\d\d)[-\u2013](\d\d)\b(?!\d)")
+
+
+def speak_years(text: str) -> str:
+    text = _SEASON.sub(lambda m: f"{say_year(int(m.group(1)))} {_two(int(m.group(2)))}", text)   # 2025-26 -> twenty twenty-five twenty-six
+    return _YEAR.sub(lambda m: say_year(int(m.group(1))), text)
+
+
 def apply_pronunciations(text: str, pron: dict[str, str], ipa: bool = True) -> str:
     """Replace hard names with phonetic respellings in the *spoken* text only.
     A value wrapped in slashes is exact IPA for Kokoro (e.g. "Jerome": "/dʒəɹˈoʊm/") — use it when no
     respelling gets the stress right. It is passed through as ⟦ipa⟧ and spliced in by the Kokoro provider."""
-    text = speakable(text)
+    text = speak_years(speakable(text))
     for word, say in sorted((pron or {}).items(), key=lambda kv: -len(kv[0])):
         if len(say) > 2 and say.startswith("/") and say.endswith("/"):
             if not ipa:          # other voice providers can't take IPA: leave the word as written

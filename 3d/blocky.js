@@ -334,10 +334,18 @@ function heroBase(o = {}) { return makeChar({ face: faceTex, skin: D.skin, shirt
   numFg: isDark(TEAM[0]) ? '#ffffff' : '#111111', numBg: isDark(TEAM[0]) ? TEAM[1] : '#ffffff', ...o }); }
 
 function hero(o = {}) { const c = heroBase(o); const hc = (D.extra || {}).hair;
-  if (hc && !o.noHair) { const capM = new THREE.MeshStandardMaterial({ color: hc === 'rainbow' ? 0xff3fa4 : col(hc), roughness: 0.4, emissive: 0x000000 });
-    const cap = box(0.64, 0.17, 0.64, capM, 0.08); cap.position.y = 0.66; c.head.add(cap);
-    for (let i = 0; i < 5; i++) { const sp = box(0.12, 0.14, 0.12, capM, 0.04); sp.position.set(-0.24 + i * 0.12, 0.79, -0.1 + (i % 2) * 0.12); c.head.add(sp); }
-    if (hc === 'rainbow') TICK.push((t) => { capM.color.setHSL((t * 0.35) % 1, 0.85, 0.55); capM.emissive.setHSL((t * 0.35) % 1, 0.8, 0.12); }); c.hairMat = capM; }
+  if (hc && !o.noHair) {
+    const grain = canvasTex(256, 256, (g) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, 256, 256);   // short-hair grain: tiny strands, light/dark
+      for (let i = 0; i < 5200; i++) { const x = rnd() * 256, y = rnd() * 256, l = 2 + rnd() * 4, a = rnd() * Math.PI * 2, v = 150 + (rnd() * 105 | 0);
+        g.strokeStyle = `rgb(${v},${v},${v})`; g.lineWidth = 1 + rnd(); g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); } });
+    grain.wrapS = grain.wrapT = THREE.RepeatWrapping; grain.repeat.set(2, 2);
+    const capM = new THREE.MeshStandardMaterial({ color: hc === 'rainbow' ? 0xff3fa4 : col(hc), map: grain, bumpMap: grain, bumpScale: 0.6, roughness: 0.92, emissive: 0x000000 });
+    const top = box(0.625, 0.14, 0.625, capM, 0.07); top.position.y = 0.6; c.head.add(top);                 // crown
+    const back = box(0.625, 0.36, 0.05, capM, 0.025); back.position.set(0, 0.47, -0.295); c.head.add(back);   // back of the head
+    for (const sd of [-1, 1]) { const side = box(0.05, 0.2, 0.5, capM, 0.025); side.position.set(0.295 * sd, 0.53, -0.04); c.head.add(side);   // short sides above the ears
+      const sb = box(0.05, 0.08, 0.09, capM, 0.02); sb.position.set(0.295 * sd, 0.41, 0.12); c.head.add(sb); }                                   // sideburns
+    const line = box(0.5, 0.05, 0.05, capM, 0.02); line.position.set(0, 0.56, 0.295); c.head.add(line);           // hairline above the face
+    if (hc === 'rainbow') TICK.push((t) => { capM.color.setHSL((t * 0.35) % 1, 0.8, 0.55); capM.emissive.setHSL((t * 0.35) % 1, 0.8, 0.06); }); c.hairMat = capM; }
   return c; }
 function dressUp(c) {   // white wedding dress + veil + bouquet (the 1996 book signing)
   const white = mat('#fbfbff', 0.45);
@@ -746,23 +754,40 @@ if (BEAT === 'hook') {
   horse.position.set(2.2, 0, 0); car2.add(horse); car2.traverse((o) => { if (o.isMesh) o.castShadow = true; }); scene.add(car2);
   const k = hero({ shirt: '#fbfbff', pants: '#fbfbff', trim: '#fbfbff', number: null, sleeves: false, trimLines: false });
   const dr = dressUp(k); addConfetti(110, V3(1, 0, -1));
-  B.stop = 0.3 * DUR; B.out = B.stop + 0.4; B.walk = B.out + 0.6; B.ido = 0.72 * DUR;
-  ev(0.1, 'whoosh', -10); for (let i = 0; i < 6; i++) ev(0.2 + i * 0.25, 'bounce', -16); ev(B.out, 'pop', -4); ev(B.out + 0.1, 'crowd', -2); ev(B.ido, 'ding', 0); ev(B.ido + 0.05, 'airhorn', -6);
+  B.stop = 0.28 * DUR; B.out = B.stop + 0.45; B.land = B.out + 1.0; B.bq = B.land + 0.45; B.walk = B.land + 0.7; B.ido = Math.max(0.72 * DUR, B.walk + 1.6);
+  const pfOut = poof(V3(-3.4, 1.4, 1.6)), pfLand = poof(V3(0.8, 0.2, -0.5)), pfBq = poof(V3(0, 0, 0)); pfBq.scale.setScalar(0.35);
+  KICKS = [B.out, B.land];
+  ev(0.1, 'whoosh', -10); for (let i = 0; i < 6; i++) ev(0.2 + i * 0.25, 'bounce', -16);
+  ev(B.out, 'boom', 0); ev(B.out + 0.02, 'whoosh', 0); ev(B.land, 'thud', 2); ev(B.land + 0.05, 'ooh', -2); ev(B.land + 0.2, 'crowd', -2); ev(B.bq, 'pop', 0);
+  ev(B.ido, 'ding', 0); ev(B.ido + 0.05, 'airhorn', -6);
   const carT = V3(0, 1.3, 1.6);
   CAMF = (t) => t < B.out ? cutCam(t, carT.set(car2.position.x + 0.8, 1.4, 1.6), [{ at: 0, ang: -0.6, dist: 7.5, h: 0.8 }, { at: 0.16, ang: 0.9, dist: 5.6, h: -0.6, look: 0.4 }])
-    : cutCam(t, headOf(k).add(V3(0, -0.5, 0)), [{ at: 0, ang: 0.0, dist: 4.4, h: 0.2 }, { at: (B.out) / DUR, ang: 0.35, dist: 4.4, h: -0.5, look: 0.3, fov: 48 },
-      { at: (B.walk + 0.6) / DUR, ang: -0.5, dist: 3.4, h: 0.3, spin: 0.2 }, { at: B.ido / DUR, ang: 0.15, dist: 3.0, h: -0.2, fov: 40, spin: 0.25 }]);
+    : t < B.land + 0.45 ? { p: [4.6, 2.4, 8.2], l: [lerp(-2.4, 0.6, clamp01((t - B.out) / 1.0)), lerp(1.8, 1.2, clamp01((t - B.out) / 1.0)), 0.4], fov: 50 }
+    : cutCam(t, headOf(k).add(V3(0, -0.5, 0)), [{ at: 0, ang: 0.0, dist: 4.4, h: 0.2 }, { at: (B.land + 0.4) / DUR, ang: 0.35, dist: 4.4, h: -0.5, look: 0.3, fov: 48 },
+      { at: (B.walk + 0.3) / DUR, ang: 2.75, dist: 3.0, h: 0.2, spin: -0.15 }, { at: B.ido / DUR, ang: 0.15, dist: 3.0, h: -0.2, fov: 40, spin: 0.25 }]);
   render = (t) => { const cx = t < B.stop ? lerp(-14, -3.4, smooth(t / B.stop)) : -3.4; car2.position.set(cx, 0, 1.6);
     const trot = t < B.stop ? Math.sin(t * 12) : 0; hl.forEach((g, i) => { g.rotation.z = trot * 0.5 * (i % 3 === 0 ? 1 : -1); }); horse.position.y = Math.abs(trot) * 0.05;
     wheels.forEach((w) => { w.rotation.z = -cx * 1.4; });
-    const out = clamp01((t - B.out) / 0.5), wk = clamp01((t - B.walk) / (B.ido - B.walk - 0.2));
-    const px = lerp(-2.6, 1, smooth(out)), pz = lerp(1.2, lerp(0.6, -2.4, smooth(wk)), smooth(out));
-    k.root.visible = t > B.out - 0.05;
-    pose(k, t < B.ido ? { ...(wk > 0 && wk < 1 ? walk(t, 0.45) : idle(t)), x: px, z: pz, ry: 0, aR: [-0.55, -0.15], eR: -1.1, aL: [-0.5, 0.2], eL: -1.2 }
-      : { ...idle(t), x: px, z: pz, ry: 0, aR: [-2.8, -0.3], eR: -0.2, aL: [-0.4, 0.2], eL: -0.6, hx: -0.15 });
-    const h = handPos(k); dr.bq.position.set(h.x, h.y + 0.1, h.z + 0.06); dr.veil.rotation.x = Math.sin(t * 2) * 0.08;
+    // carriage rocks, door bursts, he is launched out spinning, superhero landing, then walks the carpet
+    if (t > B.out - 0.3 && t < B.out) { car2.rotation.z = Math.sin(t * 60) * 0.04; } else car2.rotation.z = t > B.out && t < B.out + 0.3 ? -0.12 * (1 - (t - B.out) / 0.3) : 0;
+    const L0 = V3(-3.4, 1.3, 1.6), L1 = V3(0.8, 0, -0.5);
+    const wk = clamp01((t - B.walk) / (B.ido - B.walk - 0.2));
+    let px = L1.x, pz = L1.z;
+    k.root.visible = t >= B.out;
+    if (t < B.land) { const q = clamp01((t - B.out) / (B.land - B.out)); const pos = L0.clone().lerp(L1, q); pos.y = lerp(L0.y, 0, q) + Math.sin(q * Math.PI) * 2.6;
+      px = pos.x; pz = pos.z;
+      pose(k, { x: pos.x, y: pos.y, z: pos.z, ry: q * Math.PI * 3, rz: Math.sin(q * Math.PI * 2) * 0.5, aL: [-2.6, 0.9], aR: [-2.6, -0.9], eL: -0.2, eR: -0.2, lL: -0.6 * Math.sin(q * 9), lR: 0.6 * Math.sin(q * 9), kL: 0.6, kR: 0.6, hx: -0.3 }); }
+    else if (t < B.walk) { const q = clamp01((t - B.land) / 0.35);   // superhero landing, then rise
+      pose(k, { x: L1.x, z: L1.z, y: lerp(-0.45, 0, smooth(clamp01((t - B.land - 0.3) / 0.35))), ry: 0, kL: lerp(1.7, 0.1, smooth(clamp01((t - B.land - 0.3) / 0.35))), kR: lerp(1.2, 0.1, smooth(clamp01((t - B.land - 0.3) / 0.35))),
+        lL: -0.9 * (1 - q * 0.3), lean: 0.35 * (1 - smooth(clamp01((t - B.land - 0.3) / 0.35))), aR: t > B.bq ? [-0.55, -0.15] : [-0.4, -1.1], eR: t > B.bq ? -1.1 : -0.2, aL: [-0.4, 0.9], eL: -0.3, hx: -0.1 }); }
+    else { px = lerp(L1.x, 1, smooth(wk)); pz = lerp(L1.z, -2.4, smooth(wk));
+      pose(k, t < B.ido ? { ...(wk > 0 && wk < 1 ? walk(t, 0.45) : idle(t)), x: px, z: pz, ry: wk < 1 ? Math.atan2(1 - L1.x, -2.4 - L1.z) * (1 - smooth(clamp01((wk - 0.8) / 0.2))) : 0, aR: [-0.55, -0.15], eR: -1.1, aL: [-0.5, 0.2], eL: -1.2 }
+        : { ...idle(t), x: px, z: pz, ry: 0, aR: [-2.8, -0.3], eR: -0.2, aL: [-0.4, 0.2], eL: -0.6, hx: -0.15 }); }
+    updPoof(pfOut, t, B.out); updPoof(pfLand, t, B.land);
+    const h = handPos(k); dr.bq.visible = t >= B.bq; const bs = clamp01((t - B.bq) / 0.2); dr.bq.scale.setScalar(bs < 1 ? 0.3 + 0.9 * smooth(bs) : 1);
+    dr.bq.position.set(h.x, h.y + 0.1, h.z + 0.06); pfBq.position.copy(h); updPoof(pfBq, t, B.bq); dr.veil.rotation.x = Math.sin(t * 2) * 0.08 + (t > B.out && t < B.land ? 0.6 : 0);
     fans.forEach((F, i) => { pose(F.f, { ...idle(t + F.ph), x: F.x, z: F.z, ry: Math.atan2(px - F.x, pz - F.z), aR: [-1.6, -0.1], eR: -1.2, y: t > B.ido ? Math.abs(Math.sin(t * 8 + F.ph)) * 0.2 : 0 });
-      const fh = handPos(F.f); flashes[i].position.copy(fh).add(V3(0, 0.15, 0)); flashes[i].lookAt(camera.position); const q = ((t + F.ph) * 1.7) % 1; flashes[i].material.opacity = t > B.out && q < 0.08 ? 1 : 0; });
+      const fh = handPos(F.f); flashes[i].position.copy(fh).add(V3(0, 0.15, 0)); flashes[i].lookAt(camera.position); const q = ((t + F.ph) * 1.7) % 1; flashes[i].material.opacity = t > B.land && q < 0.08 ? 1 : 0; });
     updConfetti(t, B.ido);
     uiPop = t > B.ido ? [X.pop || 'I DO (MYSELF)', B.ido] : null; };
 } else if (BEAT === 'wrestling') {
