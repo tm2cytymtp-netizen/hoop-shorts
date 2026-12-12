@@ -274,11 +274,15 @@ def _player_photos(db, video, bib: dict) -> dict:
             names.append(p["name"] if isinstance(p, dict) else p)
         if c.get("player") and not c.get("no_photo"):   # no_photo: invented figure (e.g. a joke "kid")
             names.append(c["player"])
+        for f in (c.get("extra") or {}).get("faces") or []:   # other real players in a blocky scene (e.g. brothers, an opponent)
+            names.append(f)
         if c.get("broll"):
             brolls.append(c["broll"])
-    for i, name in enumerate(dict.fromkeys(names)):
-        try:
-            ph = commons.find_photo(name, d / f"player_{i}.jpg")
+    uniq = list(dict.fromkeys(names))
+    lasts = [n.split()[-1].lower() for n in uniq]
+    for i, name in enumerate(uniq):
+        try:   # siblings share a surname: then the file title must also carry the first name
+            ph = commons.find_photo(name, d / f"player_{i}.jpg", require_first=lasts.count(name.split()[-1].lower()) > 1)
         except Exception:
             ph = None
         if ph:
@@ -465,7 +469,8 @@ def _render_chart_inner(sc, bib, dur, out, fps, reveal_state, photos, charts, v,
         stickman3d.render_blocky3d({"beat": c.get("beat", "hook"), "player": nm, "team": c.get("team", ""),
                                     "photo": None if c.get("no_photo") else photos.get(nm), "number": c.get("number"),
                                     "skin": c.get("skin"), "kicker": v.get("kicker", ""), "text": v.get("text", ""),
-                                    "extra": c.get("extra")}, dur, out, fps)
+                                    "extra": c.get("extra"),
+                                    "others": [photos.get(n) for n in (c.get("extra") or {}).get("faces", [])]}, dur, out, fps)
         print(f"Scene {sc.idx}: 3D blocky render", flush=True)
     elif t == "ant3d":
         from . import stickman3d

@@ -220,10 +220,14 @@ def render_blocky3d(spec: dict, duration: float, out: Path, fps: int = 30) -> Pa
         ini = "".join(w[0] for w in spec.get("player", "?").split()[:2]).upper()
         dd.text((280, 280), ini, font=font("Anton-Regular.ttf", 200), anchor="mm", fill=(245, 245, 250))
     disc.save(job / "face_disc.png")
+    for i, ph in enumerate(spec.get("others") or []):   # extra real players in the scene (e.g. brothers): each gets his own licensed photo badge
+        if ph:
+            _photo_disc(ph, 440, ring).save(job / f"face_{i}.png")
     hexc = lambda c: "#%02x%02x%02x" % tuple(c[:3])
     data = {"beat": spec.get("beat", "hook"), "dur": duration, "team": [hexc(team[0]), hexc(team[1])],
             "team_name": spec.get("team", ""), "number": spec.get("number"), "skin": spec.get("skin") or "#4a2c1e",
-            "kicker": spec.get("kicker", ""), "text": spec.get("text", ""), "extra": spec.get("extra") or {}}
+            "kicker": spec.get("kicker", ""), "text": spec.get("text", ""), "extra": spec.get("extra") or {},
+            "others": [bool(p) for p in (spec.get("others") or [])]}
     (job / "data.json").write_text(json.dumps(data))
     ev = Path(out).with_suffix(".sfx.json")
     cmd = [sys.executable, str(D3 / "capture.py"), str(out), str(duration), "--page", "blocky.html",

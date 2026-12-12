@@ -54,6 +54,7 @@ function timeOfDay(name, k = 1) {
 // ------------------------------------------------------------------ characters (rounded blocks)
 const loader = new THREE.TextureLoader();
 const faceTex = await loader.loadAsync('/job/face_disc.png'); faceTex.colorSpace = THREE.SRGBColorSpace;
+const FACES = await Promise.all((D.others || []).map((ok, i) => ok ? loader.loadAsync(`/job/face_${i}.png`).then((tx) => (tx.colorSpace = THREE.SRGBColorSpace, tx)) : null));   // other real players' licensed photo badges
 function numberTex(n, fg, bg) { return canvasTex(256, 256, (g) => { g.clearRect(0, 0, 256, 256); if (n == null || n === '') return;
   g.font = '900 170px "DejaVu Sans", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
   g.lineWidth = 22; g.strokeStyle = bg; g.strokeText(String(n), 128, 136); g.fillStyle = fg; g.fillText(String(n), 128, 136); }); }
@@ -390,6 +391,63 @@ function cutCam(t, target, shots) { const u = t / DUR; let s = shots[0]; for (co
   return { p: [tg.x + Math.sin(ang) * d, tg.y + (s.h ?? 0.3), tg.z + Math.cos(ang) * d], l: [tg.x, tg.y, tg.z], fov: s.fov ?? 44 }; }
 const headOf = (c) => c.head.getWorldPosition(new THREE.Vector3()).add(V3(0, 0.3 * c.root.scale.x, 0));
 const X = D.extra || {};
+// ------------------------------------------------------------------ helpers for the Giannis story (Dec 2026)
+function realChar(i, o = {}) { const f = FACES[i]; return makeChar({ skin: D.skin, ...o, face: f || null }); }   // other real players: their own licensed photo badge
+function shades(c = '#111111') { const g = new THREE.Group(), fr = mat(c, 0.3), ln = new THREE.MeshStandardMaterial({ color: 0x15151a, metalness: 0.6, roughness: 0.15 });
+  for (const sd of [-1, 1]) { const l = box(0.17, 0.1, 0.03, ln, 0.03); l.position.x = 0.11 * sd; g.add(l); const arm = box(0.02, 0.02, 0.22, fr, 0.008); arm.position.set(0.2 * sd, 0.02, -0.11); g.add(arm); }
+  const br = box(0.07, 0.025, 0.03, fr, 0.01); br.position.y = 0.02; g.add(br); g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); return g; }
+function shotCam(t, shots) { const u = t / DUR; let s = shots[0]; for (const x of shots) if (u >= x.at) s = x;   // hard cuts between fixed set-ups, each with a slow drift
+  const d = t - s.at * DUR, dr = s.drift || [0, 0, 0]; return { p: [s.p[0] + dr[0] * d, s.p[1] + dr[1] * d, s.p[2] + dr[2] * d], l: s.l, fov: s.fov || 42 }; }
+function athensSet(o = {}) {   // whitewashed Athens street: road, tiled sidewalk, blue shutters, laundry, bougainvillea, a temple on the hill, scooters, tourists, pigeons
+  ground('#e6dcc6');
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(160, 5), mat('#55585f', 0.9)); road.rotation.x = -Math.PI / 2; road.position.set(0, 0.01, -6.6); road.receiveShadow = true; scene.add(road);
+  for (let x = -60; x < 60; x += 4) { const l = box(1.6, 0.02, 0.16, '#f4f4f4', 0.01); l.position.set(x, 0.02, -6.6); scene.add(l); }
+  const tt = canvasTex(256, 256, (g) => { g.fillStyle = '#ddd3bd'; g.fillRect(0, 0, 256, 256); g.strokeStyle = '#c4b99f'; g.lineWidth = 3; for (let i = 0; i <= 256; i += 64) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 256); g.moveTo(0, i); g.lineTo(256, i); g.stroke(); } });
+  tt.wrapS = tt.wrapT = THREE.RepeatWrapping; tt.repeat.set(40, 2.5);
+  const side = new THREE.Mesh(new THREE.PlaneGeometry(160, 10), new THREE.MeshStandardMaterial({ map: tt, roughness: 0.8 })); side.rotation.x = -Math.PI / 2; side.position.set(0, 0.012, -0.6); side.receiveShadow = true; scene.add(side);
+  const shut = ['#2d6cdf', '#1f8fb5', '#2d4a8a', '#3fa7a0'];
+  for (let i = 0; i < 12; i++) { const w = 4 + (i % 3) * 0.6, h = 4.5 + (i % 4) * 1.1, x = -30 + i * 5.2, z = -11.5 - (i % 2) * 0.8; const b = box(w, h, 3.4, i % 4 === 3 ? '#f3e7cf' : '#f7f4ee', 0.08); b.position.set(x, h / 2, z); scene.add(b);
+    const door = box(0.9, 1.7, 0.1, shut[i % 4], 0.03); door.position.set(x - w * 0.25, 0.85, z + 1.72); scene.add(door);
+    for (let r = 0; r < Math.floor(h / 1.8); r++) for (const sd of [-1, 1]) { const wn = box(0.7, 0.8, 0.08, shut[(i + r) % 4], 0.03); wn.position.set(x + 0.9 * sd + 0.3, 1.9 + r * 1.6, z + 1.72); scene.add(wn); }
+    if (i % 2 === 0) { const bal = box(w * 0.7, 0.1, 0.7, '#ffffff', 0.03); bal.position.set(x, 3.0, z + 1.95); scene.add(bal);
+      const cols = ['#ff6b9a', '#ffd23f', '#7fd1ff', '#ffffff', '#3fd17a']; for (let c = 0; c < 4; c++) { const cl = new THREE.Mesh(new THREE.PlaneGeometry(0.35, 0.45), new THREE.MeshStandardMaterial({ color: col(cols[(c + i) % 5]), side: THREE.DoubleSide })); cl.position.set(x - 1 + c * 0.6, 3.6, z + 2.2); scene.add(cl); TICK.push((t) => { cl.rotation.x = Math.sin(t * 2.2 + c + i) * 0.25; }); } }
+    if (i % 3 === 1) for (let f = 0; f < 9; f++) { const fl = new THREE.Mesh(new THREE.SphereGeometry(0.28 + rnd() * 0.18, 10, 8), mat(f % 3 ? '#e0368a' : '#3f9b4a', 0.8)); fl.position.set(x + w / 2 - 0.2, 1.2 + rnd() * h * 0.7, z + 1.7 + rnd() * 0.3); scene.add(fl); } }
+  // the hill + a white temple on top (far away, softened by the haze)
+  const hill = new THREE.Mesh(new THREE.ConeGeometry(34, 14, 10), mat('#a89a72', 0.95)); hill.position.set(14, 4, -78); hill.scale.y = 0.75; scene.add(hill);
+  const tg = new THREE.Group(); const base = box(12, 1, 6, '#efe8d8', 0.05); tg.add(base); for (let i = 0; i < 8; i++) for (const zz of [-2.5, 2.5]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.34, 3.2, 12), mat('#f3eee2')); c.position.set(-5.2 + i * 1.48, 2.1, zz); tg.add(c); }
+  const roofT = box(12.4, 0.7, 6.2, '#efe8d8', 0.05); roofT.position.y = 4.0; tg.add(roofT); tg.position.set(14, 10.6, -78); scene.add(tg);
+  // olive trees + a little café
+  for (let i = 0; i < 6; i++) { const g = new THREE.Group(); const tr = box(0.26, 1.8, 0.26, '#7a6247', 0.06); tr.position.y = 0.9; g.add(tr);
+    for (let b = 0; b < 4; b++) { const bl = new THREE.Mesh(new THREE.SphereGeometry(0.75 + rnd() * 0.3, 10, 8), mat('#8a9a5b', 0.9)); bl.position.set((rnd() - 0.5) * 1.0, 2.1 + rnd() * 0.6, (rnd() - 0.5) * 0.8); bl.castShadow = true; g.add(bl); }
+    g.position.set(-22 + i * 9 + (i % 2) * 2, 0, -4.4); scene.add(g); }
+  const cafe = new THREE.Group(); const tb = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.05, 20), mat('#ffffff')); tb.position.y = 0.75; cafe.add(tb);
+  const leg = box(0.06, 0.75, 0.06, '#444', 0.02); leg.position.y = 0.37; cafe.add(leg); const umb = new THREE.Mesh(new THREE.ConeGeometry(1.4, 0.55, 10), mat('#2d6cdf')); umb.position.y = 2.3; cafe.add(umb);
+  const pole = box(0.05, 2.2, 0.05, '#ffffff', 0.02); pole.position.y = 1.1; cafe.add(pole); for (const sd of [-1, 1]) { const ch = box(0.42, 0.08, 0.42, '#c8a46a', 0.03); ch.position.set(0.75 * sd, 0.45, 0); cafe.add(ch); const cb = box(0.42, 0.5, 0.06, '#c8a46a', 0.03); cb.position.set(0.75 * sd + 0.21 * sd, 0.7, 0); cb.rotation.y = Math.PI / 2; cafe.add(cb); }
+  cafe.position.set(5.4, 0, -2.4); scene.add(cafe);
+  // scooters zipping along the road
+  for (let i = 0; i < 3; i++) { const s = new THREE.Group(); const bd = box(1.3, 0.5, 0.45, ['#d7262e', '#ffd23f', '#2d6cdf'][i], 0.15); bd.position.y = 0.55; s.add(bd);
+    const rd = box(0.4, 0.75, 0.4, '#2b2e36', 0.1); rd.position.set(-0.15, 1.2, 0); s.add(rd); const hm = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), mat('#ffffff', 0.3)); hm.position.set(-0.15, 1.75, 0); s.add(hm);
+    for (const wx of [-0.5, 0.5]) { const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.12, 16), mat('#1d1f26')); wh.rotation.x = Math.PI / 2; wh.position.set(wx, 0.25, 0); s.add(wh); }
+    scene.add(s); const dir = i % 2 ? 1 : -1, x0 = -20 + i * 15; TICK.push((t) => { s.position.set((((x0 + dir * t * 7) % 60) + 90) % 60 - 30, 0, dir > 0 ? -5.6 : -7.6); s.rotation.y = dir > 0 ? 0 : Math.PI; }); }
+  // pigeons pecking on the tiles
+  for (let i = 0; i < 7; i++) { const p = new THREE.Group(); const pb = box(0.22, 0.16, 0.14, '#8a8f9a', 0.06); pb.position.y = 0.1; p.add(pb); const ph2 = box(0.1, 0.1, 0.1, '#6b707b', 0.04); ph2.position.set(0.13, 0.2, 0); p.add(ph2);
+    p.position.set(-3.5 + rnd() * 3, 0, 2.2 + rnd() * 1.4); p.rotation.y = rnd() * 6; scene.add(p); const ph = rnd() * 6; TICK.push((t) => { ph2.position.y = 0.2 - Math.max(0, Math.sin(t * 6 + ph)) * 0.09; p.position.x += Math.sin(t + ph) * 0.002; }); }
+  // tourists strolling along the sidewalk behind the stall
+  for (let i = 0; i < 4; i++) { const c = makeChar({ scale: 0.95, skin: ['#f0c8a0', '#c99a74', '#e0b48a', '#8a5a3c'][i], shirt: ['#ff9e6b', '#7fd1ff', '#ffffff', '#c7f0b8'][i], pants: ['#e9e2cf', '#3b5b8f', '#2b2e36', '#e9e2cf'][i], trim: '#ffffff', hair: ['#c9a46a', '#15100c', '#5a4632', '#15100c'][i], trimLines: false });
+    const dir = i % 2 ? 1 : -1, x0 = -12 + i * 7, z = -3.0 - (i % 2) * 0.7; TICK.push((t) => pose(c, { ...walk(t + i, 0.5), x: (((x0 + dir * t * 1.0) % 30) + 45) % 30 - 15, z, ry: dir * Math.PI / 2 })); }
+  // the stall: folding table of shades, watches and DVDs, plus a spinning display board of sunglasses
+  const S = {};
+  if (!o.noStall) {
+    const tb2 = box(2.6, 0.08, 0.95, '#f4f4f4', 0.02); tb2.position.set(-0.2, 0.86, -1.0); scene.add(tb2); for (const [lx, lz] of [[-1.2, -0.4], [1.0, -0.4], [-1.2, 0.4], [1.0, 0.4]]) { const l = box(0.05, 0.86, 0.05, '#9aa3b5', 0.02); l.position.set(-0.2 + lx, 0.43, -1.0 + lz); scene.add(l); }
+    const cloth = box(2.65, 0.02, 1.0, '#d7262e', 0.01); cloth.position.set(-0.2, 0.9, -1.0); scene.add(cloth);
+    for (let i = 0; i < 6; i++) { const sh = shades(['#111111', '#e8721f', '#2d6cdf', '#ff3fa4', '#ffd23f', '#ffffff'][i]); sh.position.set(-1.25 + i * 0.32, 0.95, -0.75); sh.rotation.x = -0.3; scene.add(sh); }
+    for (let i = 0; i < 5; i++) { const wt = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.02, 8, 18), new THREE.MeshStandardMaterial({ color: i % 2 ? 0xc0c6d0 : 0xf2c14e, metalness: 0.9, roughness: 0.2 })); wt.rotation.x = -Math.PI / 2; wt.position.set(0.5 + (i % 3) * 0.22, 0.93, -1.2 + Math.floor(i / 3) * 0.22); scene.add(wt); }
+    for (let i = 0; i < 4; i++) { const dv = box(0.3, 0.05 + i * 0.03, 0.4, ['#7a3eff', '#ff3b30', '#2d6cdf', '#111'][i], 0.01); dv.position.set(-1.1 + i * 0.05, 0.93 + i * 0.02, -1.25); dv.rotation.y = i * 0.15; scene.add(dv); }
+    const board = new THREE.Group(); const pnl = box(1.2, 1.9, 0.08, '#f7f4ee', 0.04); pnl.position.y = 1.25; board.add(pnl);
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) { const sh = shades(['#111111', '#e8721f', '#2d6cdf', '#ff3fa4'][(r + c) % 4]); sh.position.set(-0.36 + c * 0.36, 0.6 + r * 0.42, 0.07); board.add(sh); }
+    const st = box(0.08, 0.4, 0.08, '#9aa3b5', 0.02); st.position.y = 0.2; board.add(st); board.position.set(1.6, 0, -1.3); scene.add(board); TICK.push((t) => { board.rotation.y = Math.sin(t * 0.8) * 0.5; });
+    S.board = board; }
+  return S; }
 // ------------------------------------------------------------------ beats
 let render = () => {};
 const B = {};
@@ -401,7 +459,7 @@ if (BEAT === 'hook') {
   render = (t) => { pose(k, idle(t, { aR: [-2.9, -0.1], hx: -0.15, ry: Math.sin(t * 0.4) * 0.2 }));
     const h = handPos(k); ball.position.set(h.x, h.y + 0.28, h.z); ball.rotation.y = t * 14; };
 } else if (BEAT === 'born') {
-  timeOfDay('morning'); townSet({ noPalms: !!X.noPalms });
+  timeOfDay('morning'); if (X.set === 'athens') athensSet({ noStall: true }); else townSet({ noPalms: !!X.noPalms });
   const blanket = box(2.4, 0.06, 2, '#7fb7ff', 0.03); blanket.position.set(0, 0.03, 0.5); scene.add(blanket);
   const baby = hero({ scale: 0.42, headScale: 1.55, shirt: '#ffffff', pants: '#ffffff', trim: '#7fb7ff', number: null, shorts: true });
   ball.visible = true; ball.scale.setScalar(0.8);
@@ -494,14 +552,14 @@ if (BEAT === 'hook') {
     else drawScreen(scr, X.notrade ? 'WELCOME' : 'TRADED!', X.to || 'TO SAN ANTONIO', TEAM[0], TEAM[1]);
     updPoof(pf, t, B.trade); updConfetti(t, B.trade); };
 } else if (BEAT === 'trophy') {
-  timeOfDay('indoor'); gymSet({ paint: '#111111', crowd: '#c4ced4' }); setScore('CHAMPS', 'FINALS MVP');
+  timeOfDay('indoor'); gymSet({ paint: X.paint || '#111111', crowd: X.paint || '#c4ced4' }); setScore(...(X.sb || ['CHAMPS', 'FINALS MVP']));
   const k = hero(); const tr = trophy(); addConfetti(140, V3(0, 0, 0));
   CAM = [{ t: 0, p: [0.5, 0.6, 4.2], l: [0, 2.4, 0], fov: 46 }, { t: 0.6, p: [-2.4, 0.9, 3.6], l: [0, 2.3, 0], fov: 42 }, { t: 1, p: [-3.2, 2.5, 5.5], l: [0, 2.0, 0], fov: 44 }];
   ev(0.1, 'airhorn', -4); ev(0.15, 'crowd', -2); ev(DUR * 0.5, 'crowd', -6);
   CAMF = (t) => follow(headOf(k).add(V3(0, -0.6, 0)), headOf(k).add(V3(0, 0.6, 0)), -0.5 + t * 0.18, 4.4, -0.6, 40);
   render = (t) => { const lift = smooth(t / 0.8); pose(k, { ...idle(t), y: Math.abs(Math.sin(t * 3)) * 0.14, kL: 0.15 + Math.abs(Math.cos(t * 3)) * 0.4, kR: 0.15 + Math.abs(Math.cos(t * 3)) * 0.4, eL: -0.25, eR: -0.25, aL: [-2.9 * lift, 0.15], aR: [-2.9 * lift, -0.15], hx: -0.08 * lift, ry: Math.sin(t * 0.5) * 0.3 });
     const h = handPos(k, 0).add(handPos(k, 1)).multiplyScalar(0.5); tr.position.set(h.x, h.y + 0.05, h.z); tr.rotation.y = Math.sin(t) * 0.3;
-    updConfetti(t, 0); crowdJump(t, 1); };
+    updConfetti(t, 0); crowdJump(t, 1); uiPop = X.pop && t > 0.35 * DUR ? [X.pop, 0.35 * DUR] : null; };
 } else if (BEAT === 'claw') {
   timeOfDay('indoor'); gymSet({ paint: '#111111', crowd: '#c4ced4' }); setScore('DEFENSE', 'LOCKED');
   const k = hero(); const opp = makeChar({ skin: '#c99a74', shirt: '#e8eaef', pants: '#e8eaef', trim: '#50545f' }); ball.visible = true;
@@ -886,6 +944,292 @@ if (BEAT === 'hook') {
     else { const j = clamp01((t - B.jump) / 0.9); const hang = t > B.dunk && t < B.dunk + 0.6;
       pose(k, { x: lerp(3.9, 4.75, smooth(j * 2)), ry: Math.PI / 2, y: hang ? 1.25 : Math.sin(Math.PI * Math.min(1, j * 1.1)) * 1.3, aR: [-3.0, -0.1], eR: -0.1, aL: [hang ? -3.0 : -1.5, 0.2], eL: hang ? -0.2 : -0.8, lL: -0.7, lR: 0.3, kL: 1.3, kR: hang ? 1.1 : 0.5, hx: -0.3 });
       ball.position.copy(t < B.dunk ? handPos(k) : V3(HOOP.x, Math.max(0.16, HOOP.y - 0.2 - 4.9 * (t - B.dunk) ** 2), 0)); } };
+} else if (BEAT === 'athens') {
+  // Athens street hustle: whitewashed blocks, a temple on the hill, tourists, scooters, pigeons, a stall of shades / watches / DVDs
+  timeOfDay('day'); const S = athensSet(); const mode = X.mode || 'hook';
+  const k = hero({ shirt: '#f2f2f2', pants: '#3b5b8f', trim: '#f2f2f2', number: null, trimLines: false, scale: mode === 'hook' ? 1 : 0.9 });
+  const bro = mode === 'hustle' ? realChar(0, { shirt: '#e8721f', pants: '#2b2e36', trim: '#e8721f', number: null, trimLines: false, hair: '#15100c', scale: 0.95 }) : null;
+  const held = shades('#e8721f'); scene.add(held); const onHead = shades('#111111'); k.head.add(onHead); onHead.position.set(0, 0.69, 0.06); onHead.rotation.x = -1.1; onHead.visible = false;
+  const coin = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.02, 20), new THREE.MeshStandardMaterial({ color: 0xf2c14e, metalness: 0.9, roughness: 0.2 })); coin.castShadow = true; scene.add(coin);
+  const buyer = makeChar({ skin: '#f0c8a0', shirt: '#7fd1ff', pants: '#e9e2cf', trim: '#7fd1ff', hair: '#c9a46a', scale: 0.98, trimLines: false });
+  const hat = box(0.7, 0.08, 0.7, '#f4e3b5', 0.03); hat.position.y = 0.68; buyer.head.add(hat); const hatTop = box(0.42, 0.18, 0.42, '#f4e3b5', 0.05); hatTop.position.y = 0.78; buyer.head.add(hatTop);
+  const cam2 = box(0.22, 0.14, 0.1, '#1d1f26', 0.03); scene.add(cam2);
+  if (mode === 'hook') {
+    B.show = 0.12 * DUR; B.on = 0.55 * DUR;
+    ev(0.05, 'whoosh', -4); ev(B.show, 'pop', -2); ev(B.on, 'ding', -2); KICKS = [B.on];
+    buyer.root.visible = false; cam2.visible = false;
+    CAMF = (t) => t < B.show ? { p: [1.2 - t * 0.8, 1.7, 2.6 + t * 0.8], l: [0.9, 1.35, -1.3], fov: 36 }
+      : cutCam(t, headOf(k).add(V3(0, -0.45, 0)), [{ at: B.show / DUR, ang: 0.35, dist: 3.0, h: 0.1, spin: -0.1 }, { at: (B.on - 0.1) / DUR, ang: -0.55, dist: 2.6, h: -0.35, look: 0.2, fov: 40, spin: 0.12 }, { at: 0.8, ang: 0.2, dist: 4.6, h: 0.5, spin: 0.08 }]);
+    render = (t) => { const up = smooth((t - B.show) / 0.35), put = smooth((t - B.on + 0.35) / 0.35);
+      pose(k, { ...idle(t), z: -1.75, aR: [lerp(-0.4, -1.55, up) - put * 1.3, -0.25 + put * 0.15], eR: lerp(-0.6, -0.2, up) - put * 1.0, aL: [-0.5, 0.3], eL: -0.9, hy: Math.sin(t * 0.9) * 0.2, hx: -0.05 });
+      if (t < B.on) { held.visible = true; held.position.copy(handPos(k)).add(V3(0, 0.12, 0.08)); held.rotation.set(0, Math.sin(t * 3) * 0.3, 0); onHead.visible = false; }
+      else { held.visible = false; onHead.visible = true; }
+      coin.visible = false;
+      uiPop = t > B.on + 0.15 ? [X.pop || 'SHADES? WATCHES?', B.on + 0.15] : null; };
+  } else {
+    // hustle: Giannis sells to a tourist (coin flips), big bro works the crowd with watches; hard cuts between the brothers
+    B.sales = [0.18, 0.46, 0.72].map((u) => u * DUR); const watch = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.025, 8, 20), new THREE.MeshStandardMaterial({ color: 0xf2c14e, metalness: 0.9, roughness: 0.25 })); scene.add(watch);
+    B.sales.forEach((s) => { ev(s, 'whoosh', -8); ev(s + 0.45, 'ding', -2); }); KICKS = B.sales.map((s) => s + 0.45);
+    CAMF = (t) => { const g = headOf(k).add(V3(0, -0.5, 0)), b = bro ? headOf(bro).add(V3(0, -0.5, 0)) : g;
+      const u = t / DUR; return u < 0.3 ? cutCam(t, g.clone().lerp(headOf(buyer), 0.5), [{ at: 0, ang: -0.1, dist: 4.4, h: 0.5, spin: 0.08 }])
+        : u < 0.56 ? cutCam(t, b, [{ at: 0.3, ang: 0.5, dist: 3.4, h: -0.2, look: 0.2, fov: 42, spin: 0.12 }])
+        : u < 0.8 ? cutCam(t, g, [{ at: 0.56, ang: -0.45, dist: 3.0, h: -0.2, look: 0.15, fov: 42, spin: -0.1 }])
+        : { p: [0.6 + (t - 0.8 * DUR) * 0.6, 3.6, 7.5], l: [0, 1.1, -1.2], fov: 44 }; };
+    render = (t) => { let i = 0; while (i < 2 && t >= B.sales[i + 1]) i++; const s = B.sales[i], q = clamp01((t - s) / 0.45);
+      pose(k, { ...idle(t), z: -1.75, x: -0.5, aR: [lerp(-0.4, -1.5, Math.sin(Math.PI * q)), -0.2], eR: -0.4, aL: [-0.5, 0.3], eL: -0.9, ry: 0.6 });
+      held.visible = q < 0.55; held.position.copy(handPos(k)).add(V3(0, 0.1, 0.1));
+      pose(buyer, { ...idle(t + 1), x: 1.0, z: -0.1, ry: -2.42, aR: [-1.2 * Math.sin(Math.PI * q), -0.1], eR: -0.5 }); cam2.position.copy(handPos(buyer, 0)).add(V3(0, 0.05, 0.1));
+      coin.visible = q > 0.25 && q < 1; coin.position.copy(arc(handPos(buyer), handPos(k).add(V3(0, 0.1, 0)), s + 0.12, 0.33, t)); coin.rotation.x = t * 20;
+      if (bro) { pose(bro, { ...walk(t, 0.4), x: 2.0 + Math.sin(t * 0.9) * 1.1, z: -0.6, ry: Math.PI / 2 * Math.sign(Math.cos(t * 0.9)) * 0.6, aR: [-1.4 + Math.sin(t * 7) * 0.25, -0.5], eR: -0.3, aL: [-0.6, 0.3] });
+        watch.position.copy(handPos(bro)).add(V3(0, 0.1, 0.05)); watch.rotation.set(t * 3, t * 2, 0); }
+      uiPop = t > s + 0.45 ? [`SOLD x${i + 1}`, s + 0.45] : null; if (t > 0.8 * DUR) uiPop = [X.pop || 'SIDEWALK CEOs', 0.8 * DUR]; };
+  }
+} else if (BEAT === 'papers') {
+  // a government office: no papers (he grows up in the waiting chair while the calendar flips) ... or the APPROVED stamp + passport
+  timeOfDay('indoor'); ground('#3a3d4a'); const yes = X.mode === 'yes';
+  const ft = canvasTex(512, 512, (g) => { for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { g.fillStyle = (x + y) % 2 ? '#c9cdd6' : '#b7bcc8'; g.fillRect(x * 64, y * 64, 64, 64); } });
+  ft.wrapS = ft.wrapT = THREE.RepeatWrapping; ft.repeat.set(4, 3);
+  const fl = new THREE.Mesh(new THREE.PlaneGeometry(18, 12), new THREE.MeshStandardMaterial({ map: ft, roughness: 0.3 })); fl.rotation.x = -Math.PI / 2; fl.position.y = 0.01; fl.receiveShadow = true; scene.add(fl);
+  const wall = box(18, 6, 0.3, '#e9e3d3', 0.04); wall.position.set(0, 3, -4.2); scene.add(wall);
+  const win = box(3, 2, 0.1, '#bfe6ff', 0.03); win.material.emissive = col('#7fb7ff'); win.material.emissiveIntensity = 0.4; win.position.set(-4.5, 3.2, -4.0); scene.add(win);
+  for (let i = 0; i < 9; i++) { const sl = box(3.1, 0.06, 0.12, '#f4f4f4', 0.02); sl.position.set(-4.5, 2.3 + i * 0.22, -3.92); scene.add(sl); TICK.push((t) => { sl.rotation.x = 0.6 + Math.sin(t * 0.8 + i) * 0.05; }); }
+  const desk = box(2.8, 0.95, 1.2, '#7a5a3c', 0.05); desk.position.set(1.4, 0.48, -1.7); scene.add(desk);
+  const clerk = makeChar({ skin: '#e0b48a', shirt: '#f4f4f4', pants: '#2b2e36', trim: '#f4f4f4', hair: '#5a4632', sleeves: true, shorts: false, trimLines: false });
+  const tie = box(0.1, 0.42, 0.03, '#2d4a8a', 0.02); tie.position.set(0, 0.5, 0.215); clerk.torso.add(tie);
+  for (let i = 0; i < 6; i++) { const st = box(0.42, 0.12 + (i % 3) * 0.25, 0.32, '#fbfbff', 0.01); st.position.set(0.4 + i * 0.36, 0.98 + (0.12 + (i % 3) * 0.25) / 2, -1.8 + (i % 2) * 0.25); scene.add(st); }
+  const papers = []; for (let i = 0; i < 26; i++) { const p = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.4), new THREE.MeshStandardMaterial({ color: 0xffffff, side: THREE.DoubleSide, roughness: 0.8 }));
+    const ph = rnd() * 10, r = 1.5 + rnd() * 2.5; scene.add(p); papers.push(p); TICK.push((t) => { const a = t * 0.9 + ph; p.position.set(1.4 + Math.cos(a) * r, 1.2 + ((t * 0.35 + ph) % 3), -1.5 + Math.sin(a) * r * 0.6); p.rotation.set(t * 2 + ph, t * 1.3, ph); }); }
+  // wall clock with spinning hands + flip calendar
+  const clock = new THREE.Mesh(new THREE.CircleGeometry(0.55, 40), mat('#ffffff', 0.4)); clock.position.set(3.5, 4.3, -4.02); scene.add(clock);
+  const rimC = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.05, 8, 40), mat('#2b2e36')); rimC.position.copy(clock.position); scene.add(rimC);
+  const hands = [0.42, 0.3].map((L, i) => { const h = box(0.04, L, 0.02, '#1b1b28', 0.01); h.geometry.translate(0, L / 2, 0); h.position.set(3.5, 4.3, -3.98); scene.add(h); return h; });
+  TICK.push((t) => { const sp = yes ? 1 : 14; hands[0].rotation.z = -t * sp; hands[1].rotation.z = -t * sp / 12; });
+  const calTex = canvasTex(256, 320, () => {}); const cal = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.4), new THREE.MeshBasicMaterial({ map: calTex })); cal.position.set(-1.3, 3.6, -4.02); scene.add(cal);
+  const drawCal = (top, big) => { const g = calTex.image.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, 256, 320); g.fillStyle = '#d7262e'; g.fillRect(0, 0, 256, 80);
+    g.fillStyle = '#fff'; g.font = '900 52px "DejaVu Sans", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(top, 128, 42);
+    g.fillStyle = '#1b1b28'; g.font = '900 96px "DejaVu Sans", sans-serif'; g.fillText(big, 128, 200); calTex.needsUpdate = true; };
+  // the big rubber stamp + the stamped sheet
+  const stamp = new THREE.Group(); const sb = box(0.5, 0.14, 0.34, yes ? '#2f9e44' : '#c21d2a', 0.03); stamp.add(sb);
+  const sh = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.35, 14), mat('#5a3a28')); sh.position.y = 0.24; stamp.add(sh);
+  const knob = new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 10), mat('#5a3a28')); knob.position.y = 0.45; stamp.add(knob); scene.add(stamp);
+  const mark = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.55), new THREE.MeshBasicMaterial({ transparent: true, map: canvasTex(512, 176, (g) => {
+    g.strokeStyle = yes ? '#2f9e44' : '#c21d2a'; g.lineWidth = 14; g.strokeRect(10, 10, 492, 156); g.fillStyle = yes ? '#2f9e44' : '#c21d2a';
+    g.font = '900 96px "DejaVu Sans", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(yes ? 'APPROVED' : 'NO PAPERS', 256, 92); }) }));
+  mark.position.set(1.0, 1.0, -1.25); mark.rotation.set(-Math.PI / 2, 0, 0.12); scene.add(mark);
+  const sheet = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 1.0), mat('#fbfbff', 0.8)); sheet.rotation.x = -Math.PI / 2; sheet.position.set(1.0, 0.975, -1.3); scene.add(sheet);
+  const passport = new THREE.Group(); const cover = box(0.32, 0.44, 0.05, '#1d3f8a', 0.02); passport.add(cover);
+  const crest = box(0.14, 0.14, 0.01, '#f2c14e', 0.01); crest.position.set(0, 0.05, 0.03); passport.add(crest); scene.add(passport); passport.visible = false;
+  const k = hero({ shirt: '#f2f2f2', pants: '#3b5b8f', trim: '#f2f2f2', number: null, trimLines: false });
+  const chairs = []; for (let i = 0; i < 4; i++) { const c = new THREE.Group(); const seat = box(0.7, 0.12, 0.7, '#2d6cdf', 0.04); seat.position.y = 0.48; c.add(seat);
+    const back = box(0.7, 0.7, 0.1, '#2d6cdf', 0.04); back.position.set(0, 0.85, -0.32); c.add(back); for (const [lx, lz] of [[-0.3, -0.3], [0.3, -0.3], [-0.3, 0.3], [0.3, 0.3]]) { const l = box(0.06, 0.45, 0.06, '#9aa3b5', 0.02); l.position.set(lx, 0.22, lz); c.add(l); }
+    c.position.set(-3.6 + i * 0.85, 0, -0.6); scene.add(c); chairs.push(c); }
+  addConfetti(yes ? 110 : 0, V3(0, 0, -1));
+  B.stamp = (yes ? 0.4 : 0.62) * DUR; KICKS = [B.stamp]; ev(B.stamp, 'boom', 0); ev(B.stamp + 0.05, yes ? 'ding' : 'pop', -2); if (yes) ev(B.stamp + 0.4, 'crowd', -6); else ev(0.1, 'whoosh', -10);
+  const top = { p: [1.05, 3.7, 0.55], l: [1.0, 1.0, -1.25], fov: 42 };
+  CAMF = yes ? (t) => shotCam(t, [{ at: 0, p: [1.4, 1.9, 3.8], l: [0.3, 1.3, -0.9], fov: 46, drift: [-0.25, 0, -0.1] }, { at: (B.stamp - 0.45) / DUR, ...top },
+      { at: (B.stamp + 0.35) / DUR, p: [-0.7, 1.45, 2.7], l: [-0.4, 1.75, -0.4], fov: 42, drift: [0.3, 0.05, -0.1] }, { at: 0.82, p: [2.9, 2.5, 4.6], l: [0, 1.5, -1], fov: 46, drift: [-0.3, 0, 0] }])
+    : (t) => shotCam(t, [{ at: 0, p: [-1.9, 1.7, 2.8], l: [-2.75, 1.1, -0.6], fov: 44, drift: [-0.15, 0, -0.15] }, { at: 0.32, p: [-4.4, 1.35, 1.9], l: [-2.6, 1.2, -0.7], fov: 42, drift: [0.15, 0, -0.1] },
+      { at: (B.stamp - 0.4) / DUR, ...top }, { at: (B.stamp + 0.8) / DUR, p: [-0.6, 2.8, 5.8], l: [-0.8, 1.2, -1.2], fov: 50, drift: [0.3, 0, 0] }]);
+  render = (t) => { const ss = clamp01((t - B.stamp + 0.35) / 0.35), up = clamp01((t - B.stamp) / 0.4);
+    stamp.position.set(1.0, 1.08 + (1 - Math.sin(Math.PI * Math.min(1, ss + up * 0.5))) * 0.9 * (t < B.stamp ? 1 : up), -1.25); stamp.rotation.z = 0.12;
+    mark.visible = t >= B.stamp; mark.scale.setScalar(t >= B.stamp ? 1 + Math.max(0, 0.4 - (t - B.stamp)) : 1);
+    pose(clerk, { ...idle(t), x: 1.4, z: -2.6, aR: [-1.2 + (t < B.stamp + 0.2 ? Math.sin(Math.PI * ss) * -0.6 : 0), -0.2], eR: -0.8, aL: [-0.8, 0.2], eL: -1.0 });
+    if (!yes) { const grow = smooth(t / (B.stamp)); k.root.scale.setScalar(lerp(0.45, 1.0, grow));
+      pose(k, { ...sitPose(), x: -3.6 + 0.85, z: -0.55, y: -0.4 + 0.0, hx: 0.2 + Math.sin(t * 2) * 0.1, aL: [-0.6, 0.2], aR: [-0.6, -0.2], eL: -1.2, eR: -1.2, hy: Math.sin(t * 0.7) * 0.4 });
+      k.root.position.y = 0.5 * k.root.scale.x - 0.1; drawCal('YEAR', String(Math.min(2012, 1994 + Math.floor(18 * clamp01(t / B.stamp)))));
+      uiPop = t > B.stamp + 0.15 ? [X.pop || 'STATELESS', B.stamp + 0.15] : null; }
+    else { const got = t > B.stamp + 0.25; drawCal('MAY 9', '2013');
+      pose(k, got ? { ...cheer(t), x: -0.4, z: -0.4, ry: 0.3, aL: [-2.8, 0.5], aR: [-2.9, -0.2], eR: -0.1 } : { ...idle(t), x: -0.4, z: -0.4, ry: 0.5, aR: [-0.6, -0.2], eR: -0.9 });
+      passport.visible = t > B.stamp + 0.05; if (passport.visible) { const a = clamp01((t - B.stamp - 0.05) / 0.3); passport.position.copy(V3(1.0, 1.1, -1.25).lerp(handPos(k).add(V3(0, 0.25, 0)), smooth(a))); passport.rotation.set(0, t * (got ? 2 : 9), 0); }
+      updConfetti(t, B.stamp + 0.2); uiPop = t > B.stamp + 0.3 ? [X.pop || 'CITIZEN!', B.stamp + 0.3] : null; }
+    };
+} else if (BEAT === 'sepolia') {
+  // the Sepolia courts: kids chase each other, a coach spots the skinny one... dunk... then the walk to practice as the bus flies past
+  timeOfDay('day'); const S = athensSet({ noStall: true });
+  const ct = (x, c) => { const pl = new THREE.Mesh(new THREE.PlaneGeometry(9, 6.5), mat(c, 0.85)); pl.rotation.x = -Math.PI / 2; pl.position.set(x, 0.02, 1.2); pl.receiveShadow = true; scene.add(pl);
+    const ln = new THREE.Mesh(new THREE.RingGeometry(0.9, 0.98, 40), new THREE.MeshBasicMaterial({ color: 0xffffff })); ln.rotation.x = -Math.PI / 2; ln.position.set(x, 0.03, 1.2); scene.add(ln); };
+  ct(-5.6, '#3f7a52'); ct(3.6, '#b2523a');
+  const fm = mat('#9aa3b5', 0.4); for (let i = 0; i < 12; i++) { const p = box(0.08, 2.4, 0.08, fm, 0.02); p.position.set(-10 + i * 1.8, 1.2, -1.9); scene.add(p); }
+  const fence = new THREE.Mesh(new THREE.PlaneGeometry(20, 2.3), new THREE.MeshStandardMaterial({ map: canvasTex(256, 64, (g) => { g.strokeStyle = '#c9d0db'; g.lineWidth = 1.5; for (let i = -64; i < 256; i += 8) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + 64, 64); g.moveTo(i + 64, 0); g.lineTo(i, 64); g.stroke(); } }), transparent: true, side: THREE.DoubleSide }));
+  fence.material.map.wrapS = THREE.RepeatWrapping; fence.material.map.repeat.set(6, 1); fence.position.set(0, 1.2, -1.9); scene.add(fence);
+  const steel = mat('#5f6b7a', 0.4); const pole = box(0.22, 3.6, 0.22, steel, 0.04); pole.position.set(HOOP.x + 1.4, 1.8, 0); scene.add(pole);
+  const bb = box(0.1, 1.1, 1.8, '#ffffff', 0.03); bb.position.set(HOOP.x + 0.42, 3.45, 0); scene.add(bb);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.025, 10, 40), mat('#ff5a1f', 0.4)); rim.rotation.x = Math.PI / 2; rim.position.copy(HOOP); scene.add(rim);
+  const kids = [0, 1, 2].map((i) => makeChar({ scale: 0.62, skin: ['#5a3a28', '#c99a74', '#8a5a3c'][i], shirt: ['#ffd23f', '#2d6cdf', '#e94e77'][i], pants: '#3b5b8f', trim: '#ffffff', hair: '#15100c', trimLines: false }));
+  const k = hero({ scale: 0.82, shirt: '#f2f2f2', pants: '#3b5b8f', trim: '#f2f2f2', number: null, trimLines: false });
+  const coach = makeChar({ skin: '#e0b48a', shirt: '#2d4a8a', pants: '#2b2e36', trim: '#ffffff', hair: '#8a8a8a', sleeves: true, shorts: false, trimLines: false });
+  const cap = box(0.64, 0.12, 0.7, '#d7262e', 0.04); cap.position.set(0, 0.63, 0.05); coach.head.add(cap);
+  const whistle = box(0.08, 0.06, 0.12, '#c9d0db', 0.02); scene.add(whistle);
+  const bag = box(0.55, 0.32, 0.3, '#d7262e', 0.08); scene.add(bag);
+  const bus = new THREE.Group(); const bbody = box(7.5, 2.4, 2.3, '#2d6cdf', 0.25); bbody.position.y = 1.5; bus.add(bbody);
+  for (let i = 0; i < 6; i++) { const w = box(0.9, 0.8, 2.34, '#bfe6ff', 0.05); w.position.set(-2.8 + i * 1.15, 1.9, 0); bus.add(w); }
+  for (const wx of [-2.5, 2.5]) for (const wz of [-1.1, 1.1]) { const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.3, 18), mat('#1d1f26')); wh.rotation.x = Math.PI / 2; wh.position.set(wx, 0.45, wz); bus.add(wh); }
+  const bsign = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.6), new THREE.MeshBasicMaterial({ map: canvasTex(256, 64, (g) => { g.fillStyle = '#111'; g.fillRect(0, 0, 256, 64); g.fillStyle = '#ffd23f'; g.font = '900 44px "DejaVu Sans", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('BUS', 128, 34); }) }));
+  bsign.position.set(0, 2.45, 1.17); bus.add(bsign); scene.add(bus);
+  ball.visible = true; B.spot = 0.2 * DUR; B.drive = 0.36 * DUR; B.dunk = B.drive + 1.0; B.walk = 0.72 * DUR;
+  KICKS = [B.dunk]; ev(B.spot, 'ding', -2); ev(B.spot + 0.05, 'pop', -4); ev(B.dunk, 'rim', 0); ev(B.dunk + 0.05, 'boom', -2); ev(B.walk + 0.4, 'whoosh', 0);
+  CAMF = (t) => shotCam(t, [{ at: 0, p: [-2.4, 1.7, 6.4], l: [-4.6, 0.9, 1.2], fov: 46, drift: [0.4, 0, -0.2] }, { at: B.spot / DUR, p: [-0.4, 1.5, 6.2], l: [-1.4, 1.1, 1.8], fov: 44, drift: [-0.15, 0, -0.2] },
+    { at: B.drive / DUR, p: [0.4, 1.4, 5.8], l: [2.2, 1.2, 0.8], fov: 46, drift: [0.6, 0, -0.2] }, { at: (B.dunk - 0.35) / DUR, p: [3.1, 1.1, 4.0], l: [4.6, 2.5, 0], fov: 48, drift: [0.1, 0.05, -0.1] },
+    { at: B.walk / DUR, p: [4.6, 1.5, -4.5], l: [-0.5, 1.0, -3.0], fov: 48, drift: [0, 0, 0] }]);
+  render = (t) => { kids.forEach((c, i) => { const a = t * 1.6 + i * 2.1; pose(c, { ...walk(t + i, 1.2), x: -5.6 + Math.cos(a) * 2.4, z: 1.2 + Math.sin(a) * 1.6, ry: -a }); });
+    if (t < B.drive) { const a = t * 1.6 + 6.3; pose(k, t < B.spot ? { ...walk(t, 1.2), x: -5.6 + Math.cos(a) * 2.4, z: 1.2 + Math.sin(a) * 1.6, ry: -a } : { ...idle(t), x: -2.8, z: 1.4, ry: -0.6, hy: -0.4 });
+      ball.position.set(-1.2, 0.16, 2.4); pose(coach, t < B.spot ? { ...walk(t, 0.6), x: lerp(-1.0, 0.0, t / B.spot), z: 2.6, ry: -Math.PI / 2 } : { ...idle(t), x: 0.0, z: 2.6, ry: -Math.PI / 2 - 0.3, aR: [-1.55, -0.3], eR: -0.05, wR: 0.2 });
+      uiPop = t > B.spot ? [X.pop || 'SPOTTED!', B.spot] : null; }
+    else if (t < B.walk) { const j = clamp01((t - B.drive) / 0.75), hang = t > B.dunk && t < B.dunk + 0.55;
+      if (t < B.dunk - 0.5) { const x = lerp(-0.5, 4.2, smooth(j)); pose(k, { ...dribble(t, { sp: 1.1 }), x, z: lerp(1.2, 0.2, j), ry: Math.PI / 2 }); ball.position.copy(ballAtDribble(k, t)); }
+      else { const jj = clamp01((t - B.dunk + 0.5) / 0.5); pose(k, { x: lerp(4.2, 4.8, jj), z: 0.2, ry: Math.PI / 2, y: hang ? 1.3 : (t < B.dunk ? jj * 1.3 : Math.max(0, 1.3 - (t - B.dunk - 0.55) * 4)), aR: [-3.0, -0.1], eR: -0.1, aL: [-1.6, 0.3], kL: 1.2, kR: 0.5, lL: -0.6, hx: -0.3 });
+        ball.position.copy(t < B.dunk ? handPos(k) : V3(HOOP.x, Math.max(0.16, HOOP.y - 0.25 - 4.9 * (t - B.dunk) ** 2), 0.05)); }
+      pose(coach, { ...cheer(t), x: 0.0, z: 2.6, ry: Math.PI / 2 }); whistle.visible = false;
+      uiPop = t > B.dunk ? [X.pop2 || 'FILATHLITIKOS', B.dunk] : null; }
+    else { const w = t - B.walk; pose(k, { ...walk(t, 0.75), x: lerp(-6, 1.5, w / (DUR - B.walk)), z: -3.0, ry: Math.PI / 2, aR: [-0.3, -0.5], eR: -1.2 }); ball.position.set(-1.2, 0.16, 2.4);
+      bag.position.copy(handPos(k)).add(V3(0, -0.1, 0.25)); pose(coach, { ...idle(t), x: 0.0, z: 2.6 }); uiPop = t > B.walk + 0.6 ? [X.pop3 || 'NO BUS FARE', B.walk + 0.6] : null; }
+    bag.visible = t >= B.walk; whistle.position.copy(handPos(coach)).add(V3(0, 0.1, 0.05));
+    bus.position.set(t < B.walk ? -40 : lerp(-26, 30, clamp01((t - B.walk) / 2.0)), 0, -6.6); };
+} else if (BEAT === 'snowrun') {
+  // rookie year: wires his money home, no cab fare, runs to the arena through the snow; a fan pulls over and gives him a ride
+  timeOfDay('snow'); ground('#eef3fb'); const snow = particles(1600, 'snow', { x: 26, y: 10, z: 16, c: V3(2, 0, -2) });
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(160, 5), mat('#c9d2e0', 0.9)); road.rotation.x = -Math.PI / 2; road.position.set(0, 0.01, -1.5); road.receiveShadow = true; scene.add(road);
+  const sw = new THREE.Mesh(new THREE.PlaneGeometry(160, 3), mat('#f6f9ff', 0.9)); sw.rotation.x = -Math.PI / 2; sw.position.set(0, 0.015, -5.5); scene.add(sw);
+  const shopC = ['#7a2232', '#3d5a80', '#5a3d2b', '#2f5d4a', '#6b4a8a'];
+  for (let i = 0; i < 14; i++) { const h = 3.4 + (i % 3) * 1.2, s = box(4.6, h, 3, shopC[i % 5], 0.06); s.position.set(-24 + i * 4.8, h / 2, -8.6); scene.add(s);
+    const win = box(2.2, 1.3, 0.1, '#ffe0a0', 0.03); win.material.emissive = col('#ffb347'); win.material.emissiveIntensity = 0.6; win.position.set(-24 + i * 4.8 - 0.6, 1.4, -7.08); scene.add(win);
+    const roofS = box(4.7, 0.25, 3.1, '#f4f7fc', 0.08); roofS.position.set(-24 + i * 4.8, h + 0.1, -8.6); scene.add(roofS); }
+  const mt = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.8), new THREE.MeshBasicMaterial({ map: canvasTex(512, 112, (g) => { g.fillStyle = '#ffd23f'; g.fillRect(0, 0, 512, 112); g.fillStyle = '#111'; g.font = '900 62px "DejaVu Sans", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('MONEY TRANSFER', 256, 60); }) }));
+  mt.position.set(-4.8, 3.0, -7.05); scene.add(mt); TICK.push((t) => { mt.material.color.setScalar(0.8 + 0.2 * Math.abs(Math.sin(t * 5))); });
+  for (let i = 0; i < 8; i++) { const lp = box(0.12, 3.4, 0.12, '#2b2e36', 0.03); lp.position.set(-14 + i * 5, 1.7, -6.9); scene.add(lp); const bulb = box(0.4, 0.2, 0.4, '#fff6dd', 0.05); bulb.material.emissive = col('#ffd59a'); bulb.position.set(-14 + i * 5, 3.45, -6.9); scene.add(bulb);
+    const pl = new THREE.PointLight(0xffd59a, 10, 8, 1.6); pl.position.set(-14 + i * 5, 3.2, -6.2); scene.add(pl); }
+  for (let i = 0; i < 10; i++) { const bank = box(2.4 + rnd(), 0.5, 1.1, '#ffffff', 0.25); bank.position.set(-20 + i * 4.6, 0.2, 1.4); scene.add(bank); }
+  const arena = box(12, 6, 6, '#2b2e36', 0.1); arena.position.set(26, 3, -10); scene.add(arena);
+  const asign = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.2), new THREE.MeshBasicMaterial({ map: canvasTex(512, 100, (g) => { g.fillStyle = '#00471b'; g.fillRect(0, 0, 512, 100); g.fillStyle = '#eee1c6'; g.font = '900 64px "DejaVu Sans", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('ARENA', 256, 54); }) }));
+  asign.position.set(26, 5, -6.95); scene.add(asign);
+  const k = hero({ shirt: '#7fb7ff', pants: '#2b2e36', trim: '#7fb7ff', number: null, sleeves: true, shorts: false, trimLines: false });
+  const bills = []; for (let i = 0; i < 14; i++) { const b = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.14), new THREE.MeshBasicMaterial({ color: 0x5fbf6a, side: THREE.DoubleSide })); scene.add(b); bills.push(b); }
+  const suv = car(-30, -2.6, '#c9302c'); suv.scale.setScalar(1.05);
+  B.send = 0.04 * DUR; B.run = 0.28 * DUR; B.stop = 0.68 * DUR; B.in = B.stop + 0.7;
+  const xRun = (t) => t < B.run ? -4.6 : -4.6 + (t - B.run) * 4.2;
+  ev(B.send, 'whoosh', -6); ev(B.run, 'squeak', -6); ev(B.stop - 0.6, 'whoosh', -4); ev(B.stop, 'ding', -2); ev(B.in, 'pop', -2);
+  const xs = xRun(B.stop);
+  CAMF = (t) => { const h = headOf(k).add(V3(0, -0.5, 0));
+    if (t > B.stop - 0.6) return shotCam(t, [{ at: (B.stop - 0.6) / DUR, p: [xs + 3.6, 4.4, 1.8], l: [xs, 0.8, -3.6], fov: 46, drift: [-0.3, 0, 0] }, { at: (B.in + 0.1) / DUR, p: [xs - 3, 2.6, 5.5], l: [xs + 3, 1.0, -2.6], fov: 50, drift: [0.6, 0, 0] }]);
+    return cutCam(t, t < B.run ? h.clone().lerp(V3(-4.8, 2.6, -7), 0.3) : h, [{ at: 0, ang: 0.25, dist: 4.4, h: 0.3, spin: 0.08 }, { at: B.run / DUR, ang: 1.25, dist: 3.4, h: -0.2, spin: -0.1 },
+      { at: 0.46, ang: -1.1, dist: 2.8, h: -0.4, look: 0.25, fov: 46, spin: 0.08 }]); };
+  render = (t) => { updParticles(snow, t); const x = Math.min(xRun(t), xRun(B.stop));
+    if (t < B.run) pose(k, { ...idle(t), x, z: -5.6, ry: 0.2, aR: [-0.3 - Math.sin(t * 3) * 0.2, -0.3], eR: -0.9, hx: -0.4 + Math.sin(t * 2) * 0.1 });
+    else if (t < B.stop) pose(k, { ...walk(t, 1.7), x, z: -5.3, ry: Math.PI / 2, lean: 0.35 });
+    else if (t < B.in) pose(k, { ...idle(t), x, z: lerp(-5.3, -3.8, smooth((t - B.stop) / 0.6)), ry: Math.PI, aR: [-1.2, -0.3], eR: -0.3 });
+    k.root.visible = t < B.in;
+    bills.forEach((b, i) => { const q = (t - B.send - i * 0.12); b.visible = q > 0 && q < 2.2; b.position.set(-4.6 - q * (1.5 + i * 0.1), 1.4 + q * (1.2 + (i % 3) * 0.3), -6 - q * 0.6 + Math.sin(q * 3 + i) * 0.3); b.rotation.set(q * 4 + i, q * 3, i); });
+    const sx = t < B.stop - 1.2 ? -30 : t < B.stop ? lerp(-22, x - 0.4, smooth((t - B.stop + 1.2) / 1.2)) : t < B.in + 0.3 ? x - 0.4 : x - 0.4 + (t - B.in - 0.3) ** 2 * 6;
+    suv.position.set(sx, 0, -2.6);
+    uiPop = t > B.in ? [X.pop3 || 'FREE RIDE', B.in] : t > B.stop ? [X.pop2 || 'NEED A RIDE?', B.stop] : t > B.run ? [X.pop || 'NO CAB FARE', B.run] : null; };
+} else if (BEAT === 'finals') {
+  // 2021 Finals: down 0-2 to Booker's Suns; spin past the defender, rim-rattling dunk, the series flips to 4-2
+  timeOfDay('indoor'); gymSet({ paint: TEAM[0], crowd: TEAM[0] });
+  const k = hero(); const opp = realChar(0, { shirt: X.oppShirt || '#1d1160', pants: X.oppShirt || '#1d1160', trim: X.oppTrim || '#e56020', number: X.oppNum ?? null, numFg: '#ffffff', numBg: X.oppTrim || '#e56020', hair: '#15100c' });
+  const helpers = [0, 1].map((i) => makeChar({ skin: ['#c99a74', '#5a3a28'][i], shirt: X.oppShirt || '#1d1160', pants: X.oppShirt || '#1d1160', trim: X.oppTrim || '#e56020', hair: '#15100c' }));
+  addConfetti(130, V3(2, 0, 0)); ball.visible = true; const pfB = poof(V3(1.6, 0.3, 0.6));
+  B.spin = 0.24 * DUR; B.fall = B.spin + 0.35; B.dunk = B.spin + 1.25; B.flip = B.dunk + 0.5;
+  KICKS = [B.spin + 0.2, B.dunk]; ev(0.1, 'crowd', -10); ev(B.spin, 'squeak', -2); ev(B.fall, 'thud', -2); ev(B.fall + 0.05, 'ooh', -2); ev(B.dunk, 'rim', 0); ev(B.dunk + 0.03, 'boom', 0); ev(B.dunk + 0.1, 'crowd', 0);
+  [0, 1, 2, 3].forEach((i) => ev(B.flip + i * 0.4, 'ding', -4)); ev(B.flip + 1.7, 'airhorn', -2);
+  CAMF = (t) => shotCam(t, [{ at: 0, p: [3.8, 1.6, 3.8], l: [-0.4, 1.3, 1.3], fov: 40, drift: [-0.15, 0, 0] },
+    { at: B.spin / DUR, p: [-2.6, 0.9, 3.8], l: [0.6, 0.9, 1.2], fov: 48, drift: [0.3, 0, 0] },
+    { at: (B.dunk - 0.5) / DUR, p: [6.7, 0.9, 3.3], l: [4.6, 2.4, 0.1], fov: 50, drift: [0, 0.05, 0] },
+    { at: (B.flip + 0.3) / DUR, p: [-2.0, 2.0, 0.8], l: [-2.0, 4.6, -10.5], fov: 50, drift: [0, 0, -0.15] }]);
+  render = (t) => { const start = V3(-0.8, 0, 1.4);
+    if (t < B.spin) { pose(k, { ...dribble(t, { sp: 0.3 }), x: start.x + Math.sin(t * 2) * 0.3, z: start.z, ry: Math.PI / 2 }); ball.position.copy(ballAtDribble(k, t)); }
+    else if (t < B.dunk - 0.45) { const q = clamp01((t - B.spin) / (B.dunk - 0.45 - B.spin)); pose(k, { ...dribble(t, { sp: 1.3 }), x: lerp(start.x, 4.2, smooth(q)), z: lerp(start.z, 0.2, q), ry: Math.PI / 2 + (q < 0.35 ? q / 0.35 * Math.PI * 2 : 0) }); ball.position.copy(ballAtDribble(k, t)); }
+    else { const jj = clamp01((t - B.dunk + 0.45) / 0.45), hang = t >= B.dunk && t < B.dunk + 0.6;
+      pose(k, { x: lerp(4.2, 4.85, jj), z: 0.2, ry: Math.PI / 2, y: hang ? 1.3 : t < B.dunk ? jj * 1.3 : Math.max(0, 1.3 - (t - B.dunk - 0.6) * 4), aR: [-3.0, -0.1], eR: -0.1, aL: [hang ? -3.0 : -1.6, 0.25], eL: -0.2, kL: 1.3, kR: hang ? 1.1 : 0.5, lL: -0.7, hx: -0.3 });
+      ball.position.copy(t < B.dunk ? handPos(k) : V3(HOOP.x, Math.max(0.16, HOOP.y - 0.25 - 4.9 * (t - B.dunk) ** 2), 0.05)); }
+    // the defender: crouched D, bites on the spin, spins himself around and ends up seated on the floor
+    const f = clamp01((t - B.spin) / 0.35), down = clamp01((t - B.fall) / 0.25);
+    pose(opp, t < B.spin ? { x: start.x + 1.3, z: start.z - 0.1, ry: -Math.PI / 2, dip: -0.25, kL: 0.85, kR: 0.85, lL: -0.35, lR: -0.35, lean: 0.25, lLz: 0.3, lRz: -0.3, aL: [-0.6, 1.1 + Math.sin(t * 6) * 0.15], aR: [-0.6, -1.1], eL: -0.4, eR: -0.4 }
+      : t < B.fall ? { x: start.x + 1.3, z: start.z - 0.1, ry: -Math.PI / 2 + f * Math.PI * 1.6, dip: -0.2, kL: 0.7, kR: 0.4, lean: -0.2 * f, aL: [-1.2, 1.4], aR: [-1.0, -1.6] }
+      : { ...sitPose(), x: start.x + 1.3 - down * 0.3, z: start.z, y: -0.4 * down, ry: -Math.PI * 0.3, rx: -0.25 * down, lean: -0.15, hx: -0.3 + Math.sin(t * 3) * 0.1, hy: Math.sin(t * 4) * 0.4, aL: [-0.3, 0.9], aR: [-0.3, -0.9], eL: -0.2, eR: -0.2 });
+    helpers.forEach((h, i) => pose(h, { ...walk(t + i, 0.5), x: lerp(1.6 + i * 1.4, 3.2 + i * 0.6, clamp01((t - B.spin) / 1.4)), z: -1.2 + i * 2.4, ry: Math.PI / 2 }));
+    const n = t < B.flip ? 0 : Math.min(4, 1 + Math.floor((t - B.flip) / 0.4)); setScore(X.l1 || 'FINALS 2021', t >= B.flip + 1.6 ? 'BUCKS 4-2' : `${n}-2`);
+    updConfetti(t, B.flip + 1.6); crowdJump(t, t > B.dunk ? 1 : 0.2);
+    uiPop = t > B.flip + 1.6 ? [X.pop2 || '4 STRAIGHT!', B.flip + 1.6] : t > B.fall ? [X.pop || 'ANKLES?!', B.fall] : null; };
+} else if (BEAT === 'brothers') {
+  // the brothers: slow-motion walk in a line, name tags, three of them lift championship rings, then a group celebration
+  timeOfDay('indoor'); gymSet({ paint: TEAM[0], crowd: TEAM[0] }); setScore(...(X.sb || ['3 BROTHERS', '3 RINGS']));
+  const team = X.kits || [['#00471b', '#eee1c6'], ['#00471b', '#eee1c6'], ['#552583', '#fdb927'], ['#00471b', '#eee1c6']];
+  const names = X.names || ['THANASIS', 'GIANNIS', 'KOSTAS', 'ALEX'];
+  const k = hero({ shirt: team[1][0], pants: team[1][0], trim: team[1][1], number: null });
+  const others = [0, 1, 2].map((i) => realChar(i, { shirt: team[[0, 2, 3][i]][0], pants: team[[0, 2, 3][i]][0], trim: team[[0, 2, 3][i]][1], number: null, hair: '#15100c', scale: [1.0, 0.98, 0.95][i] }));
+  const crew = [others[0], k, others[1], others[2]];
+  const tags = crew.map((c, i) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.3), new THREE.MeshBasicMaterial({ transparent: true, depthTest: false, map: canvasTex(384, 104, (g) => {
+      g.fillStyle = 'rgba(17,17,28,0.85)'; g.beginPath(); g.roundRect(4, 4, 376, 96, 24); g.fill(); g.fillStyle = i === 3 ? '#7fd1ff' : '#ffd23f'; g.font = '900 60px "DejaVu Sans", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(names[i], 192, 56); }) }));
+    m.renderOrder = 10; scene.add(m); return m; });
+  const gold = new THREE.MeshStandardMaterial({ color: 0xf2c14e, metalness: 0.95, roughness: 0.15 });
+  const rings = [0, 1, 2].map(() => { const g = new THREE.Group(); const band = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.035, 10, 24), gold); g.add(band);
+    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.06), new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.2, roughness: 0.05, emissive: 0x8fd0ff, emissiveIntensity: 0.6 })); gem.position.y = 0.12; g.add(gem); scene.add(g); return g; });
+  const sparkles = []; for (let i = 0; i < 30; i++) { const s = new THREE.Mesh(new THREE.OctahedronGeometry(0.04), new THREE.MeshBasicMaterial({ color: 0xfff3b0 })); scene.add(s); sparkles.push(s); }
+  addConfetti(120, V3(0, 0, 0)); B.ring = 0.38 * DUR; B.alex = 0.62 * DUR; B.party = 0.8 * DUR;
+  ev(0.1, 'riser', -6); ev(B.ring, 'ding', -2); ev(B.ring + 0.05, 'crowd', -6); ev(B.alex, 'pop', -2); ev(B.party, 'airhorn', -2); ev(B.party + 0.05, 'crowd', -2); KICKS = [B.ring, B.party];
+  CAMF = (t) => { const u = t / DUR; const mid = headOf(k).lerp(headOf(others[1]), 0.5).add(V3(0, -0.4, 0));
+    if (u < 0.38) return { p: [mid.x + Math.sin(t * 0.2) * 0.6, 1.0, mid.z + 6.2 - t * 0.35], l: [mid.x, 1.55, mid.z], fov: 46 };
+    if (u < 0.62) { const who = crew[Math.min(2, Math.floor((t - B.ring) / ((B.alex - B.ring) / 3)))]; return cutCam(t, headOf(who).add(V3(0, -0.8, 0)), [{ at: 0.38, ang: 0.3, dist: 3.3, h: -0.1, fov: 42, spin: -0.1 }]); }
+    if (u < 0.8) return cutCam(t, headOf(others[2]).add(V3(0, -0.8, 0)), [{ at: 0.62, ang: -0.35, dist: 3.3, h: -0.1, fov: 42, spin: 0.1 }]);
+    return cutCam(t, mid, [{ at: 0.8, ang: 0.0, dist: 6.2, h: 0.6, spin: 0.3, fov: 46 }]); };
+  render = (t) => { const walkIn = t < B.ring, zz = walkIn ? lerp(-3.0, 1.2, t / B.ring) : 1.2;
+    crew.forEach((c, i) => { const x = -2.25 + i * 1.5, party = t > B.party, holds = !walkIn && i !== 3, alex = i === 3 && t > B.alex;
+      if (party) pose(c, { ...cheer(t + i * 0.3), x, z: zz, ry: Math.sin(t * 2 + i) * 0.3, hx: 0.05 });
+      else if (walkIn) pose(c, { ...walk(t * 0.55 + i * 0.2, 0.5), x, z: zz });
+      else pose(c, { ...idle(t + i), x, z: zz, ...(holds ? { aR: [-2.2, -0.35], eR: -1.2, wR: 0.4, hx: -0.15 } : alex ? { aL: [-2.9, 0.3], aR: [-2.9, -0.3], eL: -0.2, eR: -0.2, y: Math.abs(Math.sin(t * 8)) * 0.25 } : {}) });
+      tags[i].position.copy(headOf(c)).add(V3(0, 0.55, 0)); tags[i].lookAt(camera.position); tags[i].visible = t < B.ring; });
+    [0, 1, 2].forEach((j) => { const c = crew[j === 2 ? 2 : j], show = t > B.ring - 0.2; rings[j].visible = show; if (show) { rings[j].position.copy(handPos(c)).add(V3(0, 0.18, 0.1)); rings[j].rotation.set(0.3, t * 3 + j, 0); } });
+    sparkles.forEach((s, i) => { const r = rings[i % 3]; s.visible = r.visible && t < B.party; if (s.visible) { const a = t * 3 + i; s.position.copy(r.position).add(V3(Math.cos(a) * 0.3, Math.sin(a * 1.3) * 0.3, Math.sin(a) * 0.3)); s.scale.setScalar(0.5 + Math.abs(Math.sin(t * 9 + i))); } });
+    updConfetti(t, B.party); crowdJump(t, t > B.ring ? 0.8 : 0.2);
+    uiPop = t > B.party ? [X.pop3 || 'FAMILY BUSINESS', B.party] : t > B.alex ? [X.pop2 || 'ALEX: NBA DEBUT', B.alex] : t > B.ring ? [X.pop || '3 BROTHERS, 3 RINGS', B.ring] : null; };
+} else if (BEAT === 'miami') {
+  // a new chapter: South Beach. Moving truck from Milwaukee rolls in, he hops out in the new colours, shades on, plane banner overhead
+  timeOfDay('day'); ground('#f2dfb0');
+  const sea = new THREE.Mesh(new THREE.PlaneGeometry(200, 60, 60, 20), new THREE.MeshStandardMaterial({ color: 0x1fa3c9, roughness: 0.15, metalness: 0.1 })); sea.rotation.x = -Math.PI / 2; sea.position.set(0, -0.02, -38); scene.add(sea);
+  const sp = sea.geometry.attributes.position; const sp0 = Float32Array.from(sp.array);
+  TICK.push((t) => { for (let i = 0; i < sp.count; i++) sp.setZ(i, Math.sin(sp0[i * 3] * 0.3 + t * 1.6) * 0.15 + Math.cos(sp0[i * 3 + 1] * 0.4 + t) * 0.1); sp.needsUpdate = true; });
+  for (let i = 0; i < 8; i++) { const fo = box(6 + rnd() * 4, 0.06, 0.3, '#ffffff', 0.02); fo.material.transparent = true; scene.add(fo); const ph = rnd() * 6, x0 = -24 + i * 7;
+    TICK.push((t) => { const q = ((t * 0.35 + ph) % 1); fo.position.set(x0, 0.03, -9.5 + q * 2.2); fo.material.opacity = 1 - q; }); }
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(160, 4.5), mat('#5b5f6b', 0.9)); road.rotation.x = -Math.PI / 2; road.position.set(0, 0.01, 4.2); scene.add(road);
+  const walkw = new THREE.Mesh(new THREE.PlaneGeometry(160, 2.4), mat('#f4d7e0', 0.7)); walkw.rotation.x = -Math.PI / 2; walkw.position.set(0, 0.015, 1.4); scene.add(walkw);
+  const deco = [['#ffb3c1', '#ff3fa4'], ['#a0f0e0', '#00d0ff'], ['#fff1a8', '#ff9e3d'], ['#c9b3ff', '#7a3eff'], ['#ffffff', '#ff3fa4']];
+  for (let i = 0; i < 10; i++) { const [c, n] = deco[i % 5], h = 5 + (i % 3) * 2; const g = new THREE.Group(); const b = box(4.4, h, 3.2, c, 0.15); b.position.y = h / 2; g.add(b);
+    const neon = box(4.5, 0.12, 0.12, n, 0.04); neon.material.emissive = col(n); neon.material.emissiveIntensity = 1.2; neon.position.set(0, h - 0.6, 1.62); g.add(neon);
+    for (let w = 0; w < 3; w++) { const wn = box(0.9, 0.7, 0.06, '#bfe6ff', 0.03); wn.position.set(-1.3 + w * 1.3, h * 0.55, 1.61); g.add(wn); }
+    g.position.set(-28 + i * 6.2, 0, 9.5); g.rotation.y = Math.PI; scene.add(g); TICK.push((t) => { neon.material.emissiveIntensity = 0.8 + 0.6 * Math.abs(Math.sin(t * 3 + i)); }); }
+  for (let i = 0; i < 9; i++) palm(-22 + i * 5.4, -0.9 - (i % 2) * 0.5, 5.5 + (i % 3));
+  for (let i = 0; i < 4; i++) { const um = new THREE.Mesh(new THREE.ConeGeometry(1.3, 0.6, 12), mat(['#ff3fa4', '#ffd23f', '#00d0ff', '#ff6b3d'][i])); um.position.set(-9 + i * 6, 2.1, -4.5); scene.add(um);
+    const st = box(0.06, 2.1, 0.06, '#ffffff', 0.02); st.position.set(-9 + i * 6, 1.05, -4.5); scene.add(st); const tw = box(1.6, 0.04, 0.8, ['#ffffff', '#00d0ff', '#ff3fa4', '#ffd23f'][i], 0.02); tw.position.set(-9 + i * 6 + 1.0, 0.03, -3.6); scene.add(tw); }
+  const ski = new THREE.Group(); const sk = box(1.5, 0.35, 0.6, '#ffd23f', 0.15); sk.position.y = 0.2; ski.add(sk); const rider = box(0.35, 0.6, 0.35, '#ff3fa4', 0.08); rider.position.set(-0.2, 0.65, 0); ski.add(rider); scene.add(ski);
+  const spray = particles(120, 'snow', { x: 1.2, y: 1.2, z: 0.8, c: V3(0, 0, 0) });
+  TICK.push((t) => { ski.position.set(((t * 6) % 60) - 30, 0.05 + Math.sin(t * 6) * 0.08, -16); ski.rotation.z = Math.sin(t * 6) * 0.06; spray.position.set(ski.position.x - 1.2, 0, -16); });
+  const plane = new THREE.Group(); const fu = new THREE.Mesh(new THREE.CapsuleGeometry(0.35, 2.2, 6, 12), mat('#ffffff', 0.4)); fu.rotation.z = Math.PI / 2; plane.add(fu);
+  const wg = box(0.7, 0.08, 3.4, '#ff3fa4', 0.03); plane.add(wg);
+  const banner = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.1), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, map: canvasTex(640, 120, (g) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, 640, 120); g.fillStyle = '#98002e'; g.font = '900 78px "DejaVu Sans", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(X.banner || 'NEW ERA', 320, 64); }) }));
+  banner.position.set(-5.2, -0.2, 0); plane.add(banner); scene.add(plane); TICK.push((t) => { plane.position.set(-16 + t * 3.2, 9 + Math.sin(t) * 0.3, -6); banner.rotation.x = Math.sin(t * 6) * 0.1; });
+  const gulls = []; for (let i = 0; i < 6; i++) { const g = new THREE.Group(); for (const sd of [-1, 1]) { const w = box(0.5, 0.04, 0.16, '#ffffff', 0.02); w.position.x = 0.25 * sd; g.add(w); } scene.add(g); gulls.push(g);
+    const ph = rnd() * 6; TICK.push((t) => { g.position.set(Math.cos(t * 0.4 + ph) * 8, 7 + Math.sin(t + ph) * 0.6, -8 + Math.sin(t * 0.4 + ph) * 4); g.children.forEach((w, j) => { w.rotation.z = (j ? -1 : 1) * Math.sin(t * 10 + ph) * 0.5; }); g.rotation.y = -t * 0.4 - ph; }); }
+  // the moving truck
+  const truck = new THREE.Group(); const cargo = box(4.6, 2.6, 2.3, '#ffffff', 0.12); cargo.position.set(-0.7, 1.75, 0); truck.add(cargo);
+  const cabT = box(1.7, 1.9, 2.2, '#d7262e', 0.15); cabT.position.set(2.4, 1.35, 0); truck.add(cabT);
+  const sideT = new THREE.Mesh(new THREE.PlaneGeometry(4.3, 1.2), new THREE.MeshBasicMaterial({ map: canvasTex(640, 180, (g) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, 640, 180); g.fillStyle = '#1b1b28'; g.font = '900 62px "DejaVu Sans", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('MILWAUKEE', 320, 52); g.fillStyle = '#d7262e'; g.fillText('→ MIAMI', 320, 128); }) }));
+  sideT.position.set(-0.7, 1.85, 1.16); truck.add(sideT);
+  for (const wx of [-2.2, 0.6, 2.5]) for (const wz of [-1.05, 1.05]) { const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.3, 18), mat('#1d1f26')); wh.rotation.x = Math.PI / 2; wh.position.set(wx, 0.42, wz); truck.add(wh); }
+  scene.add(truck);
+  const k = hero(); const onHead = shades('#111111'); k.head.add(onHead); onHead.position.set(0, 0.66, 0.12); onHead.rotation.x = -0.5;
+  const pfT = poof(V3(-3.6, 1.0, 4.2));
+  B.park = 0.3 * DUR; B.out = B.park + 0.35; B.flex = 0.62 * DUR;
+  ev(0.05, 'whoosh', -6); ev(B.park, 'squeak', -4); ev(B.out, 'boom', -2); ev(B.out + 0.05, 'pop', 0); ev(B.flex, 'airhorn', -4); ev(B.flex + 0.05, 'crowd', -6); KICKS = [B.out, B.flex];
+  CAMF = (t) => t < B.park ? cutCam(t, truck.position.clone().add(V3(0, 1.4, 0)), [{ at: 0, ang: 0.95, dist: 9, h: 2.2, spin: -0.15, fov: 48 }])
+    : shotCam(t, [{ at: B.park / DUR, p: [-6.8, 1.8, -0.8], l: [-3.8, 1.3, 3.6], fov: 46, drift: [0.1, 0, 0.1] }, { at: (B.flex - 0.1) / DUR, p: [-4.0, 1.75, 5.2], l: [-4.6, 1.75, 2.2], fov: 40, drift: [0.15, 0, -0.1] },
+      { at: 0.84, p: [-1.0, 3.0, 7.0], l: [-4.6, 1.8, 1.0], fov: 50, drift: [-0.3, 0, 0] }]);
+  render = (t) => { const tx = t < B.park ? lerp(-22, -0.8, smooth(t / B.park)) : -0.8; truck.position.set(tx, 0, 4.2);
+    const o = clamp01((t - B.out) / 0.55);
+    if (t < B.out) { k.root.visible = false; pose(k, { x: tx - 3.2, z: 4.2 }); }
+    else { k.root.visible = true; const flex = t > B.flex;
+      pose(k, flex ? { ...idle(t), x: -4.6 + 0.0, z: 2.2, ry: 0.35, aL: [-1.6, 1.45], aR: [-1.6, -1.45], eL: -2.1 + Math.sin(t * 8) * 0.1, eR: -2.1 - Math.sin(t * 8) * 0.1, dip: -0.15, kL: 0.4, kR: 0.4, hx: -0.15 }
+        : { ...walk(t, 0.7), x: lerp(-3.9, -4.6, o), z: lerp(4.2, 2.2, o), y: Math.sin(Math.PI * Math.min(1, o * 1.6)) * 0.8, ry: 0.4 }); }
+    updPoof(pfT, t, B.out); uiPop = t > B.flex ? [X.pop || 'MIAMI ERA', B.flex] : null; };
 }
 let uiPop = null;
 window.renderAt = (t) => {

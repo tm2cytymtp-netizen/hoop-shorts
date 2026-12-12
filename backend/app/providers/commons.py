@@ -27,12 +27,22 @@ def _api(params: dict, tries: int = 4):
     return r
 
 
+_BLOCKED = {"robot": False}
+
+
 def _download(url: str, timeout: int = 90, tries: int = 3):
-    """GET with polite backoff: Wikimedia rate-limits (429) bursts of original-file downloads."""
+    """GET with polite backoff: Wikimedia rate-limits (429) bursts of original-file downloads.
+    A "robot policy" 429 means this IP is blocked for a while: stop at once (and skip every later
+    download in this run) instead of hammering, which only extends the block."""
     import time
     url = url.split("?")[0]
+    if _BLOCKED["robot"]:
+        raise RuntimeError("Wikimedia upload host is refusing this IP (robot policy); skipped")
     for i in range(tries):
         r = httpx.get(url, headers=UA, timeout=timeout, follow_redirects=True)
+        if r.status_code == 429 and "robot policy" in r.text:
+            _BLOCKED["robot"] = True
+            raise RuntimeError("Wikimedia upload host is refusing this IP (robot policy)")
         if r.status_code != 429:
             r.raise_for_status()
             time.sleep(1.5)
@@ -60,7 +70,7 @@ def _slug(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", _fold(name)).strip("-")
 
 
-def find_photo(query: str, dest: Path, tries: int = 10) -> dict | None:
+def find_photo(query: str, dest: Path, tries: int = 10, require_first: bool = False) -> dict | None:
     """query is a player's name. Only files whose title contains the player's last name are used, so a
     search miss never puts the wrong person on screen. Results are cached in HOOP_PHOTO_CACHE (the repo's
     assets/photos/) with their credit, so each player is downloaded from Commons only once."""
@@ -74,7 +84,7 @@ def find_photo(query: str, dest: Path, tries: int = 10) -> dict | None:
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(cp, dest)
             return {**meta, "path": str(dest)}
-    res = _find_photo(query, dest, tries)
+    res = _find_photo(query, dest, tries, require_first)
     if res and cache:
         cache.mkdir(parents=True, exist_ok=True)
         shutil.copy(res["path"], cache / f"{_slug(query)}.jpg")
@@ -82,7 +92,9 @@ def find_photo(query: str, dest: Path, tries: int = 10) -> dict | None:
     return res
 
 
-def _find_photo(query: str, dest: Path, tries: int = 10) -> dict | None:
+def _find_photo(query: str, dest: Path, tries: int = 10, require_first: bool = False) -> dict | None:
+    """require_first: also demand the first name in the file title and no other person joined by and/&/with
+    (for siblings who share a surname, e.g. the Antetokounmpo brothers)."""
     last = _fold(query.replace("Jr.", "").split()[-1])
     try:
         r = _api({
@@ -103,6 +115,8 @@ def _find_photo(query: str, dest: Path, tries: int = 10) -> dict | None:
     pages.sort(key=score, reverse=True)
     for p in pages:
         if last not in _fold(p.get("title", "")):
+            continue
+        if require_first and (first not in _fold(p.get("title", "")) or re.search(r"\band\b|&", _fold(p.get("title", "")))):
             continue
         ii = (p.get("imageinfo") or [{}])[0]
         md = ii.get("extmetadata", {})
