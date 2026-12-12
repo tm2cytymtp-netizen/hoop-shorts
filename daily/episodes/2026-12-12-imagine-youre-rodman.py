@@ -1,6 +1,12 @@
 """SATURDAY Dec 12, 2026 (prepared Dec 11): "Imagine you're Dennis Rodman", blocky life-story style, extra flashy.
 Owner: "multiple angles, scenes and dynamic things that are flashy because it's rodman ... he married himself, he went
 to North Korea ... make the models very dynamic and have a lot of scenes". All facts are historical, verified Dec 11.
+Re-verified Dec 12, 2026 (run day): birth/Trenton, janitor + 5'11"->6'7", DPOY 1990-91, titles 1989-90 & 1996-98,
+HOF 2011 (EBSCO Research Starters, Encyclopedia.com); pick 27 / round 2 / 1986 (StatMuse); 18.7 RPG 1991-92 and seven
+straight rebounding titles through 1997-98 (NBA.com Pistons leaders, Encyclopedia.com); hair dye, wedding dress,
+carriage, marrying himself, Fifth Ave book signing Aug 21 1996 (CNN, Marie Claire, Spokesman-Review, SportsRush);
+Bash at the Beach July 12 1998, Rodman/Hogan win (CBS News, Wikiwand); Pyongyang Jan 8 2014, Happy Birthday,
+"basketball diplomacy" (AP via Inquirer, VOA). No changes to narration needed.
 Longer special: MAX_SECONDS = 90. North Korea is told neutrally and factually; no leader is depicted on screen.
 """
 MAX_SECONDS = 90
@@ -97,7 +103,7 @@ SCRIPT = {
             "1996. You pull up to your New York book signing in a horse-drawn carriage, wearing a wedding dress, and say you're marrying yourself. Self-love, no cap.",
             [c("In August 1996 Rodman wore a full wedding dress and veil to a Manhattan book signing for Bad As I Wanna Be", "C1"),
              c("He arrived in a horse-drawn carriage", "C3"), c("He claimed he was marrying himself", "C2")],
-            extra={"hair": "#ffd23f", "pop": "I DO (MYSELF)"}),
+            extra={"hair": "#ffd23f", "pop": "SELF-LOVE"}),
         blk("wrestling", "wrestling", "Age 37 · July 1998", "BASH AT THE BEACH", "", None,
             "A month after beating Karl Malone in the Finals, you fight him again. In a wrestling ring. With Hulk Hogan. And you win.",
             [c("In July 1998, less than a month after the NBA Finals, Rodman teamed with Hulk Hogan against Karl Malone and Diamond Dallas Page in a WCW match", "R1"),
@@ -110,7 +116,7 @@ SCRIPT = {
             "Then the wildest one. You go to North Korea and sing Happy Birthday to Kim Jong Un before an exhibition game. You called it basketball diplomacy.",
             [c("In January 2014 Rodman sang Happy Birthday to Kim Jong Un before an exhibition game in Pyongyang, calling it basketball diplomacy", "K1", "K2")],
             extra={"hair": "#7cff4f", "sb": ["EXHIBITION", "JAN 2014"]}),
-        card("question", "Pick one 👇", "WILDEST RODMAN MOMENT?",
+        card("question", "Pick one", "WILDEST RODMAN MOMENT?",
              "Wildest Rodman moment? The wedding dress, the wrestling, or North Korea? Drop it below.", [], players=[ROD]),
     ],
     "engagement_question": "What's the wildest Dennis Rodman moment: the wedding dress, the wrestling, or North Korea?", "trending_sound_fit": False,
