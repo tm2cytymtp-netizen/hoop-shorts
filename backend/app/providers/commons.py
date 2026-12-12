@@ -92,15 +92,26 @@ def find_photo(query: str, dest: Path, tries: int = 10, require_first: bool = Fa
     return res
 
 
+# exact files for names a search could get wrong (namesakes, siblings): checked by hand, licence-verified
+PINNED = {"Devin Booker": "File:Devin Booker (2022 All-Star Weekend).jpg",   # not the French player of the same name
+          "Thanasis Antetokounmpo": "File:Thanasis Antetokounmpo (51915479264) (cropped).jpg",
+          "Kostas Antetokounmpo": "File:Kostas Antetokounmpo (cropped).jpg",
+          "Alex Antetokounmpo": "File:Alex Antetokounmpo (cropped).jpg"}
+
+
 def _find_photo(query: str, dest: Path, tries: int = 10, require_first: bool = False) -> dict | None:
     """require_first: also demand the first name in the file title and no other person joined by and/&/with
     (for siblings who share a surname, e.g. the Antetokounmpo brothers)."""
     last = _fold(query.replace("Jr.", "").split()[-1])
     try:
-        r = _api({
-            "action": "query", "format": "json", "formatversion": 2, "generator": "search",
-            "gsrsearch": f"{query} filetype:bitmap", "gsrnamespace": 6, "gsrlimit": max(tries, 20),
-            "prop": "imageinfo", "iiprop": "url|extmetadata|size", "iiurlwidth": 1400})
+        if query in PINNED:
+            r = _api({"action": "query", "format": "json", "formatversion": 2, "titles": PINNED[query],
+                      "prop": "imageinfo", "iiprop": "url|extmetadata|size", "iiurlwidth": 1400})
+        else:
+            r = _api({
+                "action": "query", "format": "json", "formatversion": 2, "generator": "search",
+                "gsrsearch": f"{query} filetype:bitmap", "gsrnamespace": 6, "gsrlimit": max(tries, 20),
+                "prop": "imageinfo", "iiprop": "url|extmetadata|size", "iiurlwidth": 1400})
         pages = r.json().get("query", {}).get("pages", [])
     except Exception:
         return None
