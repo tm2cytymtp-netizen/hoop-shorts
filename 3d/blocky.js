@@ -429,9 +429,23 @@ function athensSet(o = {}) {   // whitewashed Athens street: road, tiled sidewal
     const rd = box(0.4, 0.75, 0.4, '#2b2e36', 0.1); rd.position.set(-0.15, 1.2, 0); s.add(rd); const hm = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), mat('#ffffff', 0.3)); hm.position.set(-0.15, 1.75, 0); s.add(hm);
     for (const wx of [-0.5, 0.5]) { const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.12, 16), mat('#1d1f26')); wh.rotation.x = Math.PI / 2; wh.position.set(wx, 0.25, 0); s.add(wh); }
     scene.add(s); const dir = i % 2 ? 1 : -1, x0 = -20 + i * 15; TICK.push((t) => { s.position.set((((x0 + dir * t * 7) % 60) + 90) % 60 - 30, 0, dir > 0 ? -5.6 : -7.6); s.rotation.y = dir > 0 ? 0 : Math.PI; }); }
-  // pigeons pecking on the tiles
-  for (let i = 0; i < 7; i++) { const p = new THREE.Group(); const pb = box(0.22, 0.16, 0.14, '#8a8f9a', 0.06); pb.position.y = 0.1; p.add(pb); const ph2 = box(0.1, 0.1, 0.1, '#6b707b', 0.04); ph2.position.set(0.13, 0.2, 0); p.add(ph2);
-    p.position.set(-3.5 + rnd() * 3, 0, 2.2 + rnd() * 1.4); p.rotation.y = rnd() * 6; scene.add(p); const ph = rnd() * 6; TICK.push((t) => { ph2.position.y = 0.2 - Math.max(0, Math.sin(t * 6 + ph)) * 0.09; p.position.x += Math.sin(t + ph) * 0.002; }); }
+  // pigeons pecking on the tiles: rounded grey body, shiny green-purple neck, head + beak + orange eyes, barred wings, dark tail, pink legs
+  const pgBody = mat('#8d96a6', 0.7), pgWing = mat('#a9b1bf', 0.7), pgBar = mat('#3b3f4a', 0.6), pgNeck = new THREE.MeshStandardMaterial({ color: 0x4f7a6a, metalness: 0.45, roughness: 0.35 }),
+    pgBeak = mat('#2b2b30', 0.5), pgEye = mat('#ff8a1f', 0.3), pgLeg = mat('#d9707e', 0.6);
+  const sph = (r, m, sx = 1, sy = 1, sz = 1) => { const e = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), m); e.scale.set(sx, sy, sz); e.castShadow = true; return e; };
+  for (let i = 0; i < 7; i++) { const p = new THREE.Group(); const body = sph(0.13, pgBody, 1.45, 0.95, 1); body.position.y = 0.17; p.add(body);
+    for (const sd of [-1, 1]) { const w = sph(0.1, pgWing, 1.5, 0.6, 0.45); w.position.set(-0.03, 0.2, 0.09 * sd); p.add(w);
+      for (const bx of [-0.05, 0.03]) { const bar = box(0.025, 0.06, 0.012, pgBar, 0.005); bar.position.set(bx, 0.2, 0.135 * sd); p.add(bar); }
+      const leg = box(0.02, 0.08, 0.02, pgLeg, 0.006); leg.position.set(0.02, 0.04, 0.04 * sd); p.add(leg); const toe = box(0.07, 0.012, 0.03, pgLeg, 0.004); toe.position.set(0.04, 0.006, 0.04 * sd); p.add(toe); }
+    const tail = box(0.16, 0.03, 0.12, pgBar, 0.01); tail.position.set(-0.22, 0.2, 0); tail.rotation.z = 0.35; p.add(tail);
+    const neckG = new THREE.Group(); neckG.position.set(0.12, 0.24, 0); p.add(neckG);
+    const neck = sph(0.075, pgNeck, 1, 1.3, 1); neck.position.set(0.02, 0.04, 0); neckG.add(neck);
+    const head = sph(0.06, pgBody); head.position.set(0.06, 0.12, 0); neckG.add(head);
+    const beak = new THREE.Mesh(new THREE.ConeGeometry(0.016, 0.06, 8), pgBeak); beak.rotation.z = -Math.PI / 2; beak.position.set(0.12, 0.115, 0); neckG.add(beak);
+    for (const sd of [-1, 1]) { const ey = sph(0.013, pgEye); ey.position.set(0.085, 0.135, 0.045 * sd); neckG.add(ey); }
+    const x0 = -3.6 + rnd() * 3.4, z0 = 2.2 + rnd() * 1.4, ph = rnd() * 6, dir = rnd() * 6; p.rotation.y = dir; p.scale.setScalar(1.15); scene.add(p);
+    TICK.push((t) => { const peck = Math.max(0, Math.sin(t * 5 + ph)); neckG.rotation.z = -peck * 0.9; neckG.position.x = 0.12 + Math.sin(t * 9 + ph) * 0.015;   // head-bob + peck
+      const stroll = Math.sin(t * 0.6 + ph) * 0.35; p.position.set(x0 + Math.cos(dir) * stroll, 0, z0 - Math.sin(dir) * stroll); p.rotation.y = dir + (Math.cos(t * 0.6 + ph) < 0 ? Math.PI : 0); }); }
   // tourists strolling along the sidewalk behind the stall
   for (let i = 0; i < 4; i++) { const c = makeChar({ scale: 0.95, skin: ['#f0c8a0', '#c99a74', '#e0b48a', '#8a5a3c'][i], shirt: ['#ff9e6b', '#7fd1ff', '#ffffff', '#c7f0b8'][i], pants: ['#e9e2cf', '#3b5b8f', '#2b2e36', '#e9e2cf'][i], trim: '#ffffff', hair: ['#c9a46a', '#15100c', '#5a4632', '#15100c'][i], trimLines: false });
     const dir = i % 2 ? 1 : -1, x0 = -12 + i * 7, z = -3.0 - (i % 2) * 0.7; TICK.push((t) => pose(c, { ...walk(t + i, 0.5), x: (((x0 + dir * t * 1.0) % 30) + 45) % 30 - 15, z, ry: dir * Math.PI / 2 })); }
@@ -1036,7 +1050,7 @@ if (BEAT === 'hook') {
     pose(clerk, { ...idle(t), x: 1.4, z: -2.6, aR: [-1.2 + (t < B.stamp + 0.2 ? Math.sin(Math.PI * ss) * -0.6 : 0), -0.2], eR: -0.8, aL: [-0.8, 0.2], eL: -1.0 });
     if (!yes) { const grow = smooth(t / (B.stamp)); k.root.scale.setScalar(lerp(0.45, 1.0, grow));
       pose(k, { ...sitPose(), x: -3.6 + 0.85, z: -0.55, y: -0.4 + 0.0, hx: 0.2 + Math.sin(t * 2) * 0.1, aL: [-0.6, 0.2], aR: [-0.6, -0.2], eL: -1.2, eR: -1.2, hy: Math.sin(t * 0.7) * 0.4 });
-      k.root.position.y = 0.5 * k.root.scale.x - 0.1; drawCal('YEAR', String(Math.min(2012, 1994 + Math.floor(18 * clamp01(t / B.stamp)))));
+      k.root.position.y = 0.57 - 0.63 * k.root.scale.x;   // thighs rest on the seat top (0.54) at every age drawCal('YEAR', String(Math.min(2012, 1994 + Math.floor(18 * clamp01(t / B.stamp)))));
       uiPop = t > B.stamp + 0.15 ? [X.pop || 'STATELESS', B.stamp + 0.15] : null; }
     else { const got = t > B.stamp + 0.25; drawCal('MAY 9', '2013');
       pose(k, got ? { ...cheer(t), x: -0.4, z: -0.4, ry: 0.3, aL: [-2.8, 0.5], aR: [-2.9, -0.2], eR: -0.1 } : { ...idle(t), x: -0.4, z: -0.4, ry: 0.5, aR: [-0.6, -0.2], eR: -0.9 });

@@ -1,6 +1,11 @@
 # Daily run: one fact-checked NBA stats Short a day for umbr3off
 
 > Dec 10, 2026: "Imagine you're Kawhi Leonard" was approved by the owner and published by hand. Normal rules from Dec 11.
+> **Sun Dec 13, 2026:** the owner chose `daily/episodes/2026-12-13-imagine-youre-giannis.py` (a finished life-story
+> episode, MAX_SECONDS = 90, ~86 s) for this slot. Post it in place of the usual Sunday format: re-check its facts
+> (all historical; nothing season-based), do NOT shorten it or convert it to "week in numbers", render, check the
+> contact sheet and publish as normal. The brothers' and Devin Booker's photos are pinned in commons.PINNED; if
+> Wikimedia refuses the download those figures stay faceless (that's acceptable, never use a different person's photo).
 
 
 This file is the standing instruction for the scheduled daily run. The owner asked for one Short every day,

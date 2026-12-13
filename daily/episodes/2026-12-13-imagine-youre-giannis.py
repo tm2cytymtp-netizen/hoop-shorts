@@ -1,4 +1,4 @@
-"""MONDAY Dec 14, 2026 (prepared Dec 12): "Imagine you're Giannis Antetokounmpo", blocky life-story style.
+"""SUNDAY Dec 13, 2026 (prepared Dec 12; owner moved it up from Monday): "Imagine you're Giannis Antetokounmpo", blocky life-story style.
 Owner (Dec 12): "make a giannis video with every aspect in his backstory use information from his movie and cover everything
 ... dynamic animatics and scenes with many props ... proper pronunciations ... giannis photo for his face ... show his
 brothers with their pics ... another scene where he is owning Devin Booker".
