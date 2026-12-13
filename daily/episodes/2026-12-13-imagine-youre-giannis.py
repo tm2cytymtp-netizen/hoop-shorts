@@ -129,7 +129,7 @@ SCRIPT = {
             [c("Milwaukee drafted Giannis 15th overall in 2013", "P1", "V1")],
             extra={"year": "2013", "pick": "PICK 15", "by": "ROUND 1", "to": "TO MILWAUKEE", "notrade": True, "claw": False}),
         blk("snow", "snowrun", "Age 19 · rookie year", "THE SNOW RUN", "Bucks", None,
-            "Rookie year, you wire your money home, can't afford a cab, and run to the arena in the snow. A fan gives you a ride.",
+            "Rookie year, you wire your money home, can't afford a cab, and run to the arena in the snow. A stranger gives you a ride.",
             [c("As a rookie, Giannis wired money to his family before a game and had none left for a cab", "S1", "S2"),
              c("He ran toward the arena in the snow until strangers gave him a ride", "S1", "S2")]),
         blk("father", "sunset", "Age 22 · Sept 2017", "FOR CHARLES", "Bucks", None,
