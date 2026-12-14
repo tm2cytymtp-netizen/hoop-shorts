@@ -96,7 +96,9 @@ def find_photo(query: str, dest: Path, tries: int = 10, require_first: bool = Fa
 PINNED = {"Devin Booker": "File:Devin Booker (2022 All-Star Weekend).jpg",   # not the French player of the same name
           "Thanasis Antetokounmpo": "File:Thanasis Antetokounmpo (51915479264) (cropped).jpg",
           "Kostas Antetokounmpo": "File:Kostas Antetokounmpo (cropped).jpg",
-          "Alex Antetokounmpo": "File:Alex Antetokounmpo (cropped).jpg"}
+          "Alex Antetokounmpo": "File:Alex Antetokounmpo (cropped).jpg",
+          "Jimmy Butler": "File:Jimmy Butler (2022 All-Star Weekend) (cropped).jpg",
+          "Nikola Jokić": "File:Nikola Jokić (2022).jpg"}
 
 
 def _find_photo(query: str, dest: Path, tries: int = 10, require_first: bool = False) -> dict | None:

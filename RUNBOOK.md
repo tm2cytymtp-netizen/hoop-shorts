@@ -1,6 +1,34 @@
 # Daily run: one fact-checked NBA stats Short a day for umbr3off
 
 > Dec 10, 2026: "Imagine you're Kawhi Leonard" was approved by the owner and published by hand. Normal rules from Dec 11.
+> ## FROM DEC 15, 2026: EVERY DAY IS AN "IMAGINE YOU'RE <PLAYER>" LIFE STORY (owner, Dec 14)
+> The owner wants these every day, posted automatically (no approval step). This **replaces** the weekly
+> rhythm in section 2 and the 30–55 s length rule: life stories run 70–90 s (`MAX_SECONDS = 90`).
+> 1. **Prepared episode first:** if `daily/episodes/<today>-imagine-youre-*.py` exists, use it. Its facts are
+>    historical: re-check any line about the present (current team, injury, award counts) against today's
+>    sources, keep the rest, render, check, publish. Don't shorten or reformat it.
+> 2. **Otherwise write one** by copying the newest `daily/episodes/*-imagine-youre-*.py` exactly (same helpers,
+>    `blk()`/`card()`, SRC with excerpts, `c()` claims, MAX_SECONDS 90, ~190–230 words, 10–13 scenes, a
+>    question card last). Pick the next unused player from this queue (skip anyone already in feed.xml):
+>    Allen Iverson's Hampton/Georgetown/MVP years (keep legal history out), Ben Wallace, Dikembe Mutombo, Hakeem Olajuwon,
+>    Larry Bird, Pascal Siakam, Isaiah Thomas, Tim Duncan, Dirk Nowitzki, Steph Curry, Shaquille O'Neal,
+>    Dwyane Wade, Luka Dončić, Shai Gilgeous-Alexander, Victor Wembanyama, Anthony Edwards, Draymond Green,
+>    Magic Johnson, Yao Ming, Manute Bol. Done so far: Kawhi, Kobe, Rodman, Giannis, Butler, Jokić.
+> 3. **Scenes = existing `blocky3d` beats with params** (see 3d/blocky.js): hook, born (`set: athens`, `noPalms`),
+>    carwash, night, game16, college (`paint`, `trim`, `sb`), draft (`year`,`pick`,`by`,`to`), trophy (`sb`,`paint`,`pop`),
+>    claw, bounce, score (`sb`), toronto, italy, rings, micdrop, oscar (`big`,`small`,`jacket`), banners, sunset (tribute),
+>    janitor, rebounds, hair, wedding, wrestling, northkorea, athens (`mode` hook/hustle), papers (`mode` no/yes),
+>    sepolia, snowrun, finals (`faces`,`oppNum`,`oppShirt`,`oppTrim`), brothers (`faces`,`names`,`kits`), miami
+>    (`truck`,`banner`,`pop`), coffee (`price`,`sub`), couches (calm), family, rehab (`sb`), horse (`mode` stable),
+>    toyhoop, soda (`mode` plane), tvdraft (`ticker`,`ad`). Reuse and re-skin these; don't build new 3D beats in an
+>    unattended run. Every scene's narration must be backed by `claims` with sources fetched today.
+> 4. **People:** the star's head is his licensed Commons photo (pin namesakes in `commons.PINNED`). Other real
+>    players appear only via `extra.faces` with their own licensed photo, otherwise faceless. Private people
+>    (family, friends, coaches) are always faceless generic figures. Deaths, abuse, homelessness, illness: calm
+>    narration, `sfx: ""`, no slang. Brand names may be said as facts but never drawn (generic labels only).
+> 5. Hook in the first 2 s, funny slang elsewhere, Chopin bed at -8 dB, pronunciations added to
+>    `settings_store.py` for every hard name. QC 22/22 + FACT CHECK n/n + contact-sheet look, then publish.
+
 > **Sun Dec 13, 2026:** the owner chose `daily/episodes/2026-12-13-imagine-youre-giannis.py` (a finished life-story
 > episode, MAX_SECONDS = 90, ~86 s) for this slot. Post it in place of the usual Sunday format: re-check its facts
 > (all historical; nothing season-based), do NOT shorten it or convert it to "week in numbers", render, check the

@@ -62,7 +62,7 @@ DEFAULTS: dict = {
                            "Durant": "/dəɹˈænt/", "Mikal": "/mɪkˈɑːl/", "Jong Un": "/dʒˈʊŋ ˈʊn/",
                            # Giannis life story (Dec 2026)
                            "Antetokounmpo": "/ˌɑːntɛtəkˈuːnpoʊ/", "Thanasis": "/θɑːnˈɑːsɪs/", "Kostas": "/kˈɔːstɑːs/",
-                           "Sepolia": "/sɛpˈoʊliə/", "Filathlitikos": "/fˌiːlɑːθlˌiːtɪkˈɔːs/", "Lagos": "/lˈeɪɡɑːs/"},
+                           "Sepolia": "/sɛpˈoʊliə/", "Filathlitikos": "/fˌiːlɑːθlˌiːtɪkˈɔːs/", "Lagos": "/lˈeɪɡɑːs/", "Strahinja": "/strˈɑːhiːnjə/", "Nemanja": "/nˈɛmɑːnjə/", "Sombor": "/sˈɔːmbɔːr/", "Tomball": "/tˈɑːmbɔːl/"},
         "provider": "kokoro",          # kokoro = free, runs on your computer | elevenlabs = paid
         "kokoro_presets": {
             "energetic_commentator": "am_puck", "funny_meme_narrator": "am_eric",
