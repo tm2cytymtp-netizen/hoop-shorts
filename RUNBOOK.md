@@ -26,6 +26,13 @@
 >    players appear only via `extra.faces` with their own licensed photo, otherwise faceless. Private people
 >    (family, friends, coaches) are always faceless generic figures. Deaths, abuse, homelessness, illness: calm
 >    narration, `sfx: ""`, no slang. Brand names may be said as facts but never drawn (generic labels only).
+> 6. **FACES IN EVERY VIDEO (owner, Dec 15, hard rule):** the star must have his real photo badge in every scene, and
+>    every other real player shown must have his own photo badge too. Before writing, check `assets/photos/<slug>.jpg`.
+>    If the star has no cached photo and the download fails (Wikimedia often refuses this network), **pick the next
+>    queued player whose photo IS cached** instead. Never publish a star with an initials badge. Other real players
+>    without a cached photo are simply left out of the script (don't show them faceless). Private people (family,
+>    friends, coaches) stay faceless generic figures. Cached so far: Giannis, Thanasis, Kostas, Alex Antetokounmpo,
+>    Devin Booker, Dennis Rodman, Jimmy Butler, Nikola Jokić, Allen Iverson (+ older ones in assets/photos).
 > 5. Hook in the first 2 s, funny slang elsewhere, Chopin bed at -8 dB, pronunciations added to
 >    `settings_store.py` for every hard name. QC 22/22 + FACT CHECK n/n + contact-sheet look, then publish.
 

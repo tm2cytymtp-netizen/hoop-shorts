@@ -98,7 +98,12 @@ PINNED = {"Devin Booker": "File:Devin Booker (2022 All-Star Weekend).jpg",   # n
           "Kostas Antetokounmpo": "File:Kostas Antetokounmpo (cropped).jpg",
           "Alex Antetokounmpo": "File:Alex Antetokounmpo (cropped).jpg",
           "Jimmy Butler": "File:Jimmy Butler (2022 All-Star Weekend) (cropped).jpg",
-          "Nikola Jokić": "File:Nikola Jokić (2022).jpg"}
+          "Nikola Jokić": "File:Nikola Jokić (2022).jpg",
+          "Allen Iverson": "File:Allen Iverson, Denver Nuggets.jpg",
+          "Ben Wallace": "File:Ben Wallace 4104263221.jpg",          # NOT the UK politician of the same name
+          "Dikembe Mutombo": "File:Dikembe Mutombo (2006-12-10).jpg",
+          "Isaiah Thomas": "File:Isaiah Thomas Kings 2.jpg",          # the 5'9" guard, not Isiah Thomas
+          "Tim Duncan": "File:Tim Duncan portrait.jpg"}
 
 
 def _find_photo(query: str, dest: Path, tries: int = 10, require_first: bool = False) -> dict | None:
