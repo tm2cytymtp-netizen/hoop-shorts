@@ -1,6 +1,6 @@
 """TUESDAY Dec 15, 2026 (prepared Dec 14): "Imagine you're Jimmy Butler", blocky life-story style.
 Owner (Dec 14): more "Imagine You're" videos, every day, posted automatically (Butler then Jokić first).
-Facts verified Dec 14, 2026. His mother asking him to leave at 13 is told plainly and calmly (no slang, no sfx);
+Facts verified Dec 14, 2026; re-verified Dec 15 (seven-kids line cut: NFHS gives a different sibling count). His mother asking him to leave at 13 is told plainly and calmly (no slang, no sfx);
 no quote from her is used. Jordan Leslie and his family are private people: faceless generic figures, no photos.
 Jimmy Butler's own photo: pinned Commons file (commons.PINNED). MAX_SECONDS = 90.
 """
@@ -41,15 +41,20 @@ SRC = [
     {"id": "B1", "url": "https://www.cbssports.com/nba/news/heat-vs-bucks-jimmy-butler-is-the-greatest-playoff-underdog-in-nba-history", "cited": True, "tier": 1,
      "title": "CBS Sports: Jimmy Butler, the greatest playoff underdog",
      "excerpts": ["Only one No. 5 seed has reached the NBA Finals: the 2020 Heat, led by Butler.", "Butler's 2023 Heat became the sixth on Wednesday when they knocked off the Milwaukee Bucks."]},
-    {"id": "E1", "url": "https://www.espn.com/nba/story/_/id/37757464/heat-stomp-celtics-game-7-carry-dream-run-nba-finals", "cited": True, "tier": 1,
-     "title": "ESPN: Heat stomp Celtics in G7, become second No. 8 seed to make Finals",
-     "excerpts": ["Miami joined the 1999 New York Knicks as the second No. 8 seed to make the NBA Finals"]},
-    {"id": "I1", "url": "https://www.profootballnetwork.com/?p=1471786", "cited": True, "tier": 2,
-     "title": "Pro Football Network: Jimmy Butler injury update",
-     "excerpts": ["Butler's season-ending injury happened on Jan. 19 during a game against his former team, the Miami Heat."]},
-    {"id": "I2", "url": "https://bleacherreport.com/articles/25512071-jimmy-butler-teases-target-date-return-knee-injury-updates-warriors-contract-talks",
-     "cited": True, "tier": 1, "title": "Bleacher Report: Butler teases target date for return from knee injury",
-     "excerpts": ["Jimmy Butler is keeping the timeline for his return from ACL surgery a secret for the time being."]},
+    {"id": "E1", "url": "https://www.nba.com/news/5-takeaways-from-heats-game-7-victory-over-celtics", "cited": True, "tier": 1,
+     "title": "NBA.com: 5 takeaways from Heat's Game 7 victory over Celtics",
+     "excerpts": ["They are the second No. 8 seed (and first in a full season) to reach the NBA Finals."]},
+    {"id": "E2", "url": "https://www.ajc.com/sports/atlanta-hawks/heat-beat-celtics-in-game-7-face-nuggets-in-nba-finals/74UX6E2MURECZEYVJGKEYLXNIE", "cited": True, "tier": 1,
+     "title": "AJC / AP: Heat beat Celtics in Game 7, face Nuggets in NBA Finals",
+     "excerpts": ["just the second No. 8 seed to ever make the finals"]},
+    {"id": "I1", "url": "https://bleacherreport.com/articles/25543840-jimmy-butler-injury-update-latest-news-warriors-stars-knee-rehab-and-timeline-return", "cited": True, "tier": 1,
+     "title": "Bleacher Report (Dec 10, 2026): Jimmy Butler injury update, knee rehab and timeline",
+     "excerpts": ["torn ACL on Jan. 19, 2026, against the Miami Heat; surgery Feb. 9, 2026", "has expanded the scope and intensity of his individual on-court workouts"]},
+    {"id": "I2", "url": "https://www.nbcsportsbayarea.com/nba/golden-state-warriors/jimmy-butler-rehab-update-steph-curry/1984655/",
+     "cited": True, "tier": 1, "title": "NBC Sports Bay Area (Dec 1, 2026): Butler progressing 'really well' in rehab",
+     "excerpts": ["Kerr: \"still a ways away\"", "grabbed his right knee against the Miami Heat on January 19"]},
+    {"id": "J1", "url": "https://global.espn.com/nba/player/stats/_/id/6430/jimmy-butler-iii", "cited": True, "tier": 1,
+     "title": "ESPN: Jimmy Butler III", "excerpts": ["Golden State Warriors #10"]},
 ]
 
 
@@ -87,9 +92,9 @@ SCRIPT = {
         blk("thirteen", "couches", "Age 13 · Tomball", "NO HOME", "", None,
             "At thirteen, your mom tells you to leave. For years you bounce between friends' couches.",
             [c("At 13 his mother made him leave home and he lived with various friends", "H1", "T1")], sfx=""),
-        blk("family", "family", "Age 17 · Tomball High", "THE THREE-POINT CONTEST", "", None,
-            "Then a kid named Jordan Leslie challenges you to a three-point contest. His family already has seven kids. They take you in anyway.",
-            [c("Jordan Leslie challenged Butler to a three-point contest", "C1"), c("Leslie's family, with seven children, took Butler in", "T1", "C1")], sfx="ding"),
+        blk("family", "family", "Age 16–17 · Tomball High", "THE THREE-POINT CONTEST", "", None,
+            "Then a kid named Jordan Leslie challenges you to a three-point contest. His house is already packed. They take you in anyway.",
+            [c("Jordan Leslie challenged Butler to a three-point contest", "C1"), c("Leslie's family, already a big household, took Butler in", "H1", "T1", "C1")], sfx="ding"),
         blk("college", "college", "Ages 18–21", "NO OFFERS", "", 33,
             "Zero Division One offers. So it's Tyler Junior College, then Marquette, where coach Buzz Williams pushes you to the limit.",
             [c("Butler had no Division I offers out of high school", "A1"), c("He played at Tyler Junior College, then Marquette", "P1", "H1"),
@@ -106,19 +111,19 @@ SCRIPT = {
             "Then the tour. Minnesota, Philly, and in 2019, Miami.",
             [c("Butler played for Minnesota and Philadelphia before joining Miami in 2019", "P1")], sfx="boom",
             extra={"truck": ["PHILLY", "→ MIAMI"], "banner": "HEAT CULTURE", "pop": "MIAMI JIMMY"}),
-        blk("bubble", "coffee", "Age 31 · 2020 bubble", "BIG FACE COFFEE", "Heat", 22,
+        blk("bubble", "coffee", "Ages 30–31 · 2020 bubble", "BIG FACE COFFEE", "Heat", 22,
             "In the 2020 bubble, you sell coffee for twenty bucks a cup, cash only, and drag the five-seed Heat to the Finals.",
             [c("In the 2020 bubble Butler sold coffee for $20 a cup, cash only", "F1", "Y1"),
              c("He led the No. 5 seed Heat to the 2020 Finals", "B1")], sfx="ding"),
         blk("fiftysix", "score", "Age 33 · April 2023", "FIFTY-SIX", "Heat", 22,
             "2023, an eighth seed. You drop fifty-six on the top-seeded Bucks, and you're back in the Finals.",
             [c("Butler scored 56 points against Milwaukee in Game 4 of the 2023 first round", "P2"),
-             c("The No. 8 seed Heat beat the No. 1 seed Bucks and reached the 2023 Finals", "B1", "E1")], sfx="boom",
+             c("The No. 8 seed Heat beat the No. 1 seed Bucks and reached the 2023 Finals", "B1", "E1", "E2")], sfx="boom",
             extra={"sb": ["GAME 4", "56 PTS"]}),
         blk("warriors", "rehab", "Age 36 · Jan 2026", "COMEBACK", "Warriors", 10,
             "Then a trade to Golden State, and a torn ACL in January. Now? Comeback loading.",
             [c("Butler was traded to Golden State during the 2024-25 season", "P1"),
-             c("He tore his right ACL on January 19, 2026 and is rehabbing", "I1", "I2")], sfx="riser",
+             c("He tore his right ACL on January 19, 2026 and is rehabbing", "I1", "I2"), c("He wears No. 10 for Golden State", "J1", "P1")], sfx="riser",
             extra={"sb": ["WARRIORS", "#10"]}),
         card("question", "Your call", "TOUGHEST COME-UP EVER?",
              "Toughest come-up in the league? Jimmy, or someone else? Drop it below.", [], players=[JB]),
