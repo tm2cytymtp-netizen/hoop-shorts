@@ -1,5 +1,5 @@
 """WEDNESDAY Dec 16, 2026 (prepared Dec 14): "Imagine you're Nikola Jokić", blocky life-story style.
-Owner (Dec 14): more "Imagine You're" videos every day, posted automatically. Facts verified Dec 14, 2026.
+Owner (Dec 14): more "Imagine You're" videos every day, posted automatically. Facts verified Dec 14, 2026; present-day lines (team, MVP count, All-Star count) re-checked Dec 16, 2026 (RealGM, StatMuse, Denver Gazette, CBS).
 The cola is drawn as a generic red "COLA" bottle and the TV ad as a generic cartoon taco (no brand marks);
 brand names appear only in narration as facts. His brothers are faceless generic figures (no photos).
 MAX_SECONDS = 90.
@@ -37,6 +37,18 @@ SRC = [
     {"id": "B1", "url": "https://businessinsider.in/sports/news/nba-superstar-nikola-jokic-was-such-an-afterthought-in-the-draft-a-commercial-was-shown-when-he-was-picked/amp_articleshow/100856405.cms",
      "cited": True, "tier": 1, "title": "Business Insider: lowest-drafted MVP",
      "excerpts": ["Drafted 41st in 2014, Jokic is the lowest-picked player to win NBA MVP.", "Now he has the Nuggets on the verge of their first championship."]},
+    {"id": "R1", "url": "https://basketball.realgm.com/player/Nikola-Jokic/Summary/49571", "cited": True, "tier": 1,
+     "title": "RealGM: Nikola Jokić summary (fetched Dec 16, 2026)",
+     "excerpts": ["Current Team: Denver Nuggets", "Nikola Jokic C #15", "2026-27: 24 games", "MVP: 2021, 2022, 2024",
+                  "All-Star: 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026"]},
+    {"id": "S1", "url": "https://www.statmuse.com/nba/ask/jokic-this", "cited": True, "tier": 2,
+     "title": "StatMuse: Jokić this season", "excerpts": ["Team: DEN (2026-27)"]},
+    {"id": "D2", "url": "https://www.denvergazette.com/2026/01/19/nikola-jokic-named-starter-for-nba-all-star-game-nuggets-stars-eighth-selection/",
+     "cited": True, "tier": 1, "title": "Denver Gazette: Jokić named All-Star starter, eighth selection",
+     "excerpts": ["Jokic was selected as an All-Star for the eighth time when the starters were announced Monday."]},
+    {"id": "M1", "url": "https://www.cbssports.com/nba/news/shai-gilgeous-alexander-mvp-thunder-back-to-back/", "cited": True, "tier": 1,
+     "title": "CBS Sports: Shai Gilgeous-Alexander wins back-to-back MVP (2026)",
+     "excerpts": ["Shai Gilgeous-Alexander won back-to-back MVP awards (2025, 2026)"]},
     {"id": "E1", "url": "https://www.espn.com/nba/story/_/id/37757464/heat-stomp-celtics-game-7-carry-dream-run-nba-finals", "cited": True, "tier": 1,
      "title": "ESPN: Heat reach the 2023 Finals vs. Jokić's Nuggets",
      "excerpts": ["they are now set to face their biggest test in Nikola Jokic and the Denver Nuggets starting on Thursday in Game 1 of the NBA Finals."]},
@@ -69,7 +81,7 @@ SCRIPT = {
     "scenes": [
         blk("hook", "horse", "Age 0 → 31", "IMAGINE YOU'RE JOKIĆ", "", None,
             "Imagine you're Nikola Jokić. Three MVPs, a ring, and your favourite thing in the world? Horses.",
-            [c("Jokić is a three-time MVP and a champion", "P1"), c("He raced horses as a teen and owns several", "D1")], sfx="boom",
+            [c("Jokić is a three-time MVP and a champion", "P1", "R1", "M1"), c("He raced horses as a teen and owns several", "D1")], sfx="boom",
             extra={"pop": "HORSE GUY", "pop2": "WINNER"}),
         blk("age0", "born", "Age 0 · Feb 19, 1995", "BORN IN SOMBOR", "", None,
             "Age zero. Born in Sombor, Serbia, 1995. You share a tiny apartment with your parents, your grandma, and two big brothers.",
@@ -90,7 +102,7 @@ SCRIPT = {
             [c("Jokić had his last can of Coca-Cola on the flight to the United States", "J1")], extra={"mode": "plane"}),
         blk("mvp", "oscar", "Ages 26–29", "MVP x3", "", None,
             "Then you become the lowest-drafted MVP ever. Three of them: 2021, 2022, 2024.",
-            [c("Jokić won MVP in 2021, 2022 and 2024", "P1"), c("He is the lowest-drafted player to win MVP", "B1")], sfx="riser",
+            [c("Jokić won MVP in 2021, 2022 and 2024", "P1", "R1", "M1"), c("He is the lowest-drafted player to win MVP", "B1")], sfx="riser",
             extra={"big": "MVP x3", "small": "2021 · 2022 · 2024", "jacket": "#0e2240"}),
         blk("title", "trophy", "Age 28 · June 2023", "CHAMPION", "Nuggets", 15,
             "2023: Denver's first title, against Jimmy Butler's Heat, and you're Finals MVP.",
@@ -101,7 +113,7 @@ SCRIPT = {
             [c("Jokić accepted one of his MVP awards at his stable in Serbia", "D1")], sfx="ding", extra={"mode": "stable", "pop": "MVP AT THE STABLE"}),
         blk("now", "score", "Age 31 · 2026-27", "STILL THE JOKER", "Nuggets", 15,
             "Eight straight All-Star nods, and you're still in Denver. Joker don't miss.",
-            [c("Jokić has made 8 All-Star teams, 2019 through 2026", "P1"), c("He plays for the Denver Nuggets in 2026-27", "P1")], sfx="boom",
+            [c("Jokić has made 8 All-Star teams, 2019 through 2026", "P1", "R1", "D2"), c("He plays for the Denver Nuggets in 2026-27", "P1", "R1", "S1")], sfx="boom",
             extra={"sb": ["ALL-STAR", "8x"]}),
         card("question", "Your call", "BEST 2ND-ROUND PICK EVER?",
              "Greatest second-round pick ever? Joker, or someone else? Drop it below.", [], players=[NJ]),
