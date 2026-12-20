@@ -13,7 +13,7 @@
 >    Allen Iverson's Hampton/Georgetown/MVP years (keep legal history out), Ben Wallace, Dikembe Mutombo, Hakeem Olajuwon,
 >    Larry Bird, Pascal Siakam, Isaiah Thomas, Tim Duncan, Dirk Nowitzki, Steph Curry, Shaquille O'Neal,
 >    Dwyane Wade, Luka Dončić, Shai Gilgeous-Alexander, Victor Wembanyama, Anthony Edwards, Draymond Green,
->    Magic Johnson, Yao Ming, Manute Bol. Done so far: Kawhi, Kobe, Rodman, Giannis, Butler, Jokić.
+>    Magic Johnson, Yao Ming, Manute Bol. Done so far: Kawhi, Kobe, Rodman, Giannis, Butler, Jokić, Iverson, Luka (Dec 20).
 > 3. **Scenes = existing `blocky3d` beats with params** (see 3d/blocky.js): hook, born (`set: athens`, `noPalms`),
 >    carwash, night, game16, college (`paint`, `trim`, `sb`), draft (`year`,`pick`,`by`,`to`), trophy (`sb`,`paint`,`pop`),
 >    claw, bounce, score (`sb`), toronto, italy, rings, micdrop, oscar (`big`,`small`,`jacket`), banners, sunset (tribute),
