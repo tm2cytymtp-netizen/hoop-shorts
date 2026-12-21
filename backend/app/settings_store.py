@@ -57,7 +57,7 @@ DEFAULTS: dict = {
                            "Sengun": "/ʃˈɛŋɡuːn/", "Şengün": "/ʃˈɛŋɡuːn/", "Kuminga": "/kuːmˈɪŋɡə/", "Ausar": "/ɑːsˈɑːɹ/",
                            "Shai": "/ʃˈeɪ/", "Jrue": "/dɹˈuː/", "Sabonis": "/səbˈoʊnɪs/", "Domantas": "/doʊmˈɑːntəs/",
                            "Vucevic": "/vˈuːtʃəvɪtʃ/", "Vučević": "/vˈuːtʃəvɪtʃ/", "Nurkic": "/nˈʊɹkɪtʃ/",
-                           "Jaime": "/hˈaɪmi/", "Jaquez": "/hˈɑːkɛz/", "Olajuwon": "/oʊlˈɑːdʒuwɑːn/",
+                           "Jaime": "/hˈaɪmi/", "Jaquez": "/hˈɑːkɛz/", "Olajuwon": "/oʊlˈɑːdʒuwɑːn/", "Dikembe": "/dɪkˈɛmbeɪ/", "Mutombo": "/muːtˈɑːmboʊ/",
                            "Nowitzki": "/noʊvˈɪtski/", "Dwyane": "/dwˈeɪn/", "Shaquille": "/ʃəkˈiːl/",
                            "Durant": "/dəɹˈænt/", "Mikal": "/mɪkˈɑːl/", "Jong Un": "/dʒˈʊŋ ˈʊn/",
                            # Giannis life story (Dec 2026)
