@@ -472,6 +472,13 @@ def _render_chart_inner(sc, bib, dur, out, fps, reveal_state, photos, charts, v,
                                     "extra": c.get("extra"),
                                     "others": [photos.get(n) for n in (c.get("extra") or {}).get("faces", [])]}, dur, out, fps)
         print(f"Scene {sc.idx}: 3D blocky render", flush=True)
+    elif t == "toy3d":                                            # owner 2026-12-22: the new default look
+        from . import stickman3d
+        nm, ex = c.get("player", ""), c.get("extra") or {}
+        stickman3d.render_toy3d({"beat": c.get("beat", "home"), "player": nm, "team": c.get("team", ""), "number": c.get("number"),
+                                 "skin": c.get("skin"), "kicker": v.get("kicker", ""), "text": v.get("text", ""), "extra": ex,
+                                 "photo": photos.get(nm), "others": [(n, photos.get(n)) for n in ex.get("faces", [])]}, dur, out, fps)
+        print(f"Scene {sc.idx}: toy 3D render ({c.get('beat')}, {dur:.1f}s)", flush=True)
     elif t == "ant3d":
         from . import stickman3d
         stickman3d.render_ant3d({"beat": c.get("beat", "intro"), "record": c.get("record", "")}, dur, out, fps)

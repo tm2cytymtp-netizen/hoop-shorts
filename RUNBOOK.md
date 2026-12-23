@@ -1,4 +1,59 @@
-# Daily run: one fact-checked NBA stats Short a day for umbr3off
+# Daily run: one fact-checked NBA Short a day for umbr3off
+
+> ## FROM DEC 23, 2026: THE "TOY" LOOK + CARTOON VOICE (owner approved Dec 22). THIS SECTION WINS OVER EVERYTHING BELOW
+> Still an "Imagine you're <player>" life story every day, posted automatically. What changed is how it looks and sounds.
+> **Template: copy `daily/episodes/2026-12-23-imagine-youre-shai.py`** (same helpers `c()` and `toy()`, SRC with excerpts, MAX_SECONDS 90).
+> Never use `blocky3d`, `stickman` or `hype_text` scenes any more.
+>
+> **Order of work** (rendering takes 45-75 min on 2 cores, so start it as soon as the script is checked):
+> 1. If `daily/episodes/<today>-*.py` AND `videos/<today>-*.mp4` + `.json` already exist, the video is finished: re-check anything about the
+>    present, look at a contact sheet, then go straight to step 6.
+> 2. Pick the player (queue below), research (section 3 rules: every fact from a page fetched today, big or surprising ones on 2 sources).
+> 3. Write 13-16 scenes, 190-220 words, 60-85 s. **Open with our own "In this town" twist** (beat `rule`): one line about what everybody in
+>    town/this league does, then "You? ..." with the TRUE thing that made him different, then "Imagine you're <first name>."
+>    e.g. "In this league, big men don't shoot threes. You? You're seven feet and you never stop." Vary the rule every day. It must be fair to
+>    the facts. Original wording only: never copy another channel's story, characters, sounds or thumbnails, and don't write "Roblox".
+>    Last scene = `lineup` with a pick-a-side question. Funny slang in reactions; punchy short sentences.
+> 4. `python daily/runner.py <episode> --no-publish > /tmp/run.log 2>&1 &` in the background; poll the log. Read **VOICE CHECK** in it: it shows
+>    what a transcriber heard for every line. Any player or place name heard wrong, or a LOW line that is really a wrong word: add a respelling to
+>    `supertonic_pronunciations` in `backend/app/settings_store.py` (plain letters, e.g. "Kawhi": "Ka-why"; no IPA) or reword, and restart.
+>    ("MVP", spelling and homophones like Shai/Shay are fine.) Finished scenes and voice lines are cached, so a restart only redoes what changed.
+>    If the container kills it, run the same command again: it resumes frame by frame.
+> 5. Must print FACT CHECK n/n and QC PASSED. Make a contact sheet (24+ frames) and LOOK: right face in every scene, nothing cut off, text readable.
+> 6. Publish the exact file you checked, no second render: `python daily/runner.py <episode> --publish-ready`, then
+>    `git add videos feed.xml daily assets/photos backend/app/settings_store.py && git commit -m "Daily Short: <title>" && git push`.
+>    Aim for ~15 min before the slot. If the render runs late, post when it is ready (up to 3 hours late) rather than skipping.
+>
+> **Beats** (`toy(section, beat, kicker, text, narration, claims, extra)`; `text` = big yellow title, max ~14 characters):
+> | beat | shows | extra |
+> |---|---|---|
+> | rule | town where everybody does X, then him | rule [2 sign lines], crowd {prop: ball/none, s: size, tee, kit [c1,c2]}, kid |
+> | home | hometown, dribbling, family waving | sign [2 lines], with [{s, tee, len}] faceless family, kid False for adult |
+> | dream | bedroom at night, tossing a ball | poster [2 lines] |
+> | cut | team list, stamp slams on it | list [title], stamp [text] |
+> | reps | gym jumpers | kit [c1,c2], num, kid, wall [2 lines] |
+> | run | running through town | runner {tee, pants, hair, s} faceless, kid, fit |
+> | travel | toy plane with a banner | from, to |
+> | draft | draft stage, suit, confetti | screen [2 lines] |
+> | trade | suitcase, sign flips | from, to |
+> | drive / shoot / block / dunk | arena action | sb [2] scoreboard before, sb2 [2] after; oppKit, oppNum, opp False; faces [name] = real opponent with his photo |
+> | bench | alone in a dim gym (injury, loss) | calm True for a soft voice, fit |
+> | podium | speech or award | screen [2 lines], cup, party, jacket, stage |
+> | trophy | gold cup, confetti, team-mates | sb [2], mates (0-4), floor |
+> | lineup | 2-4 real faces on blocks | faces [others], names, skins, hairs, nums, kits, nostar |
+> Any town beat also takes time (day/sunset/night), snow, city, seed. Any beat takes size (1.15 = very tall), hair, hairStyle
+> (cap/buzz/afro/fade/bald), jacket, tee, pants, fit (jersey/school/tee/suit), ring. Don't repeat the same beat back to back; use 10+ different ones.
+> If a story needs a setting that isn't here, use the closest beat with different signs/colours. Don't write new 3D code in an unattended run.
+>
+> **Faces:** the render stops if the star or anyone in `faces` has no licensed photo. For a NEW photo, look at the crop; if the face isn't centred add
+> `"face": [cx, cy, r]` (fractions of image width) to its json in assets/photos.
+> **Sensitive scenes** (death, illness, violence, poverty): `extra: {"calm": True}`, no slang, beat `bench`, `dream` or `home`.
+> **Queue (all have a cached photo):** Victor Wembanyama, LeBron James, Kareem Abdul-Jabbar, James Harden, Ray Allen, Damian Lillard, Klay Thompson,
+> Jalen Brunson, Devin Booker, Cade Cunningham, Bam Adebayo, A'ja Wilson, Amen & Ausar Thompson, Tyler Herro. After that, the older queue below if
+> a photo can be downloaded. Skip anyone already in feed.xml as a life story.
+> End every description with the sources line, "Music: Frédéric Chopin, Nocturne Op. 9 No. 2. Narration: computer-generated voice." and hashtags.
+
+# (older notes)
 
 > Dec 10, 2026: "Imagine you're Kawhi Leonard" was approved by the owner and published by hand. Normal rules from Dec 11.
 > ## FROM DEC 15, 2026: EVERY DAY IS AN "IMAGINE YOU'RE <PLAYER>" LIFE STORY (owner, Dec 14)

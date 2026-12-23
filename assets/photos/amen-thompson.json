@@ -2,5 +2,10 @@
  "license": "CC BY 4.0",
  "artist": "Pikraken",
  "page": "https://commons.wikimedia.org/wiki/File:Amen_Thompson_2026.jpg",
- "credit": "Photo: Pikraken / CC BY 4.0 via Wikimedia Commons"
+ "credit": "Photo: Pikraken / CC BY 4.0 via Wikimedia Commons",
+ "face": [
+  0.5,
+  0.25,
+  0.22
+ ]
 }

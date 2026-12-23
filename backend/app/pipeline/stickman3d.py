@@ -237,3 +237,65 @@ def render_blocky3d(spec: dict, duration: float, out: Path, fps: int = 30) -> Pa
         raise RuntimeError("3D blocky render failed: " + (r.stderr or r.stdout)[-800:])
     shutil.rmtree(job, ignore_errors=True)
     return Path(out)
+
+
+def _beat_source(js: str, beat: str) -> str:
+    """scenes.js without the code of the other beats."""
+    import re
+    head, _, rest = js.partition("const BEATS = {")
+    body, _, tail = rest.partition("\n};\n")
+    parts = re.split(r"(?m)^(?=  \w+\(\) \{)", body)
+    return head + "".join(x for x in parts if x.startswith(f"  {beat}() {{")) + tail
+
+
+def render_toy3d(spec: dict, duration: float, out: Path, fps: int = 30) -> Path:
+    """Smooth toy-character scene (owner approved 2026-12-22), scripted in 3d/toy/scenes.js. Finished clips and single frames are
+    cached by content, so a re-run after a fix only renders the scenes that changed, and an interrupted run resumes.
+    Raises if a real player has no licensed photo (owner rule: faces in every video)."""
+    import hashlib
+    from . import faces
+    ensure_three()
+    if not available():
+        raise RuntimeError("3D renderer unavailable (Chrome or three.js missing)")
+    if not spec.get("photo"):
+        raise RuntimeError(f"no licensed photo for {spec.get('player')!r}: every star needs his real face")
+    miss = [n for n, p in spec.get("others") or [] if not p]
+    if miss:
+        raise RuntimeError(f"no licensed photo for {miss}: leave them out of extra.faces")
+    n = int(os.environ.get("HOOP_TOY_SAMPLES", "6"))
+    total = max(2, int(round(duration * fps)))
+    team = team_colors(spec.get("team", ""))
+    hexc = lambda c: "#%02x%02x%02x" % tuple(c[:3])
+    data = {"beat": spec["beat"], "dur": round(duration, 3), "team": [hexc(team[0]), hexc(team[1])], "number": spec.get("number"),
+            "skin": spec.get("skin") or "#6b4430", "kicker": spec.get("kicker", ""), "text": spec.get("text", ""),
+            "extra": spec.get("extra") or {}, "face": True, "others": [True] * len(spec.get("others") or [])}
+    T = D3 / "toy"
+    h = hashlib.sha1(json.dumps([data, n, spec["player"], spec.get("others") and [x[0] for x in spec["others"]]], sort_keys=True).encode())
+    h.update((T / "engine.js").read_bytes() + (T / "toy.bin").read_bytes())
+    h.update(_beat_source((T / "scenes.js").read_text(), spec["beat"]).encode())      # editing one beat keeps the others cached
+    root = Path(os.environ.get("HOOP_TOY_CACHE", "/tmp/hoop-toy"))
+    job = root / h.hexdigest()[:16]
+    job.mkdir(parents=True, exist_ok=True)
+    clip, ev = job / "clip.mp4", job / "events.json"
+    if not clip.exists():
+        faces.crop(spec["photo"], job / "face.png", spec["player"])
+        for i, (nm, ph) in enumerate(spec.get("others") or []):
+            faces.crop(ph, job / f"face_{i}.png", nm)
+        (job / "data.json").write_text(json.dumps(data))
+        for attempt in range(3):
+            if len(list((job / "f").glob("*.jpg"))) >= total:
+                break
+            half = total // 2
+            ps = [subprocess.Popen([sys.executable, str(T / "capture.py"), str(job), "frames", str(a), str(b), str(n)],
+                                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) for a, b in ((0, half), (half, total))]
+            logs = [p.communicate(timeout=5400)[0] for p in ps]
+        if len(list((job / "f").glob("*.jpg"))) < total:
+            raise RuntimeError("toy render failed: " + " ".join(logs)[-900:])
+        tmp = job / "tmp.mp4"
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", str(fps), "-i", str(job / "f/%05d.jpg"), "-c:v", "libx264",
+                        "-preset", "fast", "-crf", "15", "-pix_fmt", "yuv420p", str(tmp)], check=True)
+        tmp.rename(clip)
+        shutil.rmtree(job / "f", ignore_errors=True)
+    shutil.copy(clip, out)
+    shutil.copy(ev, Path(out).with_suffix(".sfx.json"))
+    return Path(out)

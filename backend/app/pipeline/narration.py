@@ -89,6 +89,9 @@ def run(db: Session, video: Video) -> None:
     vs = settings_store.get(db, "voice")
     # global fixes first, then per-script ones override
     pron = {**vs.get("pronunciations", {}), **(video.script.get("pronunciations") or {})}
+    toon = vs.get("provider") == "supertonic"
+    if toon:            # this voice has its own respellings (it can't read Kokoro IPA)
+        pron = {**vs.get("supertonic_pronunciations", {}), **(video.script.get("pronunciations") or {})}
     preset = vs.get("format_voice", {}).get(video.script.get("format", ""), vs["preset"])
     for g in _groups(scenes):
         if all(sc.audio_path and Path(sc.audio_path).exists() and sc.alignment for sc in g):
@@ -104,7 +107,19 @@ def run(db: Session, video: Video) -> None:
             continue
         text = " ".join(sc.narration.strip() for sc in g)
         take = d / f"take_{sc0.idx:03d}.mp3"
-        res = tts.synthesize(db, video.id, tts.apply_pronunciations(text, pron, ipa=vs.get("provider") == "kokoro"), take, preset=preset)
+        if toon:        # calm read for tribute/tragedy scenes: chart.extra.calm or visual.calm
+            from ..providers.kokoro_tts import beats as _beats
+            calm, bi = [], 0
+            for sc in g:
+                nb = len(_beats(sc.narration.strip()))
+                if (sc.visual or {}).get("calm") or ((sc.visual or {}).get("chart") or {}).get("extra", {}).get("calm"):
+                    calm += range(bi, bi + nb)
+                bi += nb
+            settings_store.update(db, "voice", {"calm_beats": calm})
+        res = tts.synthesize(db, video.id, tts.apply_pronunciations(text, pron, ipa=vs.get("provider") == "kokoro"), take, preset=preset,
+                             previous_text=tts.apply_pronunciations(text, {}, ipa=False) if toon else "")
+        if toon:
+            video.script = {**video.script, "voice_report": res.get("report")}
         dur = media.duration(take)
         words = _phrase_words(text, res.get("phrases"), dur) or _display_words(text, dur)
         phrase_timed = bool(res.get("phrases")) and len(words) == len(text.split())
@@ -145,8 +160,9 @@ def run(db: Session, video: Video) -> None:
             wi += n
         free = str(res["voice_id"]).startswith("kokoro")
         db.add(Asset(video_id=video.id, kind="narration", path=str(take),
-                     source=("Kokoro TTS " if free else "ElevenLabs voice ") + str(res["voice_id"]),
-                     license="Kokoro-82M, Apache-2.0" if free else "ElevenLabs paid plan — commercial use permitted",
+                     source=("Kokoro TTS " if free else "Supertonic 3 TTS " if toon else "ElevenLabs voice ") + str(res["voice_id"]),
+                     license="Kokoro-82M, Apache-2.0" if free else "Supertonic 3 weights, OpenRAIL-M (commercial use permitted)" if toon
+                     else "ElevenLabs paid plan — commercial use permitted",
                      commercial_use=True, ai_generated=True))
         db.commit()
     total = sum(s.audio_duration for s in scenes)

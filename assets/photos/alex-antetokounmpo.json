@@ -2,5 +2,10 @@
  "license": "CC BY 2.0",
  "artist": "Erik Drost",
  "page": "https://commons.wikimedia.org/wiki/File:Alex_Antetokounmpo_(cropped).jpg",
- "credit": "Alex Antetokounmpo photo: Erik Drost, CC BY 2.0, Wikimedia Commons (Alex Antetokounmpo (cropped).jpg) (head crop)"
+ "credit": "Alex Antetokounmpo photo: Erik Drost, CC BY 2.0, Wikimedia Commons (Alex Antetokounmpo (cropped).jpg) (head crop)",
+ "face": [
+  0.5,
+  0.5,
+  0.5
+ ]
 }

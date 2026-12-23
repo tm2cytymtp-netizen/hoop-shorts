@@ -1,6 +1,11 @@
 {
  "license": "CC BY 2.0",
  "artist": "Erik Drost",
- "page": "https://commons.wikimedia.org/wiki/File:Nikola_Joki\u0107_(2022).jpg",
- "credit": "Nikola Joki\u0107 photo: Erik Drost, CC BY 2.0, Wikimedia Commons (Nikola Joki\u0107 (2022).jpg) (head crop)"
+ "page": "https://commons.wikimedia.org/wiki/File:Nikola_Jokić_(2022).jpg",
+ "credit": "Nikola Jokić photo: Erik Drost, CC BY 2.0, Wikimedia Commons (Nikola Jokić (2022).jpg) (head crop)",
+ "face": [
+  0.5,
+  0.54,
+  0.46
+ ]
 }

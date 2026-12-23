@@ -12,8 +12,10 @@ The run fails (exit 1, nothing published) if any fact-check claim or QC check fa
 from __future__ import annotations
 
 import datetime as dt
+import hashlib
 import html
 import importlib.util
+import json
 import os
 import shutil
 import subprocess
@@ -32,6 +34,14 @@ def setup() -> None:
     os.environ["DATABASE_URL"] = f"sqlite:///{WORK}/s.db"
     os.environ["DATA_DIR"] = str(WORK / "data")
     os.environ.setdefault("HOOP_PHOTO_CACHE", str(REPO / "assets" / "photos"))   # commit new photos with the video
+    local = REPO / "data/models"            # reuse models already on this machine
+    for m in local.glob("sherpa-onnx-*") if local.exists() else []:
+        if not (WORK / "data/models" / m.name).exists():
+            (WORK / "data/models").mkdir(parents=True, exist_ok=True)
+            (WORK / "data/models" / m.name).symlink_to(m)
+    if os.environ.get("HOOP_VOICE") != "kokoro":
+        sys.path.insert(0, str(REPO / "backend"))
+        return                              # the cartoon voice downloads its own models (backend/app/providers/supertonic_tts.py)
     models = WORK / "data/models/kokoro"
     models.mkdir(parents=True, exist_ok=True)
     for f in ("kokoro-v1.0.onnx", "voices-v1.0.bin"):
@@ -86,6 +96,9 @@ def render(ep) -> tuple[Path, dict]:
     # owner pick 2026-12-08: the deep debate-show host voice for every video, human pacing, broadcast polish
     settings_store.update(db, "voice", {"speed": 1.15, "fx": "broadcast", "phrased": True,
                                         "format_voice": {fmt: "debate_host"}})
+    # owner pick 2026-12-22: super-high cartoon narrator for every video. HOOP_VOICE=kokoro brings the old host back
+    settings_store.update(db, "voice", {"provider": os.environ.get("HOOP_VOICE", "supertonic"), "calm_beats": [], **{
+        k: settings_store.DEFAULTS["voice"][k] for k in ("supertonic_pronunciations", "supertonic_voice", "supertonic_speed")}})
     if getattr(ep, "VOICE", None):   # per-episode voice: {"preset", "voice" (Kokoro name or blend), "speed", "fx"}
         vc = ep.VOICE
         presets = {**settings_store.get(db, "voice")["kokoro_presets"]}
@@ -126,6 +139,12 @@ def render(ep) -> tuple[Path, dict]:
     credits = [a.source for a in db.query(Asset).filter(Asset.video_id == v.id, Asset.kind.in_(["photo", "clip"]))]
     print("media used:", len(credits))
     out = max((WORK / "data/videos").glob("*/final.mp4"), key=lambda p: p.stat().st_mtime)   # newest render
+    if out.stat().st_size > 70_000_000:      # GitHub refuses files over 100 MB; film grain makes the toy look heavy
+        small = out.with_name("final_small.mp4")
+        kbps = int(62_000_000 * 8 / v.duration_s / 1000)
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(out), "-c:v", "libx264", "-preset", "slow", "-crf", "20", "-maxrate",
+                        f"{kbps}k", "-bufsize", f"{kbps * 2}k", "-pix_fmt", "yuv420p", "-c:a", "copy", "-movflags", "+faststart", str(small)], check=True)
+        out = small
     return out, {"duration": v.duration_s, "credits": list(dict.fromkeys(credits))}
 
 
@@ -141,7 +160,8 @@ FEED_HEAD = """<?xml version="1.0" encoding="UTF-8"?>
 def publish(video: Path, slug: str, meta: dict) -> str:
     """Copy the MP4 into videos/ and prepend an item to feed.xml. Caller commits + pushes."""
     name = f"{slug}.mp4"
-    shutil.copy(video, REPO / "videos" / name)
+    if Path(video).resolve() != (REPO / "videos" / name).resolve():
+        shutil.copy(video, REPO / "videos" / name)
     feed = REPO / "feed.xml"
     items = ""
     if feed.exists():
@@ -161,16 +181,27 @@ def publish(video: Path, slug: str, meta: dict) -> str:
 
 if __name__ == "__main__":
     path = sys.argv[1]
+    slug = Path(path).stem
+    ready = REPO / "videos" / f"{slug}.mp4"
+    side = ready.with_suffix(".json")       # what --no-publish saved next to the checked video
+    if "--publish-ready" in sys.argv:       # publish the exact file that was checked: no second render
+        m = json.loads(side.read_text())
+        if m["episode_sha"] != hashlib.sha1(Path(path).read_bytes()).hexdigest() or m["video_sha"] != hashlib.sha1(ready.read_bytes()).hexdigest():
+            raise SystemExit("the episode or the video changed since it was checked: run --no-publish again")
+        side.unlink()
+        print("published to feed:", publish(ready, slug, m["meta"]))
+        raise SystemExit(0)
     setup()
     ep = load(path)
     mp4, info = render(ep)
-    slug = Path(path).stem
     meta = dict(ep.META)
     if info["credits"]:   # licences (CC BY / BY-SA) require credit — added to the YouTube description
         meta["description"] = meta["description"].rstrip() + "\n\nCredits:\n" + "\n".join(f"• {c}" for c in info["credits"])
     print("description:\n" + meta["description"])
     if "--no-publish" in sys.argv:
-        shutil.copy(mp4, REPO / "videos" / f"{slug}.mp4")
-        print("rendered (not published):", REPO / "videos" / f"{slug}.mp4")
+        shutil.copy(mp4, ready)
+        side.write_text(json.dumps({"meta": meta, "episode_sha": hashlib.sha1(Path(path).read_bytes()).hexdigest(),
+                                    "video_sha": hashlib.sha1(ready.read_bytes()).hexdigest()}, indent=1, ensure_ascii=False))
+        print("rendered (not published):", ready)
     else:
         print("published to feed:", publish(mp4, slug, meta))

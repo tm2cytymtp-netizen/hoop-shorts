@@ -2,5 +2,10 @@
  "license": "CC BY-SA 2.0",
  "artist": "Keith Allison",
  "page": "https://commons.wikimedia.org/wiki/File:Dikembe_Mutombo_(2006-12-10).jpg",
- "credit": "Dikembe Mutombo photo: Keith Allison, CC BY-SA 2.0, Wikimedia Commons (Dikembe Mutombo (2006-12-10).jpg) (head crop)"
+ "credit": "Dikembe Mutombo photo: Keith Allison, CC BY-SA 2.0, Wikimedia Commons (Dikembe Mutombo (2006-12-10).jpg) (head crop)",
+ "face": [
+  0.5,
+  0.45,
+  0.32
+ ]
 }

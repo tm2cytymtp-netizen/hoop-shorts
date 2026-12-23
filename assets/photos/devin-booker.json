@@ -2,5 +2,10 @@
  "license": "CC BY 2.0",
  "artist": "Erik Drost",
  "page": "https://commons.wikimedia.org/wiki/File:Devin_Booker_(2022_All-Star_Weekend).jpg",
- "credit": "Devin Booker photo: Erik Drost, CC BY 2.0, Wikimedia Commons (Devin Booker (2022 All-Star Weekend).jpg) (head crop)"
+ "credit": "Devin Booker photo: Erik Drost, CC BY 2.0, Wikimedia Commons (Devin Booker (2022 All-Star Weekend).jpg) (head crop)",
+ "face": [
+  0.47,
+  0.5,
+  0.49
+ ]
 }
