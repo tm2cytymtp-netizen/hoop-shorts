@@ -8,6 +8,9 @@
 > **Order of work** (rendering takes 45-75 min on 2 cores, so start it as soon as the script is checked):
 > 1. If `daily/episodes/<today>-*.py` AND `videos/<today>-*.mp4` + `.json` already exist, the video is finished: re-check anything about the
 >    present, look at a contact sheet, then go straight to step 6.
+>    **Always `git pull --ff-only` again right before publishing** (step 6). If the owner's chat pushed a newer version of today's episode in the
+>    meantime, look at a contact sheet of that one and publish it with `--publish-ready` instead of the older one. (Dec 23: the owner asked for a
+>    new version of the Shai video at 11:40 am; it is expected around 2 pm. So don't publish before 2:40 pm Central, and pull first.)
 > 2. Pick the player (queue below), research (section 3 rules: every fact from a page fetched today, big or surprising ones on 2 sources).
 > 3. Write 13-16 scenes, 190-220 words, 60-85 s. **Open with our own "In this town" twist** (beat `rule`): one line about what everybody in
 >    town/this league does, then "You? ..." with the TRUE thing that made him different, then "Imagine you're <first name>."
