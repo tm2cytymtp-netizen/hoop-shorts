@@ -99,7 +99,7 @@ FX = {"broadcast": "acompressor=threshold=-20dB:ratio=3.5:attack=5:release=80:ma
 # breathes: a beat after a question, a dramatic hold on "...", a short setup beat on ":" before a payoff.
 PAUSE_AFTER = {"...": 0.4, "…": 0.4, "?": 0.34, "!": 0.26, ".": 0.22}   # tightened 2026-12-08 (owner: less pause)
 CLAUSE_BEAT = 0.14   # ":" / "—" / "," inside a sentence: Kokoro's own clause pause (short phrases voiced alone drag)
-PHRASE_RE = re.compile(r"(.+?(?:\.\.\.|…|[.!?]|$))(?:\s+|$)", re.S)
+PHRASE_RE = re.compile(r"(.*?(?:\.\.\.|…|[.!?]|$))(?:\s+|$)", re.S)
 
 
 def phrases(text: str) -> list[str]:

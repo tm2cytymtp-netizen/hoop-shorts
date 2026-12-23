@@ -1,5 +1,25 @@
 [
   {
+    "file": "town-lights-original.mp3",
+    "title": "Town Lights (original loop)",
+    "artist": "umbr3off",
+    "license": "Original composition made for this channel in code (tools/make_dream_loop.py), owned by the channel",
+    "license_url": "",
+    "attribution": "Music: original",
+    "commercial_use": true,
+    "moods": [
+      "epic",
+      "triumphant",
+      "hype",
+      "funny",
+      "chill",
+      "dramatic",
+      "suspense",
+      "emotional",
+      "storyline"
+    ]
+  },
+  {
     "file": "chopin-nocturne-op9-no2.mp3",
     "title": "Nocturne in E-flat major, Op. 9 No. 2",
     "artist": "Frédéric Chopin",
@@ -7,6 +27,7 @@
     "license_url": "",
     "attribution": "Music: Chopin, Nocturne Op. 9 No. 2",
     "commercial_use": true,
-    "moods": ["epic", "triumphant", "hype", "funny", "chill", "dramatic", "suspense", "emotional", "storyline"]
+    "moods": [],
+    "note": "retired Dec 23, 2026 when the owner asked for a new sound; put the moods back to use it again"
   }
 ]

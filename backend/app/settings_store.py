@@ -70,6 +70,7 @@ DEFAULTS: dict = {
                                       "Shaquille": "Shakeel", "Shaq": "Shack", "Dwyane": "Dwayne", "Ausar": "Ah-sar", "Jrue": "Drew",
                                       "Dikembe": "Dih-kem-bay", "Mutombo": "Moo-tom-bo", "A'ja": "Asia", "Manute": "Muh-noot", "Bol": "Bowl",
                                       "Isiah": "Isaiah", "Nickeil": "Nick-eel"},
+        "michael_style": "michael_capcut", "michael_speed": 1.0,
         "supertonic_voice": "town_kid", "supertonic_speed": 1.3, "calm_beats": [],
         "provider": "kokoro",          # kokoro = free, runs on your computer | elevenlabs = paid
         "kokoro_presets": {

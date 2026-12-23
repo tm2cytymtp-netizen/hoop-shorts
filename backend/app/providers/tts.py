@@ -123,6 +123,13 @@ def words_from_alignment(alignment: dict) -> list[dict]:
 def synthesize(db: Session, video_id: int | None, text: str, dest: Path, *, preset: str | None = None,
                previous_text: str = "", next_text: str = "") -> dict:
     vs = settings_store.get(db, "voice")
+    if vs.get("provider") == "michael":         # owner pick 2026-12-23: Kokoro Michael, deep body + high energy + fast, never clipped
+        from . import michael_tts
+        style = vs.get("michael_style", "michael_capcut")
+        res = michael_tts.synthesize(text, dest, style, speed=vs.get("michael_speed", 1.0), plain=previous_text or None,
+                                     calm_beats=set(vs.get("calm_beats") or []))
+        costs.record(db, video_id, "voice", f"kokoro:{style} (local, free)", len(text), "chars", 0.0)
+        return {**res, "alignment": {}}
     if vs.get("provider") == "supertonic":      # owner pick 2026-12-22: high, energetic cartoon narrator, names checked by Whisper
         from . import supertonic_tts
         voice = vs.get("supertonic_voice", "cartoon_hype")

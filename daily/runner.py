@@ -39,7 +39,7 @@ def setup() -> None:
         if not (WORK / "data/models" / m.name).exists():
             (WORK / "data/models").mkdir(parents=True, exist_ok=True)
             (WORK / "data/models" / m.name).symlink_to(m)
-    if os.environ.get("HOOP_VOICE") != "kokoro":
+    if os.environ.get("HOOP_VOICE") == "supertonic":
         sys.path.insert(0, str(REPO / "backend"))
         return                              # the cartoon voice downloads its own models (backend/app/providers/supertonic_tts.py)
     models = WORK / "data/models/kokoro"
@@ -96,9 +96,9 @@ def render(ep) -> tuple[Path, dict]:
     # owner pick 2026-12-08: the deep debate-show host voice for every video, human pacing, broadcast polish
     settings_store.update(db, "voice", {"speed": 1.15, "fx": "broadcast", "phrased": True,
                                         "format_voice": {fmt: "debate_host"}})
-    # owner pick 2026-12-22: super-high cartoon narrator for every video. HOOP_VOICE=kokoro brings the old host back
-    settings_store.update(db, "voice", {"provider": os.environ.get("HOOP_VOICE", "supertonic"), "calm_beats": [], **{
-        k: settings_store.DEFAULTS["voice"][k] for k in ("supertonic_pronunciations", "supertonic_voice", "supertonic_speed")}})
+    # owner pick 2026-12-23: Michael, deep + high energy + fast. HOOP_VOICE=supertonic (town_kid) / kokoro (old host) bring older voices back
+    settings_store.update(db, "voice", {"provider": os.environ.get("HOOP_VOICE", "michael"), "calm_beats": [], **{
+        k: settings_store.DEFAULTS["voice"][k] for k in ("michael_style", "michael_speed", "supertonic_pronunciations", "supertonic_voice", "supertonic_speed")}})
     if getattr(ep, "VOICE", None):   # per-episode voice: {"preset", "voice" (Kokoro name or blend), "speed", "fx"}
         vc = ep.VOICE
         presets = {**settings_store.get(db, "voice")["kokoro_presets"]}
@@ -106,7 +106,7 @@ def render(ep) -> tuple[Path, dict]:
             presets[vc["preset"]] = vc["voice"]
         settings_store.update(db, "voice", {"speed": vc.get("speed", 1.0), "fx": vc.get("fx", ""),
                                             "kokoro_presets": presets, "format_voice": {fmt: vc["preset"]}})
-    settings_store.update(db, "video", {"music_volume_db": -8})    # owner 2026-12-10 (evening): music louder again, -8 dB (still ducks under the voice)
+    settings_store.update(db, "video", {"music_volume_db": float(os.environ.get("HOOP_MUSIC_DB", "-6"))})    # owner 2026-12-23: a little louder again (-8 -> -6 dB; still ducks under the voice)
     # always use the current pronunciation dictionary from the code (a stored DB copy could be stale)
     settings_store.update(db, "voice", {"pronunciations": {**settings_store.get(db, "voice").get("pronunciations", {}),
                                                            **settings_store.DEFAULTS["voice"]["pronunciations"]}})

@@ -89,8 +89,8 @@ def run(db: Session, video: Video) -> None:
     vs = settings_store.get(db, "voice")
     # global fixes first, then per-script ones override
     pron = {**vs.get("pronunciations", {}), **(video.script.get("pronunciations") or {})}
-    toon = vs.get("provider") == "supertonic"
-    if toon:            # this voice has its own respellings (it can't read Kokoro IPA)
+    toon = vs.get("provider") in ("supertonic", "michael")      # voices that check themselves with Whisper
+    if vs.get("provider") == "supertonic":            # this voice has its own respellings (it can't read Kokoro IPA)
         pron = {**vs.get("supertonic_pronunciations", {}), **(video.script.get("pronunciations") or {})}
     preset = vs.get("format_voice", {}).get(video.script.get("format", ""), vs["preset"])
     for g in _groups(scenes):
@@ -116,7 +116,7 @@ def run(db: Session, video: Video) -> None:
                     calm += range(bi, bi + nb)
                 bi += nb
             settings_store.update(db, "voice", {"calm_beats": calm})
-        res = tts.synthesize(db, video.id, tts.apply_pronunciations(text, pron, ipa=vs.get("provider") == "kokoro"), take, preset=preset,
+        res = tts.synthesize(db, video.id, tts.apply_pronunciations(text, pron, ipa=vs.get("provider") in ("kokoro", "michael")), take, preset=preset,
                              previous_text=tts.apply_pronunciations(text, {}, ipa=False) if toon else "")
         if toon:
             video.script = {**video.script, "voice_report": res.get("report")}

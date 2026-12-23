@@ -1,7 +1,6 @@
-> # HOLD - DEC 23, 2026: DO NOT PUBLISH TODAY'S VIDEO YET (owner's instruction, 12:51 pm Central)
-> The owner heard words being cut off in the voice and asked to push today's post back. Do not publish any version of the Dec 23 video, and don't make a
-> replacement, while this block is here. The owner's chat is re-voicing it. `git pull --ff-only` every 10 minutes; when this block is gone, publish the
-> finished file that is then in the repo with `--publish-ready`. If it is still here at 6:00 pm Central, end the run without publishing and say so.
+> # HOLD - DEC 23, 2026: THE OWNER'S CHAT PUBLISHES TODAY'S VIDEO ITSELF
+> The re-voiced video is ready, and the owner is choosing between two music options. Do not publish any version of the Dec 23 video and don't make a
+> replacement. The owner's chat will publish it. If you are the Dec 23 daily run: finish now and report "held at the owner's request".
 
 # Daily run: one fact-checked NBA Short a day for umbr3off
 
@@ -23,8 +22,8 @@
 >    the facts. Original wording only: never copy another channel's story, characters, sounds or thumbnails, and don't write "Roblox".
 >    Last scene = `lineup` with a pick-a-side question. Funny slang in reactions; punchy short sentences.
 > 4. `python daily/runner.py <episode> --no-publish > /tmp/run.log 2>&1 &` in the background; poll the log. Read **VOICE CHECK** in it: it shows
->    what a transcriber heard for every line. Any player or place name heard wrong, or a LOW line that is really a wrong word: add a respelling to
->    `supertonic_pronunciations` in `backend/app/settings_store.py` (plain letters, e.g. "Kawhi": "Ka-why"; no IPA) or reword, and restart.
+>    what a transcriber heard for every line. Any player or place name heard wrong, or a LOW line that is really a wrong word: fix its IPA in
+>    `pronunciations` in `backend/app/settings_store.py` or reword, and restart. CUT stops the build.
 >    ("MVP", spelling and homophones like Shai/Shay are fine.) Finished scenes and voice lines are cached, so a restart only redoes what changed.
 >    If the container kills it, run the same command again: it resumes frame by frame.
 > 5. Must print FACT CHECK n/n and QC PASSED. Make a contact sheet (24+ frames) and LOOK: right face in every scene, nothing cut off, text readable.
@@ -33,9 +32,12 @@
 >    Slots: 3:00 pm Central Mon-Fri, 12:00 pm Central Sat-Sun. The run starts about 3-4 hours early on purpose: when the video is ready, wait (sleep in
 >    steps of 10 minutes or less) and push ~15 min before the slot. If the render runs late, post when it is ready (up to 3 hours late) rather than skipping.
 >
-> **Voice (owner, Dec 23):** `town_kid`: a natural, warm young-male storyteller like the ones in "In this town..." videos (it replaced the cartoon voice
-> after one day). The runner sets it. Write for it: use full names ("Shai Gilgeous-Alexander", not a lone "Shai", which is easily misheard), and
-> at least 3 words around a name or "MVP". Don't imitate or clone a real narrator.
+> **Voice (owner, Dec 23 afternoon):** `michael_capcut`: Kokoro's Michael read naturally, then the whole clip sped up 1.35x WITH its pitch (the CapCut
+> trick the "In this town..." creators use), so it is deep, fast and high at once. The runner sets it. It refuses to build if any sentence is clipped;
+> the owner complained about cut-off words, so never shorten the pauses or trim tighter in `michael_tts.py`. Names use the IPA list
+> `pronunciations` in settings_store.py (or `"pronunciations"` in SCRIPT for one episode). LOW = reword the line or fix the IPA. Use full names.
+> **Music:** our own `town-lights-original.mp3` at -6 dB (the runner sets it). Never add a commercial song (e.g. Temporex): Shorts over 60 s with a
+> copyright claim are blocked by YouTube.
 >
 > **Story format (owner, Dec 23): MYSTERY + PLOT TWISTS, every day.** Template: the Dec 23 Shai episode. Rules:
 > * You live the player's life through his eyes. Keep "you" narration with point-of-view shots (`"pov": [shot indexes]` on cut, home, run, reps).
@@ -76,7 +78,7 @@
 > **Queue (all have a cached photo):** Victor Wembanyama, LeBron James, Kareem Abdul-Jabbar, James Harden, Ray Allen, Damian Lillard, Klay Thompson,
 > Jalen Brunson, Devin Booker, Cade Cunningham, Bam Adebayo, A'ja Wilson, Amen & Ausar Thompson, Tyler Herro. After that, the older queue below if
 > a photo can be downloaded. Skip anyone already in feed.xml as a life story.
-> End every description with the sources line, "Music: Frédéric Chopin, Nocturne Op. 9 No. 2. Narration: computer-generated voice." and hashtags.
+> End every description with the sources line, "Music: original loop. Narration: computer-generated voice." and hashtags.
 
 # (older notes)
 
