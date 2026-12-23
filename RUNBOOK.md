@@ -1,3 +1,8 @@
+> # HOLD - DEC 23, 2026: DO NOT PUBLISH TODAY'S VIDEO YET (owner's instruction, 12:51 pm Central)
+> The owner heard words being cut off in the voice and asked to push today's post back. Do not publish any version of the Dec 23 video, and don't make a
+> replacement, while this block is here. The owner's chat is re-voicing it. `git pull --ff-only` every 10 minutes; when this block is gone, publish the
+> finished file that is then in the repo with `--publish-ready`. If it is still here at 6:00 pm Central, end the run without publishing and say so.
+
 # Daily run: one fact-checked NBA Short a day for umbr3off
 
 > ## FROM DEC 23, 2026: THE "TOY" LOOK + CARTOON VOICE (look approved Dec 22, voice updated Dec 23). THIS SECTION WINS OVER EVERYTHING BELOW
