@@ -106,7 +106,7 @@ def render(ep) -> tuple[Path, dict]:
             presets[vc["preset"]] = vc["voice"]
         settings_store.update(db, "voice", {"speed": vc.get("speed", 1.0), "fx": vc.get("fx", ""),
                                             "kokoro_presets": presets, "format_voice": {fmt: vc["preset"]}})
-    settings_store.update(db, "video", {"music_volume_db": float(os.environ.get("HOOP_MUSIC_DB", "-6"))})    # owner 2026-12-23: a little louder again (-8 -> -6 dB; still ducks under the voice)
+    settings_store.update(db, "video", {"music_volume_db": float(os.environ.get("HOOP_MUSIC_DB", "0"))})    # owner 2026-12-23: Chopin at the Shai video's level, about 9-10 dB under the voice
     # always use the current pronunciation dictionary from the code (a stored DB copy could be stale)
     settings_store.update(db, "voice", {"pronunciations": {**settings_store.get(db, "voice").get("pronunciations", {}),
                                                            **settings_store.DEFAULTS["voice"]["pronunciations"]}})

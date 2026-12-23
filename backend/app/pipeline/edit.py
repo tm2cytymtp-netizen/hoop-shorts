@@ -210,9 +210,9 @@ def build_audio(db: Session, video: Video, T: float, starts: list[float], total:
     if music:
         inputs += ["-stream_loop", "-1", "-i", music["path"]]
         fc.append(f"[1:a]aresample=48000,aformat=channel_layouts=stereo,volume={music_db}dB,"
-                  f"atrim=0:{total:.3f},afade=t=in:d={min(2, total * 0.1):.2f},"
+                  f"atrim=0:{total:.3f},afade=t=in:d=0.4,"
                   f"afade=t=out:st={max(0, total - min(5, total * 0.15)):.3f}:d={min(5, total * 0.15):.2f}[m]")
-        fc.append("[m][sc]sidechaincompress=threshold=0.03:ratio=4:attack=80:release=900:knee=4[md]")
+        fc.append("[m][sc]sidechaincompress=threshold=0.05:ratio=2.5:attack=80:release=700:knee=4[md]")
         mixes.append("[md]")
         db.add(Asset(video_id=video.id, kind="music", path=music["path"], source=library.describe(music),
                      license=music["license"], commercial_use=True, ai_generated=False,

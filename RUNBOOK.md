@@ -32,7 +32,8 @@
 > trick the "In this town..." creators use), so it is deep, fast and high at once. The runner sets it. It refuses to build if any sentence is clipped;
 > the owner complained about cut-off words, so never shorten the pauses or trim tighter in `michael_tts.py`. Names use the IPA list
 > `pronunciations` in settings_store.py (or `"pronunciations"` in SCRIPT for one episode). LOW = reword the line or fix the IPA. Use full names.
-> **Music:** our own `town-lights-original.mp3` at -6 dB (the runner sets it). Never add a commercial song (e.g. Temporex): Shorts over 60 s with a
+> **Music:** the owner's Chopin Nocturne Op. 9 No. 2, `chopin-nocturne-level.mp3`, in EVERY video (owner, Dec 23 after the Shai video went out: "loving this format, let's do this from now on"). The library and
+> runner already pick it and set the level (HOOP_MUSIC_DB 0 = the Shai video's loudness); don't change either. This wins over every older music note below. Never add a commercial song (e.g. Temporex): Shorts over 60 s with a
 > copyright claim are blocked by YouTube.
 >
 > **Story format (owner, Dec 23): MYSTERY + PLOT TWISTS, every day.** Template: the Dec 23 Shai episode. Rules:
@@ -71,10 +72,12 @@
 > **Faces:** the render stops if the star or anyone in `faces` has no licensed photo. For a NEW photo, look at the crop; if the face isn't centred add
 > `"face": [cx, cy, r]` (fractions of image width) to its json in assets/photos.
 > **Sensitive scenes** (death, illness, violence, poverty): `extra: {"calm": True}`, no slang, beat `bench`, `dream` or `home`.
+> **NEXT, Dec 24: Victor Wembanyama (owner asked for him by name: "Wemby next").** Don't swap him for anyone else.
+> **The owner approved this whole format on Dec 23 (look, voice, mystery + plot twists, Chopin): keep it the same every day.**
 > **Queue (all have a cached photo):** Victor Wembanyama, LeBron James, Kareem Abdul-Jabbar, James Harden, Ray Allen, Damian Lillard, Klay Thompson,
 > Jalen Brunson, Devin Booker, Cade Cunningham, Bam Adebayo, A'ja Wilson, Amen & Ausar Thompson, Tyler Herro. After that, the older queue below if
 > a photo can be downloaded. Skip anyone already in feed.xml as a life story.
-> End every description with the sources line, "Music: original loop. Narration: computer-generated voice." and hashtags.
+> End every description with the sources line, "Music: Chopin, Nocturne Op. 9 No. 2. Narration: computer-generated voice." and hashtags.
 
 # (older notes)
 
