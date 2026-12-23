@@ -1,7 +1,3 @@
-> # HOLD - DEC 23, 2026: THE OWNER'S CHAT PUBLISHES TODAY'S VIDEO ITSELF
-> The re-voiced video is ready, and the owner is choosing between two music options. Do not publish any version of the Dec 23 video and don't make a
-> replacement. The owner's chat will publish it. If you are the Dec 23 daily run: finish now and report "held at the owner's request".
-
 # Daily run: one fact-checked NBA Short a day for umbr3off
 
 > ## FROM DEC 23, 2026: THE "TOY" LOOK + CARTOON VOICE (look approved Dec 22, voice updated Dec 23). THIS SECTION WINS OVER EVERYTHING BELOW

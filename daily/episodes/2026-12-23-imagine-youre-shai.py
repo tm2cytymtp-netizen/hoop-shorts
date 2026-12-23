@@ -137,7 +137,7 @@ META = {
     "description": ("In this town, everybody wants to make the team... and you get cut. Live one NBA star's real life story through his eyes and guess "
                     "who you are before the reveal. Every twist is a real fact. Who won that trade? 👇\n\n"
                     "Facts from Basketball-Reference, ESPN, CBS Sports, Toronto Star, The Canadian Encyclopedia, SI and Bleacher Report; checked Dec 22-23, 2026.\n"
-                    "Animated retelling, not affiliated with any player or team. Music: original loop. Narration: computer-generated voice.\n\n"
+                    "Animated retelling, not affiliated with any player or team. Music: Chopin, Nocturne Op. 9 No. 2. Narration: computer-generated voice.\n\n"
                     "#NBA #SGA #PlotTwist #InThisTown #Shorts"),
     "tags": ["plot twist", "guess the player", "in this town", "NBA story", "Shai Gilgeous-Alexander", "SGA", "Thunder", "NBA"],
 }
