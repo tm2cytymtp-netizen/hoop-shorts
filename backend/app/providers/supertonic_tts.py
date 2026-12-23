@@ -23,11 +23,15 @@ REL = "https://github.com/k2-fsa/sherpa-onnx/releases/download"
 TTS = "sherpa-onnx-supertonic-3-tts-int8-2026-05-11"
 ASR = "sherpa-onnx-whisper-base.en"
 # name -> (Supertonic speaker, semitones up, pitch-range stretch, formant shift)
-VOICES = {"cartoon_hype": (7, 7.5, 1.4, 1.13), "hype_high": (7, 5.0, 1.35, 1.08), "hype_mid": (7, 3.0, 1.25, 1.04)}
+# town_kid: owner pick 2026-12-23, the style of "In this town..." storytellers: a natural, warm, young male read with lively ups and downs.
+# Our own synthetic voice tuned by general pitch/warmth/pace numbers; it is not a copy of any real narrator.
+VOICES = {"town_kid": (5, 3.0, 1.35, 1.03), "cartoon_hype": (7, 7.5, 1.4, 1.13), "hype_high": (7, 5.0, 1.35, 1.08), "hype_mid": (7, 3.0, 1.25, 1.04)}
 CALM = 0.55     # how much of the pitch-up is kept on calm lines (tributes, deaths, illness)
 FX = ("highpass=f=95,equalizer=f=280:t=q:w=1.2:g=-2,equalizer=f=3600:t=q:w=1:g=3,treble=g=2:f=8000,"
       "acompressor=threshold=-24dB:ratio=4:attack=4:release=70:makeup=3,alimiter=limit=0.92")
-VER = "1"
+FX_WARM = ("highpass=f=70,equalizer=f=220:t=q:w=1:g=1.5,equalizer=f=3000:t=q:w=1.2:g=1.5,"
+           "acompressor=threshold=-22dB:ratio=3:attack=6:release=90:makeup=2.5,alimiter=limit=0.92")
+VER = "2"
 
 
 def _dir() -> Path:
@@ -71,7 +75,10 @@ def say(text: str, sid: int, speed: float):
     k = np.where(e > 0.012 * max(1e-3, e.max() / 0.2))[0]
     if not len(k):
         return x.astype(np.float64), r.sample_rate
-    return x[max(0, k[0] - 500):k[-1] + 1800].astype(np.float64), r.sample_rate
+    y = x[max(0, k[0] - 500):k[-1] + 5200].astype(np.float64)      # keep the natural tail: a clipped "Shay" sounds like "shape"
+    n = min(len(y), 1800)
+    y[-n:] *= np.linspace(1, 0, n) ** 1.5
+    return y, r.sample_rate
 
 
 def hear(x, sr: int) -> str:
@@ -190,12 +197,12 @@ def synthesize(text: str, dest: Path, voice: str, speed: float = 1.1, plain: str
         spans.append((round(t, 3), round(t + len(y) / sr, 3)))
         t += len(y) / sr
         if k < len(parts) - 1:
-            gap = _pause_for(p) * 0.72          # the owner likes it quick
+            gap = max(0.02, _pause_for(p) * 0.72 - 0.1)      # quick storytelling pace; each read already ends in a short tail
             chunks.append(np.zeros(int(gap * sr)))
             t += gap
     wav = dest.with_suffix(".wav")
     sf.write(str(wav), np.concatenate(chunks) if chunks else np.zeros(1), sr, subtype="FLOAT")
-    media.run(["-i", str(wav), "-af", FX, "-ar", "44100", "-c:a", "libmp3lame", "-b:a", "192k", str(dest)])
+    media.run(["-i", str(wav), "-af", FX_WARM if voice == "town_kid" else FX, "-ar", "44100", "-c:a", "libmp3lame", "-b:a", "192k", str(dest)])
     wav.unlink(missing_ok=True)
     print("VOICE CHECK (what Whisper heard; fix any name that is wrong with a respelling):", flush=True)
     for r in report:

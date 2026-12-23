@@ -1,6 +1,6 @@
 # Daily run: one fact-checked NBA Short a day for umbr3off
 
-> ## FROM DEC 23, 2026: THE "TOY" LOOK + CARTOON VOICE (owner approved Dec 22). THIS SECTION WINS OVER EVERYTHING BELOW
+> ## FROM DEC 23, 2026: THE "TOY" LOOK + CARTOON VOICE (look approved Dec 22, voice updated Dec 23). THIS SECTION WINS OVER EVERYTHING BELOW
 > Still an "Imagine you're <player>" life story every day, posted automatically. What changed is how it looks and sounds.
 > **Template: copy `daily/episodes/2026-12-23-imagine-youre-shai.py`** (same helpers `c()` and `toy()`, SRC with excerpts, MAX_SECONDS 90).
 > Never use `blocky3d`, `stickman` or `hype_text` scenes any more.
@@ -24,6 +24,10 @@
 >    `git add videos feed.xml daily assets/photos backend/app/settings_store.py && git commit -m "Daily Short: <title>" && git push`.
 >    Slots: 3:00 pm Central Mon-Fri, 12:00 pm Central Sat-Sun. The run starts about 3-4 hours early on purpose: when the video is ready, wait (sleep in
 >    steps of 10 minutes or less) and push ~15 min before the slot. If the render runs late, post when it is ready (up to 3 hours late) rather than skipping.
+>
+> **Voice (owner, Dec 23):** `town_kid`: a natural, warm young-male storyteller like the ones in "In this town..." videos (it replaced the cartoon voice
+> after one day). The runner sets it. Write for it: use full names ("Shai Gilgeous-Alexander", not a lone "Shai", which is easily misheard), and
+> at least 3 words around a name or "MVP". Don't imitate or clone a real narrator.
 >
 > **Beats** (`toy(section, beat, kicker, text, narration, claims, extra)`; `text` = big yellow title, max ~14 characters):
 > | beat | shows | extra |

@@ -47,7 +47,7 @@ DEFAULTS: dict = {
     "voice": {
         # respellings checked against Kokoro's phonemizer (Celtics -> "sel-tiks", not "kel-tiks")
         "pronunciations": {"Celtics": "Selltix", "Hayward": "Hayword", "Kobe": "Kobey", "Dončić": "Donchich",
-                           "Doncic": "Donchich", "Jerome": "/dʒəɹˈoʊm/", "Wagner": "Vahgner",
+                           "Doncic": "Dawnchich", "Jerome": "/dʒəɹˈoʊm/", "Wagner": "Vahgner",
                            "Giannis": "Yahnis", "Cunningham": "Cunninghum",
                            "A'ja": "Asia", "Adebayo": "/ˌædəbˈaɪoʊ/",
                            # owner 2026-12-10: fix mispronounced names (checked against Kokoro's phonemizer)
@@ -64,13 +64,13 @@ DEFAULTS: dict = {
                            "Antetokounmpo": "/ˌɑːntɛtəkˈuːnpoʊ/", "Thanasis": "/θɑːnˈɑːsɪs/", "Kostas": "/kˈɔːstɑːs/",
                            "Sepolia": "/sɛpˈoʊliə/", "Filathlitikos": "/fˌiːlɑːθlˌiːtɪkˈɔːs/", "Lagos": "/lˈeɪɡɑːs/", "Strahinja": "/strˈɑːhiːnjə/", "Nemanja": "/nˈɛmɑːnjə/", "Sombor": "/sˈɔːmbɔːr/", "Tomball": "/tˈɑːmbɔːl/"},
         # respellings for the cartoon voice, each checked by transcribing test reads (2026-12-22). Names not listed are read right as written.
-        "supertonic_pronunciations": {"Shai": "Shay", "Gilgeous": "Giljus", "Antetokounmpo": "Ahn-teh-toe-koon-po", "Doncic": "Donchich",
-                                      "Dončić": "Donchich", "Jokić": "Yokitch", "Jokic": "Yokitch", "Kawhi": "Ka-why",
+        "supertonic_pronunciations": {"Shai": "Shay", "Gilgeous": "Giljus", "Antetokounmpo": "Ahn-teh-toe-koon-po", "Doncic": "Dawnchich",
+                                      "Dončić": "Dawnchich", "Jokić": "Yokitch", "Jokic": "Yokitch", "Kawhi": "Ka-why",
                                       "Olajuwon": "Oh-lah-juh-wahn", "Nowitzki": "No-vitski", "Sengun": "Shen-goon", "Şengün": "Shen-goon",
                                       "Shaquille": "Shakeel", "Shaq": "Shack", "Dwyane": "Dwayne", "Ausar": "Ah-sar", "Jrue": "Drew",
                                       "Dikembe": "Dih-kem-bay", "Mutombo": "Moo-tom-bo", "A'ja": "Asia", "Manute": "Muh-noot", "Bol": "Bowl",
                                       "Isiah": "Isaiah", "Nickeil": "Nick-eel"},
-        "supertonic_voice": "cartoon_hype", "supertonic_speed": 1.1, "calm_beats": [],
+        "supertonic_voice": "town_kid", "supertonic_speed": 1.3, "calm_beats": [],
         "provider": "kokoro",          # kokoro = free, runs on your computer | elevenlabs = paid
         "kokoro_presets": {
             "energetic_commentator": "am_puck", "funny_meme_narrator": "am_eric",
