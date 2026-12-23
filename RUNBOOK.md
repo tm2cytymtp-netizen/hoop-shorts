@@ -9,8 +9,8 @@
 > 1. If `daily/episodes/<today>-*.py` AND `videos/<today>-*.mp4` + `.json` already exist, the video is finished: re-check anything about the
 >    present, look at a contact sheet, then go straight to step 6.
 >    **Always `git pull --ff-only` again right before publishing** (step 6). If the owner's chat pushed a newer version of today's episode in the
->    meantime, look at a contact sheet of that one and publish it with `--publish-ready` instead of the older one. (Dec 23: the owner asked for a
->    new version of the Shai video at 11:40 am; it is expected around 2 pm. So don't publish before 2:40 pm Central, and pull first.)
+>    meantime, look at a contact sheet of that one and publish it with `--publish-ready` instead of the older one. (Dec 23: the new Shai version, "MYSTERY + PLOT TWIST", is in the repo
+>    since 12:40 pm. Publish that one, titled "He Got CUT In Grade 9... Wait For The Plot Twist", never the earlier one.)
 > 2. Pick the player (queue below), research (section 3 rules: every fact from a page fetched today, big or surprising ones on 2 sources).
 > 3. Write 13-16 scenes, 190-220 words, 60-85 s. **Open with our own "In this town" twist** (beat `rule`): one line about what everybody in
 >    town/this league does, then "You? ..." with the TRUE thing that made him different, then "Imagine you're <first name>."
@@ -32,6 +32,16 @@
 > after one day). The runner sets it. Write for it: use full names ("Shai Gilgeous-Alexander", not a lone "Shai", which is easily misheard), and
 > at least 3 words around a name or "MVP". Don't imitate or clone a real narrator.
 >
+> **Story format (owner, Dec 23): MYSTERY + PLOT TWISTS, every day.** Template: the Dec 23 Shai episode. Rules:
+> * You live the player's life through his eyes. Keep "you" narration with point-of-view shots (`"pov": [shot indexes]` on cut, home, run, reps).
+>   Don't write "I" lines for the player: invented words in a real person's mouth. His REAL published quotes are welcome, word for word, said as a
+>   quote and with the source in SRC. A great real quote is a perfect last line.
+> * His face is a "?" badge (`"mystery": True`) and his name is never said, in scenes 1 to ~9. Then beat `reveal` (extra: screen, at = the second his
+>   name is spoken, text2 = the title after the reveal) shows his real photo. After that, his face is in every scene. Reveal at 50-65% of the video.
+> * At least 3 real twists: a small one early, the reveal, and one surprising fact near the end. EVERY twist is a verified fact (2 sources for the big
+>   ones). Never invent, exaggerate or guess a twist, feeling or motive. If the life has no good twist, use an ironic true contrast.
+> * Title and first scene must not name him ("He Got CUT In Grade 9... Wait For The Plot Twist"); description and tags may.
+>
 > **Beats** (`toy(section, beat, kicker, text, narration, claims, extra)`; `text` = big yellow title, max ~14 characters):
 > | beat | shows | extra |
 > |---|---|---|
@@ -48,6 +58,7 @@
 > | bench | alone in a dim gym (injury, loss) | calm True for a soft voice, fit |
 > | podium | speech or award | screen [2 lines], cup, party, jacket, stage |
 > | trophy | gold cup, confetti, team-mates | sb [2], mates (0-4), floor |
+> | reveal | dark stage, "?" man spins, flash, real face | screen, at, text2 |
 > | lineup | 2-4 real faces on blocks | faces [others], names, skins, hairs, nums, kits, nostar |
 > When the star's team wears white/silver (e.g. Spurs), set oppKit to a dark colour so the two players look different.
 > Any town beat also takes time (day/sunset/night), snow, city, seed. Any beat takes size (1.15 = very tall), hair, hairStyle
