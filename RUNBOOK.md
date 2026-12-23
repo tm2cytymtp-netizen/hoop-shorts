@@ -22,7 +22,8 @@
 > 5. Must print FACT CHECK n/n and QC PASSED. Make a contact sheet (24+ frames) and LOOK: right face in every scene, nothing cut off, text readable.
 > 6. Publish the exact file you checked, no second render: `python daily/runner.py <episode> --publish-ready`, then
 >    `git add videos feed.xml daily assets/photos backend/app/settings_store.py && git commit -m "Daily Short: <title>" && git push`.
->    Aim for ~15 min before the slot. If the render runs late, post when it is ready (up to 3 hours late) rather than skipping.
+>    Slots: 3:00 pm Central Mon-Fri, 12:00 pm Central Sat-Sun. The run starts about 3-4 hours early on purpose: when the video is ready, wait (sleep in
+>    steps of 10 minutes or less) and push ~15 min before the slot. If the render runs late, post when it is ready (up to 3 hours late) rather than skipping.
 >
 > **Beats** (`toy(section, beat, kicker, text, narration, claims, extra)`; `text` = big yellow title, max ~14 characters):
 > | beat | shows | extra |
@@ -41,6 +42,7 @@
 > | podium | speech or award | screen [2 lines], cup, party, jacket, stage |
 > | trophy | gold cup, confetti, team-mates | sb [2], mates (0-4), floor |
 > | lineup | 2-4 real faces on blocks | faces [others], names, skins, hairs, nums, kits, nostar |
+> When the star's team wears white/silver (e.g. Spurs), set oppKit to a dark colour so the two players look different.
 > Any town beat also takes time (day/sunset/night), snow, city, seed. Any beat takes size (1.15 = very tall), hair, hairStyle
 > (cap/buzz/afro/fade/bald), jacket, tee, pants, fit (jersey/school/tee/suit), ring. Don't repeat the same beat back to back; use 10+ different ones.
 > If a story needs a setting that isn't here, use the closest beat with different signs/colours. Don't write new 3D code in an unattended run.
