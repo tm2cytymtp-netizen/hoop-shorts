@@ -7,6 +7,10 @@ SKIN = "#c48b5f"
 TEAM = "Spurs"
 
 SRC = [
+    {"id": "XR", "url": "https://www.nba.com/game/sas-vs-nyk-0022600010", "cited": True, "tier": 1, "title": "NBA.com/AP, Dec 25 2026: Spurs 93, Knicks 91",
+     "excerpts": ["41 points and 13 rebounds", "93-91 victory over the New York Knicks"]},
+    {"id": "XK", "url": "https://www.ksat.com/sports/2026/12/25/wembanyama-has-41-points-and-13-rebounds-to-lead-spurs-past-knicks-in-christmas-nba-finals-rematch/", "cited": True, "tier": 1,
+     "title": "KSAT/AP, Dec 25 2026", "excerpts": ["41 points and 13 rebounds", "93-91 victory"]},
     {"id": "NP", "url": "https://www.kuow.org/2026-06-13/wembys-former-coach-remembers-spurs-star-players-start-in-france", "cited": True, "tier": 1,
      "title": "NPR/KUOW, Jun 13 2026: Wemby's former coach remembers his start in France",
      "excerpts": ["2014 trial practice at Nanterre 92, about 10 years old, already over six feet", "people mistook him for the assistant coach",
@@ -128,11 +132,11 @@ SCRIPT = {
             [c("After the Finals loss he said: this is the biggest lesson of my life", "FL")],
             {"stage": "#1d4fa0", "screen": ["“THE BIGGEST LESSON", "OF MY LIFE”", "- WEMBY"], "jacket": "#23262e"}),
         toy("rematch", "lineup", "Christmas Day", "THE REMATCH",
-            "The rematch? Christmas Day, in New York! Wembanyama or Brunson: who you got?",
-            [c("The Spurs and Knicks meet in a Finals rematch on Christmas Day 2026 at Madison Square Garden", "XM", "AP")],
+            "The rematch? Christmas Day, in New York. You drop forty-one, and win by two. Revenge! Wembanyama or Brunson: who you got?",
+            [c("On Christmas Day 2026 Wembanyama scored 41 points as the Spurs beat the Knicks 93-91 at Madison Square Garden", "XR", "XK")],
             {"faces": ["Jalen Brunson"], "names": ["WEMBY", "BRUNSON"], "nums": [1, 11], "skins": ["#c48b5f", "#a8693f"], "kits": [["#c4ced3", "#061922"], ["#1d5fb8", "#f58426"]]}),
     ],
-    "engagement_question": "Wembanyama or Brunson: who wins the Christmas rematch?", "trending_sound_fit": False,
+    "engagement_question": "Wembanyama or Brunson: who you got?", "trending_sound_fit": False,
 }
 
 FORMAT = "storyline"
@@ -140,8 +144,8 @@ PLAYERS = [ST]
 META = {
     "title": "They Thought He Was The COACH... He Was 10 😳 Wait For The Plot Twist",
     "description": ("In this town, kids play and grown-ups coach... and you're ten, and they think you're a coach. Live one NBA star's real life story through "
-                    "his eyes and guess who you are before the reveal. Every twist is a real fact. Wembanyama or Brunson: who wins the Christmas Day rematch? 👇\n\n"
-                    "Facts from NPR, ESPN, NBA.com, CBS Sports, FOX Sports, NBC Sports, Sports Illustrated, Olympics.com, Yahoo Sports and AP; checked Dec 24, 2026.\n"
+                    "his eyes and guess who you are before the reveal. Every twist is a real fact. Wembanyama or Brunson: who you got? 👇\n\n"
+                    "Facts from NPR, ESPN, NBA.com, CBS Sports, FOX Sports, NBC Sports, Sports Illustrated, Olympics.com, Yahoo Sports and AP; checked Dec 24-25, 2026.\n"
                     "Animated retelling, not affiliated with any player or team. Music: Chopin, Nocturne Op. 9 No. 2. Narration: computer-generated voice.\n\n"
                     "#NBA #Wembanyama #PlotTwist #Spurs #Shorts"),
     "tags": ["plot twist", "guess the player", "in this town", "NBA story", "Victor Wembanyama", "Wemby", "Spurs", "NBA"],
