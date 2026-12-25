@@ -59,7 +59,7 @@ DEFAULTS: dict = {
                            "Vucevic": "/vˈuːtʃəvɪtʃ/", "Vučević": "/vˈuːtʃəvɪtʃ/", "Nurkic": "/nˈʊɹkɪtʃ/",
                            "Jaime": "/hˈaɪmi/", "Jaquez": "/hˈɑːkɛz/", "Olajuwon": "/oʊlˈɑːdʒuwɑːn/", "Dikembe": "/dɪkˈɛmbeɪ/", "Mutombo": "/muːtˈɑːmboʊ/",
                            "Nowitzki": "/noʊvˈɪtski/", "Dwyane": "/dwˈeɪn/", "Shaquille": "/ʃəkˈiːl/",
-                           "Durant": "/dəɹˈænt/", "Mikal": "/mɪkˈɑːl/", "Jong Un": "/dʒˈʊŋ ˈʊn/",
+                           "Durant": "/dəɹˈænt/", "Mikal": "/mɪkˈɑːl/", "Jong Un": "/dʒˈʊŋ ˈʊn/", "Notre Dame": "/nˌoʊɾɚ dˈeɪm/",
                            # Giannis life story (Dec 2026)
                            "Antetokounmpo": "/ˌɑːntɛtəkˈuːnpoʊ/", "Thanasis": "/θɑːnˈɑːsɪs/", "Kostas": "/kˈɔːstɑːs/",
                            "Sepolia": "/sɛpˈoʊliə/", "Filathlitikos": "/fˌiːlɑːθlˌiːtɪkˈɔːs/", "Lagos": "/lˈeɪɡɑːs/", "Strahinja": "/strˈɑːhiːnjə/", "Nemanja": "/nˈɛmɑːnjə/", "Sombor": "/sˈɔːmbɔːr/", "Tomball": "/tˈɑːmbɔːl/"},
