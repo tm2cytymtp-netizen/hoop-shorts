@@ -2,5 +2,10 @@
  "license": "CC BY-SA 4.0",
  "artist": "Frenchieinportland",
  "page": "https://commons.wikimedia.org/wiki/File:Damian_Lillard_against_the_Cleveland_Cavaliers_(cropped).jpg",
- "credit": "Damian Lillard photo: Frenchieinportland, CC BY-SA 4.0, Wikimedia Commons (Damian Lillard against the Cleveland Cavaliers (cropped).jpg)"
+ "credit": "Damian Lillard photo: Frenchieinportland, CC BY-SA 4.0, Wikimedia Commons (Damian Lillard against the Cleveland Cavaliers (cropped).jpg)",
+ "face": [
+  0.525,
+  0.225,
+  0.2
+ ]
 }
